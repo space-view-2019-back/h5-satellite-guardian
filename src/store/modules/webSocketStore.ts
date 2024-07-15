@@ -1,5 +1,4 @@
 import { TOKEN_KEY } from '@/enums/CacheEnum'
-import { useUserStoreHook } from '@/store/modules/user'
 import { sleep } from '@/utils/threadUtil'
 import { defineStore } from 'pinia'
 import SnowflakeId from 'snowflake-id'
@@ -22,7 +21,8 @@ export const useWebSocketStore = defineStore('webSocketStore', {
       if (this.socket) {
         return
       }
-      const url: string = `${import.meta.env.VITE_APP_WEBSOCKET_URL}${useUserStoreHook().token}/${this.socketId}`
+      const hasToken = localStorage.getItem(TOKEN_KEY)
+      const url: string = `${import.meta.env.VITE_APP_WEBSOCKET_URL}${hasToken}/${this.socketId}`
       this.socket = new WebSocket(url)
       this.socket.onmessage = this.onMessage
       this.socket.onopen = this.onOpen
