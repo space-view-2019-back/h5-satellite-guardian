@@ -1,0 +1,180 @@
+@layer base {
+  * {
+    box-sizing: border-box;
+    padding: 0;
+    margin: 0;
+
+    /* 设置字体微软雅黑 */
+    font-family: 'Microsoft Yahei', sans-serif;
+
+    /* 隐藏FireFox滚动条 */
+    font-size: 12px;
+    scrollbar-width: 0;
+  }
+
+  /* 所有元素默认隐藏滚动条 */
+  *::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
+}
+
+@layer components {
+  .ConstellationPageHeader-satellite-list {
+    .left-label {
+      width: 91px;
+      padding-top: 18px;
+      padding-bottom: 18px;
+    }
+
+    .satellite {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 180px;
+      padding: 14px 16px;
+
+      &:hover {
+        background-color: #202020;
+      }
+    }
+
+    .active-satellite {
+      background-color: #353436 !important;
+    }
+  }
+
+  .base-color {
+    background-color: #29282d;
+  }
+
+  .primary-clolr {
+    background-color: #a9dfd8 !important;
+  }
+
+  .btn {
+    @apply bg-black;
+  }
+
+  .cart-button {
+    display: flex;
+    align-items: center;
+    height: 36px;
+    padding: 6px;
+    margin-top: 18px;
+    cursor: pointer;
+    background-color: #3d3c40;
+    border-radius: 24px;
+    transition: all 0.3s;
+
+    &:hover {
+      color: #fff;
+      background-color: #515151;
+    }
+
+    img {
+      width: 24px;
+    }
+
+    span {
+      flex: 1;
+      line-height: 36px;
+      text-align: center;
+    }
+  }
+
+  .active-cart-button {
+    color: black !important;
+    background-color: #a9dfd8 !important;
+    transition: all 0.3s;
+  }
+}
+
+@layer utilities {
+  /* 字体 */
+  .text-8 {
+    font-size: 12px;
+    transform: scale(0.81, 0.81);
+  }
+
+  .text-10 {
+    font-size: 10px;
+    transform: scale(0.95);
+  }
+
+  /* 动画 */
+  .hideAnimate {
+    opacity: 0;
+  }
+
+  /* 边框 */
+  .base-border {
+    border: 1px solid #565656;
+  }
+
+  .y-transition {
+    transition: all 0.3s;
+  }
+
+  /* 长度 */
+  .y-w20 {
+    width: 20px;
+  }
+
+  .y-w30 {
+    width: 30px;
+  }
+
+  .y-w40 {
+    width: 40px;
+  }
+
+  .y-w50 {
+    width: 50px;
+  }
+
+  .y-w60 {
+    width: 60px;
+  }
+
+  .y-w70 {
+    width: 70px;
+  }
+
+  .y-w80 {
+    width: 80px;
+  }
+
+  .y-w100 {
+    width: 100px;
+  }
+
+  .y-w200 {
+    width: 200px;
+  }
+
+  /* 边距 */
+  .y-ml5 {
+    margin-left: 5px;
+  }
+
+  .y-mt5 {
+    margin-top: 5px;
+  }
+
+  /* 内边距 */
+  .y-pl22 {
+    padding-left: 22px;
+  }
+
+  /* 旋转 */
+  .rotate-reset {
+    transition: all 0.3s;
+    transform: rotate(0deg);
+  }
+
+  .rotate180 {
+    transition: all 0.3s;
+    transform: rotate(180deg);
+  }
+}

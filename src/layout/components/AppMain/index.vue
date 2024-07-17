@@ -1,10 +1,12 @@
 <template>
-  <section>
+  <section class="app-main flex h-screen overflow-hidden">
+    <Sidebar class="rounded-r-xl" />
     <router-view>
       <template #default="{ Component, route }">
         <transition
           enter-active-class="animate__animated animate__fadeIn"
           mode="out-in"
+          class="p-3"
         >
           <component :is="Component" :key="route.path" />
         </transition>
@@ -13,4 +15,6 @@
   </section>
 </template>
 
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import Sidebar from '../Sidebar.vue'
+</script>

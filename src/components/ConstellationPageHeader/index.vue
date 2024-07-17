@@ -1,0 +1,159 @@
+<template>
+  <div
+    class="common-pager-header base-border overflow-hidden rounded-xl"
+    id="common-pager-header"
+    v-auto-animate
+  >
+    <div class="pager-header-title flex">
+      <!-- 面包屑 -->
+      <div class="bread-crumb-container flex-1">
+        <Breadcrumb :model="breadcrumb" @click="preventDefault" />
+      </div>
+      <div class="slot">
+        <!-- 默认插槽 -->
+        <slot></slot>
+      </div>
+    </div>
+
+    <!-- 星座列表 -->
+    <div class="pager-header-main px-3 py-4" v-if="showPagerMain">
+      <div class="ConstellationPageHeader-satellite-list flex">
+        <div class="left-label">
+          <span class="text-base">星座</span>
+        </div>
+        <div
+          class="right-choices ml-3 flex flex-auto flex-wrap items-center px-3"
+        >
+          <p
+            class="satellite my-3 mr-6 h-7 cursor-pointer select-none rounded text-center text-xs leading-7"
+            v-for="item in Object.keys(satelliteGroup)"
+            :key="item"
+            @click="setcurrentConstellation(item)"
+            :class="{
+              'active-satellite': currentConstellation.constellation == item,
+            }"
+          >
+            {{ item }}
+          </p>
+        </div>
+      </div>
+    </div>
+    <!-- 卫星列表 -->
+    <div class="pager-header-main px-3 py-4" v-if="showPagerMain">
+      <div class="ConstellationPageHeader-satellite-list flex">
+        <div class="left-label">
+          <span class="text-base">卫星</span>
+        </div>
+        <div
+          class="right-choices ml-3 flex flex-auto flex-wrap items-center px-3"
+          v-auto-animate
+        >
+          <p
+            class="satellite my-3 mr-6 h-7 cursor-pointer select-none rounded text-center text-xs leading-7"
+            v-for="item in satelliteGroup[currentConstellation.constellation]"
+            :key="item.id"
+            :class="{
+              'active-satellite': currentConstellation.satellite.id == item.id,
+            }"
+            @click="setCurrentsatelliteId(item)"
+          >
+            {{ item.cnName }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 独立插槽 -->
+    <slot name="footer" v-if="showPagerMain"></slot>
+  </div>
+</template>
+
+<script lang="ts" setup>
+import { Satellite } from '@/api/sat-basic/types/UserModelTypes'
+import { useAppStore } from '@/store/modules/app'
+import Breadcrumb from 'primevue/breadcrumb'
+import { computed, defineEmits, onMounted, ref, watch } from 'vue'
+
+const app = useAppStore()
+const showPagerMain = ref(false)
+
+const Emits = defineEmits([
+  'changeSatellite',
+  'changeConstellation',
+  'changeShowPagerMain',
+])
+
+const satelliteGroup = computed(() => {
+  return app.satelliteGroup
+})
+
+// 获取高度
+const pageHeight = ref(0)
+const getHeight = () => {
+  setTimeout(() => {
+    pageHeight.value =
+      document.getElementById('common-pager-header')?.clientHeight || 0
+    app.setConstellationPageHeight(pageHeight.value)
+  }, 400)
+}
+onMounted(() => {
+  getHeight()
+})
+
+// 星座列表
+const currentConstellation = ref({
+  constellation: '',
+  satellite: { id: '' },
+})
+// 设置星座
+const setcurrentConstellation = (constellation: string) => {
+  currentConstellation.value.constellation = constellation
+  app.setConstellation(constellation)
+  Emits('changeConstellation', currentConstellation.value.constellation)
+}
+
+// 设置卫星
+const setCurrentsatelliteId = (data: Satellite) => {
+  currentConstellation.value.satellite = data
+  app.setSatellite(data)
+  breadcrumb.value = [
+    { label: currentConstellation.value.constellation },
+    { label: data.cnName },
+  ]
+  Emits('changeSatellite', currentConstellation.value.satellite)
+}
+
+// 取消面包屑跳转
+const preventDefault = (e: Event) => {
+  e.preventDefault()
+  showPagerMain.value = !showPagerMain.value
+  getHeight()
+  Emits('changeShowPagerMain', showPagerMain)
+}
+
+const breadcrumb = ref<{ label: string }[]>([])
+// 默认选中
+watch(
+  [() => app.satelliteGroup],
+  () => {
+    // 如果展开未选择星座下 默认选一个
+    if (!currentConstellation.value.constellation) {
+      setcurrentConstellation(Object.keys(satelliteGroup.value)[0])
+      setCurrentsatelliteId(
+        app.satelliteGroup[currentConstellation.value.constellation][0]
+      )
+    }
+  },
+  { deep: true, immediate: true }
+)
+</script>
+
+<style scoped lang="scss">
+.common-pager-header {
+  background-color: #1e1e20;
+
+  .p-breadcrumb {
+    background-color: #1e1e20;
+  }
+}
+</style>

@@ -27,7 +27,7 @@ export const constantRoutes: RouteRecordRaw[] = [
     path: '/',
     name: '/',
     component: Layout,
-    redirect: '/dashboard',
+    redirect: '/realTimeTelemetry',
     children: [
       {
         path: 'dashboard',
@@ -41,6 +41,13 @@ export const constantRoutes: RouteRecordRaw[] = [
           affix: true,
           keepAlive: true,
         },
+      },
+      {
+        path: '/realTimeTelemetry',
+        name: 'realTimeTelemetry',
+        component: () =>
+          import('@/views/telemetry/realTimeTelemetry/index.vue'),
+        meta: { hidden: true },
       },
       {
         path: '404',

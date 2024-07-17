@@ -5,7 +5,7 @@ import { NavigationGuardNext, RouteLocationNormalized } from 'vue-router'
 
 export function setupPermission() {
   // 白名单路由
-  const whiteList = ['/login']
+  const whiteList = ['/login', '/realTimeTelemetry']
 
   router.beforeEach(async (to, from, next) => {
     NProgress.start()

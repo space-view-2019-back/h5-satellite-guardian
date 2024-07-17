@@ -5,6 +5,7 @@ declare global {
   interface ResponseData<T = any> {
     code: string
     data: T
+    info: T
     msg: string
   }
 

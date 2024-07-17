@@ -81,3 +81,4 @@ const handleConfirm = () => {
     />
   </div>
 </template>
+@/store/modules/theme

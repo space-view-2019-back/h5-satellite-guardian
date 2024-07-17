@@ -1,0 +1,204 @@
+<script setup lang="ts">
+import { computed, defineProps, onMounted, ref, withDefaults } from 'vue'
+
+const props = withDefaults(
+  defineProps<{
+    isExpand: boolean
+  }>(),
+  {
+    isExpand: false,
+  }
+)
+
+const showId = ref('')
+const showAnimate = (data: any) => {
+  if (showId.value == data.id) {
+    showId.value = ''
+  } else {
+    showId.value = data.id
+  }
+  // items.value[1].children.push({
+  //   label: 'Test',
+  //   id: 'test',
+  // })
+  setCurrent(data)
+}
+
+const currentItem = ref({
+  pId: 'index',
+  id: '',
+})
+
+const setCurrent = (data: any, children?: any) => {
+  if (children) {
+    currentItem.value = {
+      pId: data.id,
+      id: children.id,
+    }
+    return
+  }
+  currentItem.value.pId = data.id
+  currentItem.value.id = ''
+}
+
+const items = ref([
+  {
+    label: '首页',
+    id: 'index',
+    children: [],
+  },
+  {
+    label: '卫星遥测',
+    id: 'chart',
+    children: [
+      { label: '实时遥测', id: 'chart' },
+      { label: '历史查询', id: 'chart1' },
+      { label: '数据查询', id: 'chart2' },
+      { label: '健康报表生成', id: 'chart3' },
+    ],
+  },
+  {
+    label: '卫星遥测2',
+    id: 'chart2',
+    children: [
+      { label: '实时遥测', id: 'chart2' },
+      { label: '历史查询', id: 'chart12' },
+      { label: '数据查询', id: 'chart22' },
+      { label: '健康报表生成', id: 'chart32' },
+    ],
+  },
+])
+</script>
+
+<template>
+  <div
+    class="panel-menu y-transition"
+    v-auto-animate
+    :class="{ minPanelmMnu: !isExpand }"
+  >
+    <div class="grouping mb-5" v-for="item in items" :key="item.id">
+      <div
+        :class="{
+          'primary-clolr': item.id == currentItem.pId,
+        }"
+        class="grouping-header flex cursor-pointer items-center overflow-hidden rounded-md px-1.5"
+        @click="showAnimate(item)"
+      >
+        <img
+          src="@/assets/icons/chart.svg"
+          v-if="item.id == currentItem.pId"
+          alt="chart"
+        />
+        <img src="@/assets/icons/home.svg" v-else alt="chart" />
+
+        <span
+          v-if="isExpand"
+          class="y-ml5 flex-auto whitespace-nowrap text-xs font-normal text-stone-900"
+          :class="[item.id == currentItem.pId ? 'text-black' : 'text-white']"
+        >
+          {{ item.label }}
+        </span>
+
+        <i class="pi" style="font-size: 2rem"></i>
+        <img
+          v-if="isExpand && item.children && item.children.length"
+          src="@/assets/icons/arrow-top.svg"
+          alt="arrow"
+          :class="[showId == item.id ? 'rotate-reset' : 'rotate180']"
+        />
+      </div>
+      <div
+        class="vacancy"
+        v-if="
+          isExpand &&
+          item.id == currentItem.pId &&
+          item.children &&
+          item.children.length
+        "
+      ></div>
+      <div
+        class="grouping-children"
+        v-if="isExpand"
+        v-auto-animate
+        :class="{ 'retract-grouping-children': showId != item.id }"
+        :style="{ height: item.children.length * 36 - 4 + 'px' }"
+      >
+        <div
+          class="grouping-item h-8 w-11/12 cursor-pointer whitespace-nowrap leading-7"
+          v-for="children in item.children"
+          :key="children.id"
+          @click="setCurrent(item, children)"
+          :class="{ 'active-grouping-item': currentItem.id == children.id }"
+        >
+          <div class="text-xs">
+            {{ children.label }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+<style lang="scss" scoped>
+.panel-menu {
+  width: 164px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  .grouping-children {
+    width: 75%;
+    margin-left: 15%;
+    transition: all 0.3s;
+    overflow: hidden;
+    border-left: 1px solid #a9a9ab;
+
+    .grouping-item {
+      display: flex;
+      align-items: center;
+      padding-left: 22px;
+      margin-bottom: 4px;
+      height: 32px;
+
+      span {
+        color: #8e8e8e;
+      }
+      &::before {
+        content: ' ';
+        display: inline-block;
+        width: 2px;
+      }
+    }
+    .active-grouping-item {
+      height: 32px;
+      color: #6dffe9;
+      border-left: 2px solid #6dffe9;
+      &::before {
+        width: 0px;
+      }
+    }
+  }
+
+  .vacancy {
+    height: 5px;
+  }
+
+  // 收起
+  .retract-grouping-children {
+    height: 0 !important;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+}
+.minPanelmMnu {
+  width: 32px !important;
+}
+
+.grouping-header {
+  height: 36px;
+}
+
+.rotate45 {
+  transform: rotate(45deg);
+}
+</style>
