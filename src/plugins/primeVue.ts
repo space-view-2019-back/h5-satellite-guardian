@@ -1,11 +1,23 @@
 import Aura from '@primevue/themes/aura'
 import 'primeicons/primeicons.css'
+import InputGroup from 'primevue/InputGroup'
+import InputText from 'primevue/InputText'
+import Tag from 'primevue/Tag'
+import Breadcrumb from 'primevue/breadcrumb'
 import PvButton from 'primevue/button'
+import Checkbox from 'primevue/checkbox'
+import Column from 'primevue/column'
 import PrimeVue from 'primevue/config'
 import ConfirmationService from 'primevue/confirmationservice'
 import ConfirmDialog from 'primevue/confirmdialog'
+import DataTable from 'primevue/datatable'
 import PvDialog from 'primevue/dialog'
 import PvSlider from 'primevue/slider'
+import Tab from 'primevue/tab'
+import TabList from 'primevue/tablist'
+import TabPanel from 'primevue/tabpanel'
+import TabPanels from 'primevue/tabpanels'
+import Tabs from 'primevue/tabs'
 import PvToast from 'primevue/toast'
 import ToastService from 'primevue/toastservice'
 import PvToggleSwitch from 'primevue/toggleswitch'
@@ -29,4 +41,15 @@ export function setupPrimeVue(app: App<Element>) {
   app.component('PvDialog', PvDialog)
   app.component('PvSlider', PvSlider)
   app.component('ConfirmDialog', ConfirmDialog)
+  app.component('Column', Column)
+  app.component('DataTable', DataTable)
+  app.component('Breadcrumb', Breadcrumb)
+  app.component('InputText', InputText)
+  app.component('Tag', Tag)
+  app.component('Tab', Tab)
+  app.component('TabList', TabList)
+  app.component('TabPanel', TabPanel)
+  app.component('TabPanels', TabPanels)
+  app.component('Tabs', Tabs)
+  app.component('Checkbox', Checkbox)
 }

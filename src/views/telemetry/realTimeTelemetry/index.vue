@@ -76,6 +76,7 @@
 
     <!-- 遥测参数 -->
     <TelemetryParameter
+      class="y-transition"
       :check-parameter="checkboxList"
       :style="{ height: tableHeight + 'px' }"
     />

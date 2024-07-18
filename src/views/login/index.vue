@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ThemeEnum } from '@/enums/ThemeEnum'
 import router from '@/router'
-import { useAppStore, useUserStore } from '@/store'
+import { useThemeStore, useUserStore } from '@/store'
 import { sleep } from '@/utils/threadUtil'
 import ToastUtil from '@/utils/toastUtil'
 import { ref } from 'vue'
@@ -9,7 +9,7 @@ import { LocationQuery, useRoute } from 'vue-router'
 
 const route = useRoute()
 const userStore = useUserStore()
-const appStore = useAppStore()
+const appStore = useThemeStore()
 
 const loading = ref(false)
 const login = async () => {

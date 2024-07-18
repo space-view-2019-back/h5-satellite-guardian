@@ -71,7 +71,6 @@
 <script lang="ts" setup>
 import { Satellite } from '@/api/sat-basic/types/UserModelTypes'
 import { useAppStore } from '@/store/modules/app'
-import Breadcrumb from 'primevue/breadcrumb'
 import { computed, defineEmits, onMounted, ref, watch } from 'vue'
 
 const app = useAppStore()
