@@ -62,14 +62,6 @@
 </template>
 
 <script lang="ts" setup>
-import InputGroup from 'primevue/InputGroup'
-import InputText from 'primevue/InputText'
-import Tag from 'primevue/Tag'
-import Tab from 'primevue/tab'
-import TabList from 'primevue/tablist'
-import TabPanel from 'primevue/tabpanel'
-import TabPanels from 'primevue/tabpanels'
-import Tabs from 'primevue/tabs'
 import { computed, defineProps, onMounted, withDefaults } from 'vue'
 
 import Table from './Table.vue'
