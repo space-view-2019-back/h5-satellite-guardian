@@ -2,23 +2,23 @@
 import { ThemeEnum } from '@/enums/ThemeEnum'
 import router from '@/router'
 import { useUserStore } from '@/store'
-import { useAppStore } from '@/store/modules/app'
+import { useThemeStore } from '@/store'
 import ToastUtil from '@/utils/toastUtil'
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
 
-const appStore = useAppStore()
+const themeStore = useThemeStore()
 const userStore = useUserStore()
 const route = useRoute()
 
 const value = ref(null)
 
 /** 主题切换 */
-const isDark = ref<boolean>(appStore.theme === ThemeEnum.DARK)
+const isDark = ref<boolean>(themeStore.theme === ThemeEnum.DARK)
 
 const toggleTheme = (val: boolean) => {
   isDark.value = val
-  appStore.changeTheme(isDark.value ? ThemeEnum.DARK : ThemeEnum.LIGHT)
+  themeStore.changeTheme(isDark.value ? ThemeEnum.DARK : ThemeEnum.LIGHT)
 }
 
 const logout = () => {
@@ -81,4 +81,3 @@ const handleConfirm = () => {
     />
   </div>
 </template>
-@/store/modules/theme

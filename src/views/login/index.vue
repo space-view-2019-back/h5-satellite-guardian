@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ThemeEnum } from '@/enums/ThemeEnum'
 import router from '@/router'
-import { useAppStore, useUserStore } from '@/store'
+import { useThemeStore, useUserStore } from '@/store'
 import { sleep } from '@/utils/threadUtil'
 import ToastUtil from '@/utils/toastUtil'
 import { ref } from 'vue'
@@ -9,7 +9,7 @@ import { LocationQuery, useRoute } from 'vue-router'
 
 const route = useRoute()
 const userStore = useUserStore()
-const appStore = useAppStore()
+const themeStore = useThemeStore()
 
 const loading = ref(false)
 const login = async () => {
@@ -49,11 +49,11 @@ function parseRedirect(): {
 
 /** 主题切换 */
 
-const isDark = ref<boolean>(appStore.theme === ThemeEnum.DARK)
+const isDark = ref<boolean>(themeStore.theme === ThemeEnum.DARK)
 
 const toggleTheme = (val: boolean) => {
   isDark.value = val
-  appStore.changeTheme(isDark.value ? ThemeEnum.DARK : ThemeEnum.LIGHT)
+  themeStore.changeTheme(isDark.value ? ThemeEnum.DARK : ThemeEnum.LIGHT)
 }
 </script>
 
