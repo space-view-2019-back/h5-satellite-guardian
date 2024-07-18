@@ -26,8 +26,6 @@
 
 <script lang="ts" setup>
 import { useAppStore } from '@/store/modules/app'
-import Column from 'primevue/column'
-import DataTable from 'primevue/datatable'
 import { computed, onMounted, ref } from 'vue'
 
 const products = ref([
