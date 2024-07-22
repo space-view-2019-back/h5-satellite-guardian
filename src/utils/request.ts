@@ -150,12 +150,12 @@ export default {
     url: string,
     params: any,
     config = { headers: { 'content-type': 'multipart/form-data' } }
-  ): Promise<ResponseData<T>> {
+  ): Promise<T> {
     return new Promise((resolve, reject) => {
       service
         .post(url, params, config)
         .then((res) => {
-          resolve(res as unknown as ResponseData<T>)
+          resolve(res as unknown as T)
         })
         .catch((err: AxiosError) => {
           reject(err)
