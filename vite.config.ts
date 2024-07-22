@@ -19,7 +19,6 @@ import {
 /** 平台的名称、版本、运行所需的`node`版本、依赖、构建时间的类型提示 */
 const __APP_INFO__ = {
   pkg: { name, version, engines, dependencies, devDependencies },
-  buildTimestamp: Date.now(),
 }
 
 const pathSrc = resolve(__dirname, 'src')
