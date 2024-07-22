@@ -2,11 +2,16 @@ import { TOKEN_KEY } from '@/enums/CacheEnum'
 import { ResultEnum } from '@/enums/ResultEnum'
 import { useUserStoreHook } from '@/store/modules/user'
 import ToastUtil from '@/utils/toastUtil'
-import axios, { AxiosResponse, InternalAxiosRequestConfig } from 'axios'
+import axios, {
+  AxiosError,
+  AxiosInstance,
+  AxiosRequestConfig,
+  InternalAxiosRequestConfig,
+} from 'axios'
 import qs from 'qs'
 
 // 创建 axios 实例
-const service = axios.create({
+const service: AxiosInstance = axios.create({
   baseURL: import.meta.env.VITE_APP_BASE_API,
   timeout: 50000,
   headers: { 'Content-Type': 'application/json;charset=utf-8' },
@@ -28,15 +33,7 @@ service.interceptors.request.use(
 
 // 响应拦截器
 service.interceptors.response.use(
-  (response: AxiosResponse) => {
-    // 检查配置的响应类型是否为二进制类型（'blob' 或 'arraybuffer'）, 如果是，直接返回响应对象
-    if (
-      response.config.responseType === 'blob' ||
-      response.config.responseType === 'arraybuffer'
-    ) {
-      return response
-    }
-
+  (response) => {
     const { success, msg, status } = response.data
     if (success || status) {
       return response.data
@@ -73,16 +70,16 @@ export default {
    * @param {String} url [请求的url地址]
    * @param {Object} params [请求时携带的参数]
    */
-  get(url: string, params: any) {
+  get<T>(url: string, params: any): Promise<ResponseData<T>> {
     return new Promise((resolve, reject) => {
       service
         .get(url, {
           params,
         })
         .then((res) => {
-          resolve(res)
+          resolve(res as unknown as ResponseData<T>)
         })
-        .catch((err) => {
+        .catch((err: AxiosError) => {
           reject(err)
         })
     })
@@ -93,15 +90,15 @@ export default {
    * @param {Object} params [请求时携带的参数]
    * @param {Object} config [请求时携带的config]
    */
-  post(
+  post<T>(
     url: string,
     params: any,
-    config = {
+    config: AxiosRequestConfig = {
       headers: {
         'content-type': 'application/x-www-form-urlencoded;charset=UTF-8',
       },
     }
-  ) {
+  ): Promise<ResponseData<T>> {
     return new Promise((resolve, reject) => {
       service
         .post(
@@ -112,9 +109,9 @@ export default {
           config
         )
         .then((res) => {
-          resolve(res)
+          resolve(res as unknown as ResponseData<T>)
         })
-        .catch((err) => {
+        .catch((err: AxiosError) => {
           reject(err)
         })
     })
@@ -125,18 +122,20 @@ export default {
    * @param {Object} params [请求时携带的参数]
    * @param {Object} config [请求时携带的config]
    */
-  postJson(
+  postJson<T>(
     url: string,
     params: any,
-    config = { headers: { 'content-type': 'application/json;charset=UTF-8' } }
-  ) {
+    config: AxiosRequestConfig = {
+      headers: { 'content-type': 'application/json;charset=UTF-8' },
+    }
+  ): Promise<ResponseData<T>> {
     return new Promise((resolve, reject) => {
       service
         .post(url, params, config)
         .then((res) => {
-          resolve(res)
+          resolve(res as unknown as ResponseData<T>)
         })
-        .catch((err) => {
+        .catch((err: AxiosError) => {
           reject(err)
         })
     })
@@ -147,18 +146,18 @@ export default {
    * @param {Object} params [请求时携带的参数]
    * @param {Object} config [请求时携带的config]
    */
-  postFile(
+  postFile<T>(
     url: string,
     params: any,
     config = { headers: { 'content-type': 'multipart/form-data' } }
-  ) {
+  ): Promise<ResponseData<T>> {
     return new Promise((resolve, reject) => {
       service
         .post(url, params, config)
         .then((res) => {
-          resolve(res)
+          resolve(res as unknown as ResponseData<T>)
         })
-        .catch((err) => {
+        .catch((err: AxiosError) => {
           reject(err)
         })
     })

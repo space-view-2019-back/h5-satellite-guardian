@@ -5,10 +5,8 @@ import {
   queryFrameQualityDataRES,
 } from './types/TelemetryFrameModelTypes'
 
-export const queryFrameQualityData = (
-  data: queryFrameQualityDataQuery
-): Promise<ResponseData<queryFrameQualityDataRES>> => {
-  return axios.post(
+export const queryFrameQualityData = (data: queryFrameQualityDataQuery) => {
+  return axios.post<queryFrameQualityDataRES>(
     `/sat-telemetry-consumer/telemetryFrame/queryFrameQualityData`,
     data
   )
