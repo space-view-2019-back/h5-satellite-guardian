@@ -1,4 +1,5 @@
 import { TOKEN_KEY } from '@/enums/CacheEnum'
+import { getUUID } from '@/utils/globalFunction'
 import { sleep } from '@/utils/threadUtil'
 import { defineStore } from 'pinia'
 import SnowflakeId from 'snowflake-id'
@@ -22,7 +23,14 @@ export const useWebSocketStore = defineStore('webSocketStore', {
         return
       }
       const hasToken = localStorage.getItem(TOKEN_KEY)
-      const url: string = `${import.meta.env.VITE_APP_WEBSOCKET_URL}${hasToken}/${this.socketId}`
+      // const url: string = `${import.meta.env.VITE_APP_WEBSOCKET_URL}${hasToken}/${this.socketId}`
+      const Secure = import.meta.env.VITE_APP_WEBSOCKET_URL.includes(
+        'qxsjcloud'
+      )
+        ? 'wss'
+        : 'ws'
+
+      const url: string = `${Secure}://${import.meta.env.VITE_APP_WEBSOCKET_URL}/infoWebSocket/${getUUID()}/${hasToken}`
       this.socket = new WebSocket(url)
       this.socket.onmessage = this.onMessage
       this.socket.onopen = this.onOpen

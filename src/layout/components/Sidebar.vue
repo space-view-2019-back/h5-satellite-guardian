@@ -1,17 +1,55 @@
 <script setup lang="ts">
+import { useAppStore } from '@/store/modules/app'
 import { onMounted, ref } from 'vue'
 
 import PanelMenu from './PanelMenu.vue'
 
 const isExpand = ref(false)
+let time = -1
+let expandTimer: any = 0
+const app = useAppStore()
+
+// 循环获取宽度
+const deepGetWidth = () => {
+  const width = document.getElementById('main-sidebar')?.clientWidth || 0
+  app.sidebarWidth = width
+  if (time + 500 < new Date().getTime()) {
+    cancelAnimationFrame(expandTimer)
+    return
+  }
+  expandTimer = requestAnimationFrame(deepGetWidth)
+}
+onMounted(() => {
+  // 获取当前时间
+  time = new Date().getTime()
+  cancelAnimationFrame(expandTimer)
+  // 启动动画
+  expandTimer = requestAnimationFrame(deepGetWidth)
+})
+
 const handleMouseEnter = () => {
+  if (isPeg.value) {
+    isExpand.value = true
+    return
+  }
   isExpand.value = true
+
+  // 获取当前时间
+  time = new Date().getTime()
+  cancelAnimationFrame(expandTimer)
+  // 启动动画
+  expandTimer = requestAnimationFrame(deepGetWidth)
 }
 const handleMouseLeave = () => {
   if (isPeg.value) {
     isExpand.value = true
     return
   }
+  // 获取当前时间
+  time = new Date().getTime()
+  cancelAnimationFrame(expandTimer)
+  // 启动动画
+  expandTimer = requestAnimationFrame(deepGetWidth)
   isExpand.value = false
 }
 
@@ -24,6 +62,7 @@ const peg = () => {
 <template>
   <div
     class="sidebar y-w200 base-color y-transition h-screen select-none"
+    id="main-sidebar"
     :class="{ retract: !isExpand }"
     @mouseenter="handleMouseEnter"
     @mouseleave="handleMouseLeave"

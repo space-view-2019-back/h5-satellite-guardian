@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full">
+  <div class="y-flex-1">
     <!-- 参数头 -->
     <ConstellationPageHeader
       @change-satellite="changeSatellite"
@@ -8,6 +8,8 @@
       <!-- 圈次 -->
       <div class="circle-times flex h-full items-center">
         <div class="status mr-3 flex items-center">
+          <div class="cursor-pointer select-none">MV03_2407111143</div>
+          <div class="mx-2">|</div>
           <div class="label text-xs">已过境:</div>
           <div class="time text-xs">1707分20秒</div>
         </div>
@@ -24,11 +26,10 @@
           />
           <span class="speed">1X</span>
         </div>
-        <div class="name mr-3 cursor-pointer text-xs">MV03_2407111143</div>
       </div>
 
       <template #footer>
-        <div class="pager-header-main px-3 py-4" v-if="showPagerMain">
+        <div class="pager-header-main mt-3 px-3" v-if="showPagerMain">
           <div class="ConstellationPageHeader-satellite-list flex">
             <div class="left-label">
               <span class="text-base">分类</span>
@@ -45,13 +46,15 @@
                     name="all"
                     :binary="true"
                   />
-                  <label for="ingredient1" class="ml-2">全选</label>
+                  <label for="ingredient1" class="ml-2 flex items-center">
+                    全选按钮
+                  </label>
                 </div>
                 <div class="flex flex-wrap items-center">
                   <div
                     v-for="(item, index) in checkboxList"
                     :key="index"
-                    class="m-2 ml-0 mr-6 w-48"
+                    class="m-2 ml-0 mr-6 flex w-48"
                   >
                     <Checkbox
                       v-model="item.check"
@@ -75,35 +78,55 @@
     <TelemetryFrame />
 
     <!-- 遥测参数 -->
-    <TelemetryParameter
-      class="y-transition"
-      :check-parameter="checkboxList"
-      :style="{ height: tableHeight + 'px' }"
-    />
+    <div class="telemetry-parameter-content flex">
+      <!-- 遥测参数表 -->
+      <TelemetryParameter
+        :check-parameter="checkboxList"
+        :style="{ height: tableHeight + 'px' }"
+        @remove-param="removeParam"
+      />
+
+      <!-- 图表分组 -->
+      <ChartGrouping :tableHeight="tableHeight" />
+    </div>
+
+    <!-- 及时推送 -->
   </div>
 </template>
 <script lang="ts" setup>
 import { queryAuthedParamGroup } from '@/api/sat-basic/UserModel'
-import {
-  Satellite,
-  queryAuthedParamGroupRES,
-} from '@/api/sat-basic/types/UserModelTypes'
+import { queryAuthedParamGroupRES } from '@/api/sat-basic/types/UserModelTypes'
 import ConstellationPageHeader from '@/components/ConstellationPageHeader/index.vue'
 import { useAppStore } from '@/store/modules/app'
-import Checkbox from 'primevue/checkbox'
+import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
+import { useWebSocketStore } from '@/store/modules/webSocketStore'
 import { watch } from 'vue'
 
+import ChartGrouping from './components/ChartGrouping.vue'
 import TelemetryFrame from './components/TelemetryFrame.vue'
 import TelemetryParameter from './components/TelemetryParameter.vue'
+import { useGetTableData } from './hooks/useTable'
 
 const app = useAppStore()
+const socket = useWebSocketStore()
+const realTimeTelemetryStore = useRealTimeTelemetryStore()
+
+/**
+ * 获取表格数据
+ */
+useGetTableData()
+
+onBeforeMount(() => {
+  socket.connect()
+})
 
 const checkAll = ref(false)
 watch([() => checkAll.value], () => {
-  setcheckAll()
+  setCheckAll()
 })
 
-const setcheckAll = () => {
+// 全选
+const setCheckAll = () => {
   checkboxList.value.forEach((i) => (i.check = checkAll.value))
 }
 
@@ -113,6 +136,7 @@ const changeShowPagerMain = (show: boolean) => {
   showPagerMain.value = show
 }
 
+// 表格高度
 const appHeight = ref(0)
 onMounted(() => {
   appHeight.value = document.querySelector('.app-main')?.clientHeight || 0
@@ -145,11 +169,22 @@ const changeSatellite = () => {
   }
 }
 
+// 卫星参数
 const paramGroup = ref<queryAuthedParamGroupRES>({})
 onMounted(async () => {
   const res = await queryAuthedParamGroup()
+  console.log(res.info, 'res.info')
   paramGroup.value = res.info
+  realTimeTelemetryStore.setSatelliteGroup(res.info)
 })
+
+// 删除参数
+const removeParam = (data: any) => {
+  const target = checkboxList.value.find((i) => i.value == data.value)
+  if (target) {
+    target.check = false
+  }
+}
 </script>
 
 <style lang="scss" scoped>
@@ -175,3 +210,4 @@ onMounted(async () => {
   }
 }
 </style>
+./hooks/useTable

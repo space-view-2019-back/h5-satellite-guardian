@@ -23,6 +23,7 @@
   .ConstellationPageHeader-satellite-list {
     .left-label {
       width: 91px;
+      min-width: 91px;
       padding-top: 18px;
       padding-bottom: 18px;
     }
@@ -48,7 +49,7 @@
     background-color: #29282d;
   }
 
-  .primary-clolr {
+  .primary-color {
     background-color: #a9dfd8 !important;
   }
 
@@ -91,6 +92,10 @@
 }
 
 @layer utilities {
+  .y-flex-1 {
+    flex: 1;
+  }
+
   /* 字体 */
   .text-8 {
     font-size: 12px;

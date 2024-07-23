@@ -79,13 +79,14 @@ const items = ref([
     <div class="grouping mb-5" v-for="item in items" :key="item.id">
       <div
         :class="{
-          'primary-clolr': item.id == currentItem.pId,
+          'primary-color': item.id == currentItem.pId,
         }"
-        class="grouping-header flex cursor-pointer items-center overflow-hidden rounded-md px-1.5"
+        class="grouping-header flex cursor-pointer items-center overflow-hidden rounded-md px-1"
         @click="showAnimate(item)"
       >
         <img
           src="@/assets/icons/chart.svg"
+          style="width: 22px"
           v-if="item.id == currentItem.pId"
           alt="chart"
         />
@@ -118,10 +119,9 @@ const items = ref([
       ></div>
       <div
         class="grouping-children"
-        v-if="isExpand"
         v-auto-animate
         :class="{ 'retract-grouping-children': showId != item.id }"
-        :style="{ height: item.children.length * 36 - 4 + 'px' }"
+        :style="{ height: isExpand ? item.children.length * 36 - 4 + 'px' : 0 }"
       >
         <div
           class="grouping-item h-8 w-11/12 cursor-pointer whitespace-nowrap leading-7"
@@ -186,8 +186,8 @@ const items = ref([
   // 收起
   .retract-grouping-children {
     height: 0 !important;
-    overflow: hidden;
     transition: all 0.3s;
+    overflow: hidden;
   }
 }
 .minPanelmMnu {

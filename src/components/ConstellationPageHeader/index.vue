@@ -16,7 +16,7 @@
     </div>
 
     <!-- 星座列表 -->
-    <div class="pager-header-main px-3 py-4" v-if="showPagerMain">
+    <div class="pager-header-main px-3" v-if="showPagerMain">
       <div class="ConstellationPageHeader-satellite-list flex">
         <div class="left-label">
           <span class="text-base">星座</span>
@@ -39,7 +39,7 @@
       </div>
     </div>
     <!-- 卫星列表 -->
-    <div class="pager-header-main px-3 py-4" v-if="showPagerMain">
+    <div class="pager-header-main px-3" v-if="showPagerMain">
       <div class="ConstellationPageHeader-satellite-list flex">
         <div class="left-label">
           <span class="text-base">卫星</span>
@@ -88,12 +88,17 @@ const satelliteGroup = computed(() => {
 
 // 获取高度
 const pageHeight = ref(0)
+let _time = -1
+let expandTimer: any = 0
 const getHeight = () => {
-  setTimeout(() => {
-    pageHeight.value =
-      document.getElementById('common-pager-header')?.clientHeight || 0
-    app.setConstellationPageHeight(pageHeight.value)
-  }, 400)
+  pageHeight.value =
+    document.getElementById('common-pager-header')?.clientHeight || 0
+  app.setConstellationPageHeight(pageHeight.value)
+  if (_time + 500 < new Date().getTime()) {
+    cancelAnimationFrame(expandTimer)
+    return
+  }
+  expandTimer = requestAnimationFrame(getHeight)
 }
 onMounted(() => {
   getHeight()
@@ -126,7 +131,9 @@ const setCurrentsatelliteId = (data: Satellite) => {
 const preventDefault = (e: Event) => {
   e.preventDefault()
   showPagerMain.value = !showPagerMain.value
-  getHeight()
+  // 获取当前时间
+  _time = new Date().getTime()
+  expandTimer = requestAnimationFrame(getHeight)
   Emits('changeShowPagerMain', showPagerMain)
 }
 

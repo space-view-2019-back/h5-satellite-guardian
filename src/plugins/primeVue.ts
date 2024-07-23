@@ -52,4 +52,5 @@ export function setupPrimeVue(app: App<Element>) {
   app.component('TabPanels', TabPanels)
   app.component('Tabs', Tabs)
   app.component('Checkbox', Checkbox)
+  app.component('InputGroup', InputGroup)
 }

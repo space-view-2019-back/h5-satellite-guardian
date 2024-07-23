@@ -8,7 +8,5 @@ export const useInitApp = async () => {
   const app = useAppStore()
   // 获取用户卫星星座信息
   const res = await queryAuthedSatelliteGroup()
-  console.log(app, 'app')
   app.setSatelliteGroup(res.info)
-  console.log(res, 'useInitApp')
 }

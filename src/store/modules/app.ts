@@ -30,6 +30,12 @@ export const useAppStore = defineStore('app', () => {
     satelliteGroup.value = data
   }
 
+  // 侧边栏宽度
+  const sidebarWidth = ref(0)
+  const setSidebarWidth = (width: number) => {
+    sidebarWidth.value = width
+  }
+
   return {
     satelliteGroup,
     setSatelliteGroup,
@@ -39,5 +45,7 @@ export const useAppStore = defineStore('app', () => {
     setConstellation,
     constellationPageHeight,
     setConstellationPageHeight,
+    sidebarWidth,
+    setSidebarWidth,
   }
 })

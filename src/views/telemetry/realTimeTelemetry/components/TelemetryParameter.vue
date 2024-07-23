@@ -1,69 +1,94 @@
 <template>
   <div
-    class="card base-border telemetry-parameter mt-3 overflow-hidden rounded-xl"
-    :style="{ width: maxWidth + 'px' }"
+    class="card telemetry-parameter base-border mt-3 w-full rounded-xl"
+    :class="{ 'show-border-top': !paramGroup.length }"
+    :style="{ width: telemetryParameterWidth - 500 + 'px' }"
   >
-    <Tabs :value="currentTab" scrollable>
+    <Tabs :value="currentTab" scrollable v-if="paramGroup.length">
       <TabList>
         <Tab :value="item.label" v-for="item in paramGroup" :key="item">
-          {{ item.label }}
+          <span class="font-normal text-white">{{ item.label }}</span>
+          <span
+            class="clear ml-2 cursor-pointer text-white"
+            @click.stop="removeParam(item)"
+          >
+            ×
+          </span>
         </Tab>
       </TabList>
       <TabPanels>
         <TabPanel :value="item.label" v-for="item in paramGroup" :key="item">
-          <p class="m-0">
-            {{ item.label }}
-          </p>
+          <!-- 表格头 - 筛选 -->
+          <div class="telemetry-parameter-table m-3">
+            <div
+              class="table-header flex items-center justify-between overflow-hidden"
+            >
+              <div class="search base-border rounded-xl">
+                <InputGroup class="flex h-full">
+                  <Tag
+                    severity="secondary"
+                    class="internal h-full cursor-pointer select-none text-xs"
+                    value="包内查询"
+                    :class="{ 'active-condition': !isExternal }"
+                    @click="setIsRxternal(false)"
+                  />
+                  <Tag
+                    severity="secondary"
+                    class="external base-border h-full cursor-pointer select-none text-xs"
+                    value="跨包查询"
+                    :class="{ 'active-condition': isExternal }"
+                    @click="setIsRxternal(true)"
+                  />
+                  <InputText
+                    placeholder="请输入搜索内容"
+                    class="h-full flex-1"
+                  />
+                  <img
+                    src="@/assets/icons/search.svg"
+                    alt="search"
+                    class="mr-1"
+                  />
+                </InputGroup>
+              </div>
+              <div class="time flex">
+                <div
+                  class="satellite-time base-border text-10 rounded-3xl p-1 px-2"
+                >
+                  星上时间：2024-5-16 10:10:10
+                </div>
+                <div
+                  class="update-time base-border text-10 rounded-3xl p-1 px-2"
+                >
+                  更新时间：2024-5-16 10:10:10
+                </div>
+              </div>
+            </div>
+
+            <!-- 表格体 -->
+            <div class="table-body">
+              <Table />
+            </div>
+          </div>
         </TabPanel>
       </TabPanels>
     </Tabs>
-
-    <!-- 表格头 - 筛选 -->
-    <div class="telemetry-parameter-table m-3">
-      <div
-        class="table-header flex items-center justify-between overflow-hidden"
-      >
-        <div class="search base-border rounded-xl">
-          <InputGroup class="h-full">
-            <Tag
-              severity="secondary"
-              class="internal h-full cursor-pointer select-none text-xs"
-              value="包内查询"
-              :class="{ 'active-condition': !isExternal }"
-              @click="setIsRxternal(false)"
-            />
-            <Tag
-              severity="secondary"
-              class="external h-full cursor-pointer select-none text-xs"
-              value="跨包查询"
-              :class="{ 'active-condition': isExternal }"
-              @click="setIsRxternal(true)"
-            />
-            <InputText placeholder="请输入搜索内容" class="h-full" />
-            <img src="@/assets/icons/search.svg" alt="search" />
-          </InputGroup>
-        </div>
-        <div class="time flex">
-          <div class="satellite-time base-border text-10 rounded-3xl p-1 px-2">
-            星上时间：2024-5-16 10:10:10
-          </div>
-          <div class="update-time base-border text-10 rounded-3xl p-1 px-2">
-            更新时间：2024-5-16 10:10:10
-          </div>
-        </div>
-      </div>
-
-      <!-- 表格体 -->
-      <div class="table-body">
-        <Table />
-      </div>
+    <div v-if="!paramGroup.length" class="m-6 select-none text-center">
+      请选择参数
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { computed, defineProps, onMounted, withDefaults } from 'vue'
+import { useAppStore } from '@/store/modules/app'
+import {
+  computed,
+  defineEmits,
+  defineProps,
+  onMounted,
+  withDefaults,
+} from 'vue'
 
+import { useGetWidth } from '../../hooks/index'
 import Table from './Table.vue'
 
 type PropsType = {
@@ -74,13 +99,20 @@ const props = withDefaults(defineProps<PropsType>(), {
   checkParameter: () => [],
 })
 
+const Emits = defineEmits(['removeParam'])
+
 // 是否挎包查询
 const isExternal = ref(false)
 const setIsRxternal = (is: boolean) => {
   isExternal.value = is
 }
 
-const currentTab = ref()
+// 删除参数
+const removeParam = (item: any) => {
+  Emits('removeParam', item)
+}
+
+const currentTab = ref('')
 
 // 已选参数
 const paramGroup = computed(() => {
@@ -93,25 +125,54 @@ watch([() => paramGroup.value], () => {
   }
 })
 
-const maxWidth = ref(0)
-const getWidth = () => {
-  const width = document.querySelector('.common-pager-header')?.clientWidth
-  if (!width) {
-    return setTimeout(() => {
-      getWidth()
-    }, 100)
-  }
-  maxWidth.value = width
-}
-onMounted(() => {
-  getWidth()
-})
+/**
+ * 动态宽度
+ */
+const telemetryParameterWidth = useGetWidth()
 </script>
 
 <style lang="scss">
 .p-tab,
 .telemetry-parameter {
+  position: relative;
+  border-top: 0 !important;
   background-color: #18181b !important;
+}
+
+.show-border-top {
+  border-top: 1px solid #555555 !important;
+}
+
+.p-tablist {
+  width: calc(100% + 2px);
+  transform: translateX(-1px);
+  background-color: #000000 !important;
+}
+.p-tablist-tab-list {
+  background-color: #000000 !important;
+  border-bottom: 0 !important;
+  .p-tab {
+    cursor: auto;
+    margin-right: 8px;
+    padding: 8px 16px;
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+    border: 1px solid #555555 !important;
+    border-bottom: 0 !important;
+
+    .clear {
+      &:hover {
+        color: #a9dfd8 !important;
+      }
+    }
+  }
+}
+
+.telemetry-parameter {
+  .p-tablist-active-bar {
+    height: 3px;
+    background: linear-gradient(to right, #a8ded7, #5c7a76);
+  }
 }
 
 .telemetry-parameter-table {
@@ -127,12 +188,14 @@ onMounted(() => {
 
     .internal {
       color: #8e8e8e;
+      border-radius: 0;
       border-top-left-radius: 8px;
       border-bottom-left-radius: 8px;
     }
 
     .external {
       color: #8e8e8e;
+      border-radius: 0;
       border-top-right-radius: 8px;
       border-bottom-right-radius: 8px;
     }
