@@ -15,7 +15,13 @@ export const useThemeStore = defineStore('theme', () => {
       if (newTheme !== oldTheme) {
         // 执行切换主题的操作
         const isDarkTheme = newTheme === ThemeEnum.DARK
-        transitionTheme(isDarkTheme)
+        if (oldTheme === void 0) {
+          // 首次进入时， 无需动画
+          applyTheme(isDarkTheme)
+        } else {
+          // 主动切换时，播放动画
+          transitionTheme(isDarkTheme)
+        }
       }
     },
     {
@@ -29,19 +35,19 @@ export const useThemeStore = defineStore('theme', () => {
   function changeTheme(val: ThemeEnum) {
     theme.value = val
   }
+  function applyTheme(isDark: boolean) {
+    if (isDark) {
+      document.documentElement.classList.add('dark')
+    } else {
+      document.documentElement.classList.remove('dark')
+    }
+  }
+
   /**
    * 主题切换动画
    */
   function transitionTheme(isDarkTheme: boolean) {
     let transition: any
-
-    const applyTheme = (isDark: boolean) => {
-      if (isDark) {
-        document.documentElement.classList.add('dark')
-      } else {
-        document.documentElement.classList.remove('dark')
-      }
-    }
 
     if ('startViewTransition' in document) {
       transition = document.startViewTransition(() => {

@@ -8,6 +8,7 @@ export function setupStore(app: App<Element>) {
   app.use(store)
 }
 
+export * from './modules/app'
 export * from './modules/theme'
 export * from './modules/permission'
 export * from './modules/user'
