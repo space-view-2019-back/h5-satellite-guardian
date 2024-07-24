@@ -1,11 +1,11 @@
-import { queryAuthedSatelliteGroupRES } from '@/api/sat-basic/types/UserModelTypes'
+import { queryAuthedParamGroupRES } from '@/api/sat-basic/types/UserModelTypes'
 
 export const useRealTimeTelemetryStore = defineStore(
   'realTimeTelemetry',
   () => {
     // 星座卫星参数
-    const satelliteGroup = ref<queryAuthedSatelliteGroupRES>({ 其他星座: [] })
-    const setSatelliteGroup = (data: queryAuthedSatelliteGroupRES) => {
+    const satelliteGroup = ref<queryAuthedParamGroupRES>({})
+    const setSatelliteGroup = (data: queryAuthedParamGroupRES) => {
       satelliteGroup.value = data
     }
 

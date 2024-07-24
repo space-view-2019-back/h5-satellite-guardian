@@ -1,5 +1,5 @@
 <template>
-  <div class="chart-grouping base-border ml-3 mt-3 rounded-xl">
+  <div class="chart-grouping ml-3 mt-3 rounded-xl">
     <Tabs :value="currentTab" scrollable v-if="grouping.length">
       <TabList>
         <Tab
@@ -12,7 +12,7 @@
           <span class="clear ml-2 cursor-pointer text-white">×</span>
         </Tab>
       </TabList>
-      <TabPanels>
+      <TabPanels class="rounded-b-xl">
         <TabPanel :value="item.id" v-for="item in grouping" :key="item.id">
           <div
             class="chart-list overflow-auto"
@@ -62,6 +62,8 @@ const grouping = [
       { id: 't-1', name: '111' },
       { id: 't-2', name: '222' },
       { id: 't-3', name: '333' },
+      { id: 't-4', name: '444' },
+      { id: 't-5', name: '555' },
     ],
     subscribe: true,
   },
@@ -97,7 +99,7 @@ const initChart = (param: any) => {
     if (dom) {
       chartsMap.value[domId] = markRaw(echarts.init(dom))
       const option = {
-        backgroundColor: '#29282d',
+        backgroundColor: '#18181b',
         color: [
           '#fac858',
           '#91cc75',
@@ -251,12 +253,19 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped lang="scss">
+.p-tablist {
+  width: 100% !important;
+  height: 35px !important;
+  transform: none !important;
+}
+
 .chart-grouping {
   width: 480px;
   border-top: 0;
 
   .p-tabpanels {
     padding: 0;
+    background-color: #000;
   }
 
   :deep(.p-tablist-active-bar) {
@@ -270,9 +279,9 @@ onBeforeUnmount(() => {
       overflow: hidden;
 
       &:nth-child(1) {
-        border-top-right-radius: 0;
-        border-top-left-radius: 0;
         color: #1f1f2175;
+        border-top-left-radius: 0;
+        border-top-right-radius: 0;
       }
     }
   }

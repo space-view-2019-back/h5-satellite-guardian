@@ -1,6 +1,6 @@
 <template>
   <div
-    class="card telemetry-parameter base-border mt-3 w-full rounded-xl"
+    class="card telemetry-parameter mt-3 w-full rounded-xl"
     :class="{ 'show-border-top': !paramGroup.length }"
     :style="{ width: telemetryParameterWidth - 500 + 'px' }"
   >
@@ -17,7 +17,12 @@
         </Tab>
       </TabList>
       <TabPanels>
-        <TabPanel :value="item.label" v-for="item in paramGroup" :key="item">
+        <TabPanel
+          :value="item.label"
+          v-for="item in paramGroup"
+          :key="item"
+          class="base-border h-full rounded-b-xl"
+        >
           <!-- 表格头 - 筛选 -->
           <div class="telemetry-parameter-table m-3">
             <div
@@ -132,33 +137,45 @@ const telemetryParameterWidth = useGetWidth()
 </script>
 
 <style lang="scss">
+.p-tabs {
+  height: 100%;
+}
+
 .p-tab,
 .telemetry-parameter {
   position: relative;
-  border-top: 0 !important;
   background-color: #18181b !important;
+  border-top: 0 !important;
+}
+
+.p-tabpanels {
+  height: 100%;
+  padding: 0 !important;
 }
 
 .show-border-top {
-  border-top: 1px solid #555555 !important;
+  border-top: 1px solid #555 !important;
 }
 
 .p-tablist {
   width: calc(100% + 2px);
+  height: 36px !important;
+  background-color: #000 !important;
   transform: translateX(-1px);
-  background-color: #000000 !important;
 }
+
 .p-tablist-tab-list {
-  background-color: #000000 !important;
+  background-color: #000 !important;
   border-bottom: 0 !important;
+
   .p-tab {
-    cursor: auto;
-    margin-right: 8px;
     padding: 8px 16px;
+    margin-right: 8px;
+    cursor: auto;
+    border: 1px solid #555 !important;
+    border-bottom: 0 !important;
     border-top-left-radius: 12px;
     border-top-right-radius: 12px;
-    border: 1px solid #555555 !important;
-    border-bottom: 0 !important;
 
     .clear {
       &:hover {
@@ -171,7 +188,7 @@ const telemetryParameterWidth = useGetWidth()
 .telemetry-parameter {
   .p-tablist-active-bar {
     height: 3px;
-    background: linear-gradient(to right, #a8ded7, #5c7a76);
+    background: #a9dfd8;
   }
 }
 
@@ -181,8 +198,9 @@ const telemetryParameterWidth = useGetWidth()
     height: 32px;
     padding: 2px;
     background-color: #29282d;
+
     .p-tag-secondary {
-      background: linear-gradient(#3d3c40, #302f33);
+      background: #dddee4;
       transition: all 0.7s;
     }
 
@@ -195,6 +213,7 @@ const telemetryParameterWidth = useGetWidth()
 
     .external {
       color: #8e8e8e;
+      border: 0;
       border-radius: 0;
       border-top-right-radius: 8px;
       border-bottom-right-radius: 8px;
@@ -202,15 +221,10 @@ const telemetryParameterWidth = useGetWidth()
 
     .p-inputtext {
       height: 22px;
-      border: 0 !important;
-      background: #29282d !important;
-    }
-
-    ::-webkit-input-placeholder {
-      /* WebKit browsers */
-      color: #999;
       font-size: 12px;
-      line-height: 1000px;
+      line-height: 22px;
+      background: #29282d !important;
+      border: 0 !important;
     }
 
     .active-condition {

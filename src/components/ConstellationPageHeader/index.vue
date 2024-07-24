@@ -6,7 +6,7 @@
   >
     <div class="pager-header-title flex">
       <!-- 面包屑 -->
-      <div class="bread-crumb-container flex-1">
+      <div class="bread-crumb-container flex-1 select-none">
         <Breadcrumb :model="breadcrumb" @click="preventDefault" />
       </div>
       <div class="slot">
@@ -28,7 +28,7 @@
             class="satellite my-3 mr-6 h-7 cursor-pointer select-none rounded text-center text-xs leading-7"
             v-for="item in Object.keys(satelliteGroup)"
             :key="item"
-            @click="setcurrentConstellation(item)"
+            @click="setCurrentConstellation(item)"
             :class="{
               'active-satellite': currentConstellation.constellation == item,
             }"
@@ -41,7 +41,7 @@
     <!-- 卫星列表 -->
     <div class="pager-header-main px-3" v-if="showPagerMain">
       <div class="ConstellationPageHeader-satellite-list flex">
-        <div class="left-label">
+        <div class="left-label select-none">
           <span class="text-base">卫星</span>
         </div>
         <div
@@ -55,7 +55,7 @@
             :class="{
               'active-satellite': currentConstellation.satellite.id == item.id,
             }"
-            @click="setCurrentsatelliteId(item)"
+            @click="setCurrentSatelliteId(item)"
           >
             {{ item.cnName }}
           </p>
@@ -90,12 +90,14 @@ const satelliteGroup = computed(() => {
 const pageHeight = ref(0)
 let _time = -1
 let expandTimer: any = 0
+let isAnimation = false
 const getHeight = () => {
   pageHeight.value =
     document.getElementById('common-pager-header')?.clientHeight || 0
   app.setConstellationPageHeight(pageHeight.value)
   if (_time + 500 < new Date().getTime()) {
     cancelAnimationFrame(expandTimer)
+    isAnimation = false
     return
   }
   expandTimer = requestAnimationFrame(getHeight)
@@ -110,14 +112,18 @@ const currentConstellation = ref({
   satellite: { id: '' },
 })
 // 设置星座
-const setcurrentConstellation = (constellation: string) => {
+const setCurrentConstellation = (constellation: string) => {
   currentConstellation.value.constellation = constellation
   app.setConstellation(constellation)
   Emits('changeConstellation', currentConstellation.value.constellation)
+  getHeight()
+  // 获取当前时间
+  _time = new Date().getTime()
+  expandTimer = requestAnimationFrame(getHeight)
 }
 
 // 设置卫星
-const setCurrentsatelliteId = (data: Satellite) => {
+const setCurrentSatelliteId = (data: Satellite) => {
   currentConstellation.value.satellite = data
   app.setSatellite(data)
   breadcrumb.value = [
@@ -125,12 +131,20 @@ const setCurrentsatelliteId = (data: Satellite) => {
     { label: data.cnName },
   ]
   Emits('changeSatellite', currentConstellation.value.satellite)
+  getHeight()
+  // 获取当前时间
+  _time = new Date().getTime()
+  expandTimer = requestAnimationFrame(getHeight)
 }
 
 // 取消面包屑跳转
 const preventDefault = (e: Event) => {
   e.preventDefault()
+  if (isAnimation) {
+    return
+  }
   showPagerMain.value = !showPagerMain.value
+  isAnimation = true
   // 获取当前时间
   _time = new Date().getTime()
   expandTimer = requestAnimationFrame(getHeight)
@@ -144,8 +158,8 @@ watch(
   () => {
     // 如果展开未选择星座下 默认选一个
     if (!currentConstellation.value.constellation) {
-      setcurrentConstellation(Object.keys(satelliteGroup.value)[0])
-      setCurrentsatelliteId(
+      setCurrentConstellation(Object.keys(satelliteGroup.value)[0])
+      setCurrentSatelliteId(
         app.satelliteGroup[currentConstellation.value.constellation][0]
       )
     }

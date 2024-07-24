@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="chart telemetry-frame mt-3 rounded-xl p-3 pb-0"
-    :style="{ width: chartWidth + 'px' }"
-  >
+  <div class="chart telemetry-frame mt-3 rounded-xl p-3 pb-0">
     <div class="header flex items-center justify-between">
       <div class="time-start text-8">2023-10-24 21:22:12</div>
       <div class="status text-8">已过境1730分45秒</div>
@@ -204,20 +201,22 @@ watch([() => chartWidth.value], () => {
 <style scoped lang="scss">
 .chart {
   height: 167px;
-  border: 1px solid #565656;
   background-color: #29282d;
+  border: 1px solid #565656;
 
   .header {
     height: 22px;
   }
+
   .line {
     height: 2px;
-    border-radius: 2px;
     background-color: #a9dfd8;
+    border-radius: 2px;
   }
+
   #chart {
-    margin-top: 10px;
     height: 100px;
+    margin-top: 10px;
   }
 }
 </style>

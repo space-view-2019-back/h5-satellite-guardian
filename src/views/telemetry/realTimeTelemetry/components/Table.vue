@@ -7,6 +7,9 @@
       tableStyle="min-width: 50rem"
       scrollHeight="400px"
       :rowHover="true"
+      virtualScroll
+      :rows="2"
+      :totalRecords="10"
       @row-expand="rowExpand"
     >
       <Column expander style="width: 1px" />
@@ -23,7 +26,7 @@
       <Column field="quantity" header="源码值" />
       <Column field="quantity" header="工程值" />
       <Column field="quantity" header="操作">
-        <template>
+        <template #body>
           <div>
             <img src="@/assets/icons/collect.svg" class="cursor-pointer" />
             <img src="@/assets/icons/adsorption.svg" class="cursor-pointer" />

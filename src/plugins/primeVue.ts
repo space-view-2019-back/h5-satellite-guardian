@@ -2,6 +2,7 @@ import Aura from '@primevue/themes/aura'
 import 'primeicons/primeicons.css'
 import InputGroup from 'primevue/InputGroup'
 import InputText from 'primevue/InputText'
+import Paginator from 'primevue/Paginator'
 import Tag from 'primevue/Tag'
 import Breadcrumb from 'primevue/breadcrumb'
 import PvButton from 'primevue/button'
@@ -12,6 +13,7 @@ import ConfirmationService from 'primevue/confirmationservice'
 import ConfirmDialog from 'primevue/confirmdialog'
 import DataTable from 'primevue/datatable'
 import PvDialog from 'primevue/dialog'
+import Dialog from 'primevue/dialog'
 import PvSlider from 'primevue/slider'
 import Tab from 'primevue/tab'
 import TabList from 'primevue/tablist'
@@ -53,4 +55,6 @@ export function setupPrimeVue(app: App<Element>) {
   app.component('Tabs', Tabs)
   app.component('Checkbox', Checkbox)
   app.component('InputGroup', InputGroup)
+  app.component('Dialog', Dialog)
+  app.component('Paginator', Paginator)
 }
