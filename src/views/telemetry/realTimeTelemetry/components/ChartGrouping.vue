@@ -255,7 +255,6 @@ onBeforeUnmount(() => {
 <style scoped lang="scss">
 .p-tablist {
   width: 100% !important;
-  height: 35px !important;
   transform: none !important;
 }
 

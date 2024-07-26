@@ -21,7 +21,7 @@
           :value="item.label"
           v-for="item in paramGroup"
           :key="item"
-          class="base-border h-full rounded-b-xl"
+          class="h-full rounded-b-xl"
         >
           <!-- 表格头 - 筛选 -->
           <div class="telemetry-parameter-table m-3">
@@ -149,8 +149,8 @@ const telemetryParameterWidth = useGetWidth()
 }
 
 .p-tabpanels {
-  height: 100%;
   padding: 0 !important;
+  overflow: hidden;
 }
 
 .show-border-top {
@@ -159,7 +159,6 @@ const telemetryParameterWidth = useGetWidth()
 
 .p-tablist {
   width: calc(100% + 2px);
-  height: 36px !important;
   background-color: #000 !important;
   transform: translateX(-1px);
 }

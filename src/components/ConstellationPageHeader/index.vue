@@ -95,7 +95,7 @@ const getHeight = () => {
   pageHeight.value =
     document.getElementById('common-pager-header')?.clientHeight || 0
   app.setConstellationPageHeight(pageHeight.value)
-  if (_time + 500 < new Date().getTime()) {
+  if (_time + 300 < new Date().getTime()) {
     cancelAnimationFrame(expandTimer)
     isAnimation = false
     return

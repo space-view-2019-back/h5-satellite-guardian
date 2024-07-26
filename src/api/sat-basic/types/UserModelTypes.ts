@@ -62,7 +62,7 @@ interface RegularFrameParseConfig {
 }
 
 export interface queryAuthedParamGroupRES {
-  [key: string]: queryAuthedParamGroupItem[]
+  [key: string]: { [key: string]: queryAuthedParamGroupItem[] }
 }
 export interface queryAuthedParamGroupItem {
   id: string

@@ -44,7 +44,7 @@
 </template>
 
 <script setup lang="ts">
-import { useAppStore } from '@/store/modules/app'
+import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
 
 type PropsType = {
   checkboxList: { label: string; value: string; check: boolean }[]
@@ -54,12 +54,26 @@ const props = withDefaults(defineProps<PropsType>(), {
   checkboxList: () => [{ label: '', check: false, value: '' }],
 })
 
-const app = useAppStore()
+const RTTStore = useRealTimeTelemetryStore()
 const checkAll = ref(false)
 
-setTimeout(() => {
-  console.log(props.checkboxList, 'ccc')
-}, 3000)
+const getCheckItemsId = (checkItems: PropsType['checkboxList']) => {
+  checkItems.forEach((item) => {
+    RTTStore.setPackNodes(RTTStore.satelliteParam[item.label])
+  })
+}
+
+watch(
+  [() => props.checkboxList],
+  () => {
+    const checkItems = props.checkboxList.filter((i) => i.check)
+    if (!checkItems.length) {
+      return
+    }
+    getCheckItemsId(checkItems)
+  },
+  { deep: true }
+)
 </script>
 
 <style scoped lang="scss"></style>

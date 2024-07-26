@@ -57,6 +57,8 @@ export const useWebSocketStore = defineStore('webSocketStore', {
      */
     onMessage(e: any): void {
       const message = e.data
+      console.log(message, 'message')
+
       // console.log(`ws > 收到服务器消息${message}`)
       if (!message || typeof message !== 'string') {
         return

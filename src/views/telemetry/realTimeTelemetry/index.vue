@@ -31,7 +31,7 @@
       </div>
 
       <template #footer>
-        <div class="pager-header-main mt-3 px-3" v-if="showPagerMain">
+        <div class="pager-header-main my-3 px-3" v-if="showPagerMain">
           <ConstellationParam :checkboxList="satelliteParamList" />
         </div>
       </template>
@@ -45,7 +45,7 @@
         <!-- 遥测参数表 -->
         <TelemetryParameter
           :check-parameter="satelliteParamList"
-          :style="{ height: tableHeight + 'px' }"
+          :style="{ height: paramModelHeight + 'px' }"
           @remove-param="removeParam"
           class="base-border"
           :class="{ 'base-border': !satelliteParamList.length }"
@@ -61,7 +61,6 @@
 </template>
 <script lang="ts" setup>
 import ConstellationPageHeader from '@/components/ConstellationPageHeader/index.vue'
-import { useWebSocketStore } from '@/store/modules/webSocketStore'
 import Emits from '@/utils/eventbus'
 
 import ChartGrouping from './components/ChartGrouping.vue'
@@ -70,25 +69,23 @@ import ConstellationParam from './components/ConstellationParam.vue'
 import TelemetryFrame from './components/TelemetryFrame.vue'
 import TelemetryParameter from './components/TelemetryParameter.vue'
 import { useQueryAuthedParamGroup, useSatelliteParam } from './hooks/index'
-import { useChartGroupHeight, useTableHeight } from './hooks/useTable'
+import { useChartGroupHeight, useParamModelHeight } from './hooks/useTable'
+import { useWebsocket } from './hooks/useWebsocket'
 
-const socket = useWebSocketStore()
+// 长连接
+useWebsocket()
 
 // 获取所有卫星参数
 useQueryAuthedParamGroup()
 
 // 表格高度
-const tableHeight = useTableHeight()
+const paramModelHeight = useParamModelHeight()
 
 // 曲线分组高度
 const chartGroupHeight = useChartGroupHeight()
 
 // 卫星参数 , 复选框参数 , 复选框勾选曲线函数
 const { satelliteParam, satelliteParamList, removeParam } = useSatelliteParam()
-
-onBeforeMount(() => {
-  socket.connect()
-})
 
 // 展开面包屑
 const showPagerMain = ref(false)
