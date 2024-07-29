@@ -104,29 +104,35 @@ const peg = () => {
 </template>
 <style lang="scss" scoped>
 .sidebar {
-  padding: 0 18px;
   display: flex;
   flex-direction: column;
+  padding: 0 18px;
+
   .home {
     height: 36px;
   }
 }
+
 .logo {
   position: relative;
-  overflow: hidden;
-  margin-top: 32px;
   height: 105px;
+  margin-top: 32px;
+  overflow: hidden;
+
   img {
     transform: translateX(-43%) scale(1.2);
+
     &:first-child {
       height: 34px;
       transform: translateX(50%);
     }
   }
 }
+
 .footer {
   height: 164px;
 }
+
 .retract {
   width: 72px !important;
 }

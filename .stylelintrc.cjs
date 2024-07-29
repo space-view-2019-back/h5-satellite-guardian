@@ -6,6 +6,7 @@ module.exports = {
     'stylelint-config-recommended-vue/scss',
     'stylelint-config-html/vue',
     'stylelint-config-recess-order',
+    'stylelint-config-tailwindcss',
   ],
   // 指定不同文件对应的解析器
   overrides: [
@@ -26,6 +27,7 @@ module.exports = {
     'keyframes-name-pattern': null, // 动画帧节点样式命名规则
     'no-descending-specificity': null, // 允许无降序特异性
     'no-empty-source': null, // 允许空样式
+    'font-family-no-missing-generic-family-keyword': null, // 允许缺少通用字体关键字
     // 允许 global 、export 、deep伪类
     'selector-pseudo-class-no-unknown': [
       true,
@@ -44,7 +46,13 @@ module.exports = {
     'at-rule-no-unknown': [
       true,
       {
-        ignoreAtRules: ['apply', 'use'],
+        ignoreAtRules: ['tailwind', 'apply', 'use'],
+      },
+    ],
+    'scss/at-rule-no-unknown': [
+      true,
+      {
+        ignoreAtRules: ['tailwind', 'apply', 'use'],
       },
     ],
   },

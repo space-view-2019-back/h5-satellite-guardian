@@ -4,11 +4,24 @@
     padding: 0;
     margin: 0;
 
-    /* 设置字体微软雅黑 */
-    font-family: 'Microsoft Yahei', sans-serif;
+    /* 设置MiSans字体 */
+    .MiSansB {
+      font-family: MiSansB, 'Microsoft YaHei', sans-serif;
+    }
+
+    .MiSans {
+      font-family: MiSans, 'Microsoft YaHei', sans-serif;
+    }
+
+    .microsoft-yahei {
+      font-family: 'Microsoft YaHei', sans-serif;
+    }
+
+    /* 默认文字 */
+    font-size: 12px;
+    letter-spacing: 1px;
 
     /* 隐藏FireFox滚动条 */
-    font-size: 12px;
     scrollbar-width: 0;
   }
 
@@ -54,7 +67,7 @@
   }
 
   .btn {
-    @apply bg-black;
+    background-color: #000;
   }
 
   .cart-button {

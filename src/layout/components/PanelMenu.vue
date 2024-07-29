@@ -140,41 +140,44 @@ const items = ref([
 </template>
 <style lang="scss" scoped>
 .panel-menu {
-  width: 164px;
-  flex: 1;
   display: flex;
+  flex: 1;
   flex-direction: column;
   justify-content: center;
+  width: 164px;
 
   .grouping-children {
     width: 75%;
     margin-left: 15%;
-    transition: all 0.3s;
     overflow: hidden;
     border-left: 1px solid #a9a9ab;
+    transition: all 0.3s;
 
     .grouping-item {
       display: flex;
       align-items: center;
+      height: 32px;
       padding-left: 22px;
       margin-bottom: 4px;
-      height: 32px;
 
       span {
         color: #8e8e8e;
       }
+
       &::before {
-        content: ' ';
         display: inline-block;
         width: 2px;
+        content: ' ';
       }
     }
+
     .active-grouping-item {
       height: 32px;
       color: #6dffe9;
       border-left: 2px solid #6dffe9;
+
       &::before {
-        width: 0px;
+        width: 0;
       }
     }
   }
@@ -186,10 +189,11 @@ const items = ref([
   // 收起
   .retract-grouping-children {
     height: 0 !important;
-    transition: all 0.3s;
     overflow: hidden;
+    transition: all 0.3s;
   }
 }
+
 .minPanelmMnu {
   width: 32px !important;
 }
