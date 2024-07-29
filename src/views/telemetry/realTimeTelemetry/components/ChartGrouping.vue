@@ -5,7 +5,7 @@
         <Tab
           :value="item.id"
           v-for="item in grouping"
-          :key="item"
+          :key="item.id"
           @click.stop="removeParam"
         >
           <span class="font-normal text-white">{{ item.groupName }}</span>

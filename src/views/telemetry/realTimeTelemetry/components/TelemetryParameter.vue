@@ -6,7 +6,7 @@
   >
     <Tabs :value="currentTab" scrollable v-if="paramGroup.length">
       <TabList>
-        <Tab :value="item.label" v-for="item in paramGroup" :key="item">
+        <Tab :value="item.label" v-for="item in paramGroup" :key="item.value">
           <span class="font-normal text-white">{{ item.label }}</span>
           <span
             class="clear ml-2 cursor-pointer text-white"
@@ -20,7 +20,7 @@
         <TabPanel
           :value="item.label"
           v-for="item in paramGroup"
-          :key="item"
+          :key="item.value"
           class="h-full rounded-b-xl"
         >
           <!-- 表格头 - 筛选 -->
