@@ -6,7 +6,7 @@
   >
     <Tabs scrollable v-if="paramGroup.length" @update:value="updateValue">
       <TabList>
-        <Tab :value="item.label" v-for="item in paramGroup" :key="item">
+        <Tab :value="item.label" v-for="item in paramGroup" :key="item.value">
           <span class="font-normal text-white">{{ item.label }}</span>
           <span
             class="clear ml-2 cursor-pointer text-white"

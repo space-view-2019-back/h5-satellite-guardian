@@ -26,6 +26,10 @@ const logout = () => {
     router.push(`/login?redirect=${route.fullPath}`)
   })
 }
+
+const handleSbumit = () => {
+  ToastUtil.info(`window.screen.width: ${window.screen.width}`)
+}
 /**
  * 消息弹出测试
  */
@@ -38,20 +42,54 @@ const handleConfirm = () => {
 </script>
 
 <template>
-  <div class="flex flex-col items-center justify-center">
+  <div class="flex w-full flex-col items-center justify-center">
     <PvToast />
-    <!-- <ConfirmDialog /> -->
-    <span class="m-4">主题切换</span>
+    <span style="font-family: 'Microsoft Yahei'; font-size: 12px">
+      卫星运管系统01234satellite(雅黑12)
+    </span>
+    <span style="font-family: MiSans; font-size: 12px">
+      卫星运管系统01234satellite(小米12)
+    </span>
+    <br />
+    <span
+      style="font-family: 'Microsoft Yahei'; font-size: 12px; font-weight: 700"
+    >
+      卫星运管系统01234satellite(雅黑12粗)
+    </span>
+    <span style="font-family: MiSansB; font-size: 12px">
+      卫星运管系统01234satellite(小米12粗)
+    </span>
+    <br />
+    <span style="font-family: 'Microsoft Yahei'; font-size: 16px">
+      卫星运管系统01234satellite(雅黑16)
+    </span>
+    <span style="font-family: MiSans; font-size: 16px">
+      卫星运管系统01234satellite(小米16)
+    </span>
+    <br />
+    <span
+      style="font-family: 'Microsoft Yahei'; font-size: 16px; font-weight: 700"
+    >
+      卫星运管系统01234satellite(雅黑16粗)
+    </span>
+    <span style="font-family: MiSansB; font-size: 16px">
+      卫星运管系统01234satellite(小米16粗)
+    </span>
+    <!-- <span class="MiSansN text-xl">卫星运管系统01234satellite</span>
+    <span class="MiSansB" style="font-size: 12px">卫星运管系统01234satellite</span> -->
+
     <PvToggleSwitch
       class="m-4 w-24"
       @update:model-value="toggleTheme"
       v-model="isDark"
     />
-    <span class="m-8 text-8xl text-slate-950 dark:text-white">
-      卫星运管系统2.0
-    </span>
     <div class="flex items-center justify-center">
-      <PvButton label="Submit" class="m-4 w-24" unstyled />
+      <PvButton
+        label="Submit"
+        class="m-4 w-24"
+        unstyled
+        @click="handleSbumit"
+      />
       <PvButton class="m-4 w-24" label="Primary" />
       <PvButton class="m-4 w-24" label="Secondary" severity="secondary" />
       <PvButton class="m-4 w-24" label="Success" severity="success" />
@@ -69,9 +107,6 @@ const handleConfirm = () => {
         severity="contrast"
         @click="handleConfirm"
       />
-    </div>
-    <div class="mt-4">
-      <PvSlider v-model="value" class="h-12 w-56" />
     </div>
     <PvButton
       class="m-4 w-24"
