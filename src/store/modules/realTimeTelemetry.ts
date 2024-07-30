@@ -2,6 +2,7 @@ import {
   queryAuthedParamGroupItem,
   queryAuthedParamGroupRES,
 } from '@/api/sat-basic/types/UserModelTypes'
+import EventBus from '@/utils/eventbus'
 
 import { useAppStore } from './app'
 
@@ -49,9 +50,41 @@ export const useRealTimeTelemetryStore = defineStore(
     /**
      * 用户已选参数 - 包节点
      */
-    const packNodes = ref<queryAuthedParamGroupItem[]>([])
-    const setPackNodes = (nodes: queryAuthedParamGroupItem[]) => {
-      packNodes.value = nodes
+    const packNodes = ref<{ [key: string]: queryAuthedParamGroupItem[] }>({})
+    const setPackNodes = (
+      label: string,
+      nodes: queryAuthedParamGroupItem[]
+    ) => {
+      packNodes.value[label] = nodes
+    }
+
+    /**
+     * 用户当前选中的Tba
+     */
+    const currentTab = ref<string>('')
+    const setCurrentTab = (tab: string) => {
+      currentTab.value = tab
+    }
+
+    /**
+     * 曲线分组
+     */
+    const curveGroup = ref<{ [key: string]: any[] }>({})
+    const setCurveGroup = (key: string, value: any) => {
+      if (curveGroup.value[key] && Array.isArray(curveGroup.value[key])) {
+        curveGroup.value[key].push(value)
+        EventBus.$emit('changeGroupLength')
+      } else {
+        curveGroup.value[key] = [value]
+      }
+    }
+
+    /**
+     * 表头全选按钮缓存
+     */
+    const checkAll = ref(false)
+    const setCheckAll = (value: boolean) => {
+      checkAll.value = value
     }
 
     return {
@@ -61,6 +94,12 @@ export const useRealTimeTelemetryStore = defineStore(
       setSatelliteParam,
       packNodes,
       setPackNodes,
+      currentTab,
+      setCurrentTab,
+      curveGroup,
+      setCurveGroup,
+      checkAll,
+      setCheckAll,
     }
   }
 )

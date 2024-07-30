@@ -48,6 +48,7 @@ import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
 
 type PropsType = {
   checkboxList: { label: string; value: string; check: boolean }[]
+  setCheckAll: (check: boolean) => void
 }
 
 const props = withDefaults(defineProps<PropsType>(), {
@@ -55,11 +56,20 @@ const props = withDefaults(defineProps<PropsType>(), {
 })
 
 const RTTStore = useRealTimeTelemetryStore()
-const checkAll = ref(false)
+const checkAll = ref(RTTStore.checkAll)
+
+watch([() => checkAll.value], () => {
+  props.setCheckAll(checkAll.value)
+  RTTStore.setCheckAll(checkAll.value)
+})
+
+watch([() => RTTStore.checkAll], () => {
+  checkAll.value = RTTStore.checkAll
+})
 
 const getCheckItemsId = (checkItems: PropsType['checkboxList']) => {
   checkItems.forEach((item) => {
-    RTTStore.setPackNodes(RTTStore.satelliteParam[item.label])
+    RTTStore.setPackNodes(item.label, RTTStore.satelliteParam[item.label])
   })
 }
 

@@ -6,6 +6,7 @@ import Paginator from 'primevue/Paginator'
 import Tag from 'primevue/Tag'
 import Breadcrumb from 'primevue/breadcrumb'
 import PvButton from 'primevue/button'
+import Button from 'primevue/button'
 import Checkbox from 'primevue/checkbox'
 import Column from 'primevue/column'
 import PrimeVue from 'primevue/config'
@@ -14,6 +15,7 @@ import ConfirmDialog from 'primevue/confirmdialog'
 import DataTable from 'primevue/datatable'
 import PvDialog from 'primevue/dialog'
 import Dialog from 'primevue/dialog'
+import Select from 'primevue/select'
 import PvSlider from 'primevue/slider'
 import Tab from 'primevue/tab'
 import TabList from 'primevue/tablist'
@@ -24,6 +26,7 @@ import PvToast from 'primevue/toast'
 import ToastService from 'primevue/toastservice'
 import PvToggleSwitch from 'primevue/toggleswitch'
 import type { App } from 'vue'
+import 'vxe-table/lib/style.css'
 
 // 全局注册 PrimeVue
 export function setupPrimeVue(app: App<Element>) {
@@ -38,6 +41,8 @@ export function setupPrimeVue(app: App<Element>) {
   app.use(ConfirmationService)
   app.use(ToastService)
   app.component('PvButton', PvButton)
+  app.component('Button', Button)
+  app.component('Select', Select)
   app.component('PvToggleSwitch', PvToggleSwitch)
   app.component('PvToast', PvToast)
   app.component('PvDialog', PvDialog)

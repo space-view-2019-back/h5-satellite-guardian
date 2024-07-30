@@ -32,18 +32,23 @@
 
       <template #footer>
         <div class="pager-header-main my-3 px-3" v-if="showPagerMain">
-          <ConstellationParam :checkboxList="satelliteParamList" />
+          <ConstellationParam
+            :checkboxList="satelliteParamList"
+            :setCheckAll="setCheckAll"
+          />
         </div>
       </template>
     </ConstellationPageHeader>
 
+    <!-- 主体 -->
     <div class="telemetry-parameter-body flex">
       <!-- 遥测参数 -->
-      <div class="telemetry-parameter-content flex-auto">
+      <div class="telemetry-parameter-content flex-1 overflow-hidden">
         <!--  遥测帧 -->
-        <TelemetryFrame />
+        <TelemetryFrame :width="telemetryParameterWidth" />
         <!-- 遥测参数表 -->
         <TelemetryParameter
+          :isShowCurveGroup="isShowCurveGroup"
           :check-parameter="satelliteParamList"
           :style="{ height: paramModelHeight + 'px' }"
           @remove-param="removeParam"
@@ -53,24 +58,38 @@
       </div>
 
       <!-- 图表分组 -->
-      <ChartGrouping :tableHeight="chartGroupHeight" />
+      <ChartGrouping :tableHeight="chartGroupHeight" v-if="isShowCurveGroup" />
     </div>
     <!-- 选择圈次 -->
     <CircleTimesDialog />
+
+    <!-- 收藏 -->
+    <CollectDialog />
+
+    <!-- 设置分组弹窗 -->
+    <SetCurveGroupDialog />
   </div>
 </template>
 <script lang="ts" setup>
 import ConstellationPageHeader from '@/components/ConstellationPageHeader/index.vue'
+import { useAppStore } from '@/store/modules/app'
+import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
 import Emits from '@/utils/eventbus'
 
+import { useGetWidth } from '../hooks/index'
 import ChartGrouping from './components/ChartGrouping.vue'
 import CircleTimesDialog from './components/CircleTimesDialog.vue'
+import CollectDialog from './components/CollectDialog.vue'
 import ConstellationParam from './components/ConstellationParam.vue'
+import SetCurveGroupDialog from './components/SetCurveGroupDialog.vue'
 import TelemetryFrame from './components/TelemetryFrame.vue'
 import TelemetryParameter from './components/TelemetryParameter.vue'
 import { useQueryAuthedParamGroup, useSatelliteParam } from './hooks/index'
 import { useChartGroupHeight, useParamModelHeight } from './hooks/useTable'
 import { useWebsocket } from './hooks/useWebsocket'
+
+const app = useAppStore()
+const RTTStore = useRealTimeTelemetryStore()
 
 // 长连接
 useWebsocket()
@@ -85,7 +104,8 @@ const paramModelHeight = useParamModelHeight()
 const chartGroupHeight = useChartGroupHeight()
 
 // 卫星参数 , 复选框参数 , 复选框勾选曲线函数
-const { satelliteParam, satelliteParamList, removeParam } = useSatelliteParam()
+const { satelliteParam, satelliteParamList, removeParam, setCheckAll } =
+  useSatelliteParam()
 
 // 展开面包屑
 const showPagerMain = ref(false)
@@ -93,10 +113,32 @@ const changeShowPagerMain = (show: boolean) => {
   showPagerMain.value = show
 }
 
+watch([() => app.satellite?.id], () => {
+  RTTStore.setCheckAll(false)
+})
+
 // 展示圈次选择框
 const showSelectCircleTimes = () => {
   Emits.$emit('showSelectCircleTimes')
 }
+
+/**
+ * 是否展示图表组
+ */
+const isShowCurveGroup = computed(() => {
+  return Boolean(Object.keys(RTTStore.curveGroup).length)
+})
+
+/**
+ * 动态宽度
+ */
+const _width = useGetWidth()
+const telemetryParameterWidth = computed(() => {
+  if (Object.keys(RTTStore.curveGroup).length) {
+    return _width.value - 500
+  }
+  return _width.value
+})
 </script>
 
 <style lang="scss" scoped>

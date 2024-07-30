@@ -5,6 +5,7 @@
       modal
       header="圈次选择"
       :style="{ width: '70%' }"
+      pt:root:class="circle-times-dialog"
     >
       <DataTable
         :value="products"
@@ -58,7 +59,7 @@ const visible = ref(false)
 const products = ref([])
 
 onBeforeMount(() => {
-  for (let i = 0; i < 10000; i++) {
+  for (let i = 0; i < 100; i++) {
     const data = {
       id: i + 1,
       code: 'f230fh0g3',
@@ -77,7 +78,6 @@ onBeforeMount(() => {
 
   Emits.$on('showSelectCircleTimes', () => {
     visible.value = true
-    console.log(1111111)
   })
 })
 
@@ -85,3 +85,13 @@ onBeforeUnmount(() => {
   Emits.$off('showSelectCircleTimes')
 })
 </script>
+
+<style lang="scss">
+.circle-times-dialog {
+  .p-dialog-header {
+    .p-dialog-title {
+      font-size: 16px;
+    }
+  }
+}
+</style>

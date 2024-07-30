@@ -5,9 +5,11 @@ import 'animate.css'
 import 'primeicons/primeicons.css'
 import 'virtual:svg-icons-register'
 import { createApp } from 'vue'
+import VxeTable from 'vxe-table'
+import 'vxe-table/lib/style.css'
 
 import App from './App.vue'
 
 const app = createApp(App)
-app.use(setupPlugins).use(autoAnimatePlugin)
+app.use(setupPlugins).use(autoAnimatePlugin).use(VxeTable)
 app.mount('#app')

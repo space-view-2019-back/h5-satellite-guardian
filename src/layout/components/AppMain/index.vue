@@ -8,7 +8,7 @@
           mode="out-in"
           class="p-3"
         >
-          <component :is="Component" :key="route.path" />
+          <component :is="Component" :key="route.path" class="app-content" />
         </transition>
       </template>
     </router-view>
@@ -18,3 +18,9 @@
 <script setup lang="ts">
 import Sidebar from '../Sidebar.vue'
 </script>
+
+<style lang="scss">
+.app-main {
+  background-color: $appBGCColor;
+}
+</style>

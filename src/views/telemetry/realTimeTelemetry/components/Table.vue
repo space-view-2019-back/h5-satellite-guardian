@@ -1,169 +1,90 @@
 <template>
-  <div class="card mt-3 overflow-hidden" v-auto-animate v-if="refresh">
-    <DataTable
-      v-model:expandedRows="expandedRows"
-      :value="products"
-      :rowHover="true"
-      dataKey="id"
-      scrollable
-      :scrollHeight="tableHeight + 'px'"
-      @row-expand="rowExpand"
-      @row-collapse="rowCollapse"
-      expandedRowIcon=""
-      :virtualScrollerOptions="{ itemSize: itemSize }"
+  <div class="mt-3 table overflow-hidden">
+    <vxe-table
+      :height="tableHeight"
+      border="none"
+      show-overflow
+      :scroll-y="{ enabled: true, gt: 0 }"
+      :data="tableData"
+      :style="{ width: props.width - 25 + 'px' }"
     >
-      <!--  -->
-      <Column expander style="width: 1px" />
-      <Column field="code" header="序号">
-        <template #body="slotProps">
-          {{ slotProps.index + 1 }} | {{ tableHeight }}
-        </template>
-      </Column>
-      <Column field="name" header="参数代号">
-        <template #body="slotProps">
+      <vxe-column type="seq" width="100" />
+      <vxe-column field="paraName" title="参数名" />
+      <vxe-column field="paraCode" title="参数代号" />
+      <vxe-column field="quantity" title="源码值" />
+      <vxe-column field="quantity2" title="工程值" />
+      <vxe-column field="address" title="操作">
+        <template #default="{ row }">
           <div>
-            <img src="@/assets/icons/param-info.svg" alt="" />
-            {{ slotProps.data.paraCode }}
+            <img
+              src="@/assets/icons/collect.svg"
+              class="mr-2 cursor-pointer"
+              @click="addCollect"
+            />
+            <img
+              src="@/assets/icons/adsorption.svg"
+              class="cursor-pointer"
+              @click="addCurveGroup(row)"
+            />
           </div>
         </template>
-      </Column>
-      <Column field="paraName" header="参数名" />
-      <Column field="quantity" header="源码值" />
-      <Column field="quantity" header="工程值" />
-      <Column field="quantity" header="操作">
-        <template #body>
-          <div>
-            <img src="@/assets/icons/collect.svg" class="mr-2 cursor-pointer" />
-            <img src="@/assets/icons/adsorption.svg" class="cursor-pointer" />
-          </div>
-        </template>
-      </Column>
-      <template #expansion="slotProps">
-        <div>
-          <div :id="slotProps.data.id" style="height: 160px"></div>
-        </div>
-      </template>
-    </DataTable>
+      </vxe-column>
+    </vxe-table>
   </div>
 </template>
 
 <script lang="ts" setup>
 import ChartSuccessDot from '@/assets/icons/ChartSuccessDot.png'
 import ChartWarnDot from '@/assets/icons/ChartWarnDot.png'
-import { useAppStore } from '@/store/modules/app'
 import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
 import * as echarts from 'echarts'
-import { markRaw, nextTick, ref } from 'vue'
+import { ref } from 'vue'
+import { VXETable } from 'vxe-table'
 
+// 新增收藏
+import { useCollect, useCurveGroup } from '../hooks/collect'
+// 表格hooks
 import { useTableHeight } from '../hooks/useTable'
+
+type PropsType = {
+  width: number
+}
+const props = withDefaults(defineProps<PropsType>(), {
+  width: 0,
+})
+
+onBeforeMount(() => {
+  VXETable.setTheme('dark')
+})
 
 const RTTStore = useRealTimeTelemetryStore()
 
 const tableHeight = useTableHeight()
 
-// 表格单行高度
-const itemSize = ref(46)
+const { addCollect } = useCollect()
 
-let timer: any = 0
-let scrollTo = 0
-watch([() => tableHeight.value], () => {
-  if (refresh.value) {
-    scrollTo =
-      document.querySelector('.telemetry-parameter-table .p-virtualscroller')
-        ?.scrollTop || 0
-  }
-  refresh.value = false
-  clearTimeout(timer)
-  timer = setTimeout(() => {
-    nextTick(() => {
-      refresh.value = true
-      nextTick(() => {
-        onscroll()
-        const tableDom = document.querySelector(
-          '.telemetry-parameter-table .p-virtualscroller'
-        ) as HTMLElement
-        tableDom.scrollTop = scrollTo
-      })
-    })
-  }, 100)
-})
+const { addCurveGroup } = useCurveGroup()
 
-// 滚动超出范围后折叠元素
-const onscroll = () => {
-  const scrollDom = document.querySelector(
-    '.telemetry-parameter-table .p-virtualscroller'
-  ) as HTMLElement
-  if (scrollDom) {
-    let _scrollTop = 0
-    scrollDom.addEventListener('scroll', (e: any) => {
-      const scrollTop = e.target.scrollTop
-      //  此时第一行为
-      let len = scrollTop / itemSize.value
-      // 向下滚动
-      if (scrollTop > _scrollTop) {
-        // 之前的8行后全部折叠
-        const collapses = rowExpandLens.filter((i) => Number(i) + 10 < len)
-        console.log(collapses, 'collapses')
-      } else {
-      }
-      _scrollTop = scrollTop
-    })
-  } else {
-    return setTimeout(() => {
-      console.log('setTimeout')
-      onscroll()
-    }, 100)
-  }
-}
-
-onMounted(() => {
-  onscroll()
-})
-
-const refresh = ref(true)
-
-const products = computed(() => {
-  return RTTStore.packNodes
-})
-
-watch([() => products.value], () => {
-  expandAll()
-})
-
-const expandedRows = ref({})
-const expandAll = () => {
-  const obj: { [key: string]: boolean } = {}
-  products.value.forEach((i, index) => {
-    if (i.id) {
-      obj[i.id] = false
-      // @ts-ignore
-      i['_index'] = index
+const expandConfig = ref({
+  toggleMethod({ expanded, row }: any) {
+    if (expanded) {
+      setTimeout(() => {
+        initChart(row.id)
+      }, 10)
     }
-  })
-  console.log(products.value, 'products.value')
-}
+    return true
+  },
+})
 
-// 行展开
-let rowExpandLens: string[] = []
-const rowExpand = (row: any) => {
-  if (row.data.id) {
-    nextTick(() => {
-      initChart(row.data.id)
-    })
-    rowExpandLens.push(row.data['_index'])
-  }
-}
-
-// 行折叠
-const rowCollapse = (row: any) => {
-  rowExpandLens = rowExpandLens.filter((i) => i != row.data['_index'])
-}
+const tableData = computed(() => {
+  return RTTStore.packNodes[RTTStore.currentTab || '']
+})
 
 // 加载图表
 const chartsMap = ref<any>({})
 const initChart = (domId: string) => {
   const dom = document.getElementById(domId) as HTMLElement
-  if (!dom) return console.log('查找元素失败!')
+  if (!dom) return console.log('查找元素失败!', domId)
 
   chartsMap.value[domId] = markRaw(echarts.init(dom))
 
@@ -315,3 +236,9 @@ const initChart = (domId: string) => {
   chartsMap.value[domId].setOption(option)
 }
 </script>
+
+<style lang="scss">
+.vxe-table--main-wrapper {
+  transition: all 0.3s !important;
+}
+</style>

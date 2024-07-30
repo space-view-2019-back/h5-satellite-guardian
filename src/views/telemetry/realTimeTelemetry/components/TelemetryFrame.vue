@@ -1,5 +1,8 @@
 <template>
-  <div class="chart telemetry-frame mt-3 rounded-xl p-3 pb-0">
+  <div
+    class="chart telemetry-frame mt-3 rounded-xl p-3 pb-0"
+    :style="{ width: props.width + 'px' }"
+  >
     <div class="header flex items-center justify-between">
       <div class="time-start text-8">2023-10-24 21:22:12</div>
       <div class="status text-8">已过境1730分45秒</div>
@@ -18,6 +21,13 @@ import * as echarts from 'echarts'
 import { markRaw } from 'vue'
 
 import { useGetWidth } from '../../hooks/index'
+
+type PropsType = {
+  width: number
+}
+const props = withDefaults(defineProps<PropsType>(), {
+  width: 0,
+})
 
 const app = useAppStore()
 
@@ -166,6 +176,12 @@ watch([() => chartWidth.value], () => {
   if (chartWidth.value > 300) {
     chart.value.resize()
   }
+})
+
+watch([() => props.width], () => {
+  nextTick(() => {
+    chart.value.resize()
+  })
 })
 
 // async smartUpdateFrameQualityChart (planId) {

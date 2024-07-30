@@ -71,7 +71,6 @@
 <script lang="ts" setup>
 import { Satellite } from '@/api/sat-basic/types/UserModelTypes'
 import { useAppStore } from '@/store/modules/app'
-import { computed, defineEmits, onMounted, ref, watch } from 'vue'
 
 const app = useAppStore()
 const showPagerMain = ref(false)
@@ -124,6 +123,9 @@ const setCurrentConstellation = (constellation: string) => {
 
 // 设置卫星
 const setCurrentSatelliteId = (data: Satellite) => {
+  if (!data) {
+    return
+  }
   currentConstellation.value.satellite = data
   app.setSatellite(data)
   breadcrumb.value = [
@@ -170,10 +172,10 @@ watch(
 
 <style scoped lang="scss">
 .common-pager-header {
-  background-color: #1e1e20;
+  background-color: $baseBGCColor;
 
   .p-breadcrumb {
-    background-color: #1e1e20;
+    background-color: $baseBGCColor;
   }
 }
 </style>

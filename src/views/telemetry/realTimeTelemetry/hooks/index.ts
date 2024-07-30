@@ -66,6 +66,13 @@ export const useSatelliteParam = () => {
     }
   }
 
+  // 全选
+  const setCheckAll = (check: boolean) => {
+    satelliteParamList.value.forEach((i) => {
+      i.check = check
+    })
+  }
+
   watch([() => app.satellite?.id], () => {
     getData()
   })
@@ -78,5 +85,6 @@ export const useSatelliteParam = () => {
     satelliteParam,
     satelliteParamList,
     removeParam,
+    setCheckAll,
   }
 }

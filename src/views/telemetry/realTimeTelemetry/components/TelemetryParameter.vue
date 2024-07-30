@@ -2,9 +2,9 @@
   <div
     class="card telemetry-parameter mt-3 w-full rounded-xl"
     :class="{ 'show-border-top': !paramGroup.length }"
-    :style="{ width: telemetryParameterWidth - 500 + 'px' }"
+    :style="{ width: telemetryParameterWidth + 'px' }"
   >
-    <Tabs :value="currentTab" scrollable v-if="paramGroup.length">
+    <Tabs scrollable v-if="paramGroup.length" @update:value="updateValue">
       <TabList>
         <Tab :value="item.label" v-for="item in paramGroup" :key="item">
           <span class="font-normal text-white">{{ item.label }}</span>
@@ -16,95 +16,80 @@
           </span>
         </Tab>
       </TabList>
-      <TabPanels>
-        <TabPanel
-          :value="item.label"
-          v-for="item in paramGroup"
-          :key="item"
-          class="h-full rounded-b-xl"
-        >
-          <!-- 表格头 - 筛选 -->
-          <div class="telemetry-parameter-table m-3">
-            <div
-              class="table-header flex items-center justify-between overflow-hidden"
-            >
-              <div class="search base-border rounded-xl">
-                <InputGroup class="flex h-full">
-                  <Tag
-                    severity="secondary"
-                    class="internal h-full cursor-pointer select-none text-xs"
-                    value="包内查询"
-                    :class="{ 'active-condition': !isExternal }"
-                    @click="setIsRxternal(false)"
-                  />
-                  <Tag
-                    severity="secondary"
-                    class="external base-border h-full cursor-pointer select-none text-xs"
-                    value="跨包查询"
-                    :class="{ 'active-condition': isExternal }"
-                    @click="setIsRxternal(true)"
-                  />
-                  <InputText
-                    placeholder="请输入搜索内容"
-                    class="h-full flex-1"
-                  />
-                  <img
-                    src="@/assets/icons/search.svg"
-                    alt="search"
-                    class="mr-1"
-                  />
-                </InputGroup>
-              </div>
-              <div class="time flex">
-                <div
-                  class="satellite-time base-border text-10 rounded-3xl p-1 px-2"
-                >
-                  星上时间：2024-5-16 10:10:10
-                </div>
-                <div
-                  class="update-time base-border text-10 rounded-3xl p-1 px-2"
-                >
-                  更新时间：2024-5-16 10:10:10
-                </div>
-              </div>
+      <div class="telemetry-parameter-body">
+        <div class="telemetry-parameter-table m-3">
+          <div
+            class="table-header flex items-center justify-between overflow-hidden"
+          >
+            <div class="search base-border rounded-xl">
+              <InputGroup class="flex h-full">
+                <Tag
+                  severity="secondary"
+                  class="internal h-full cursor-pointer select-none text-xs"
+                  value="包内查询"
+                  :class="{ 'active-condition': !isExternal }"
+                  @click="setIsRxternal(false)"
+                />
+                <Tag
+                  severity="secondary"
+                  class="external base-border h-full cursor-pointer select-none text-xs"
+                  value="跨包查询"
+                  :class="{ 'active-condition': isExternal }"
+                  @click="setIsRxternal(true)"
+                />
+                <InputText placeholder="请输入搜索内容" class="h-full flex-1" />
+                <img
+                  src="@/assets/icons/search.svg"
+                  alt="search"
+                  class="mr-1"
+                />
+              </InputGroup>
             </div>
-
-            <!-- 表格体 -->
-            <div class="table-body">
-              <Table />
+            <div class="time flex">
+              <div
+                class="satellite-time base-border text-10 rounded-3xl p-1 px-2"
+              >
+                星上时间：2024-5-16 10:10:10
+              </div>
+              <div class="update-time base-border text-10 rounded-3xl p-1 px-2">
+                更新时间：2024-5-16 10:10:10
+              </div>
             </div>
           </div>
-        </TabPanel>
-      </TabPanels>
+
+          <div class="table-body">
+            <Table v-if="refresh" :width="telemetryParameterWidth" />
+          </div>
+        </div>
+      </div>
     </Tabs>
-    <div v-if="!paramGroup.length" class="m-6 select-none text-center">
+    <div
+      v-if="!paramGroup.length"
+      class="empty-data m-6 select-none text-center"
+    >
       请选择参数
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { useAppStore } from '@/store/modules/app'
-import {
-  computed,
-  defineEmits,
-  defineProps,
-  onMounted,
-  withDefaults,
-} from 'vue'
+import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
 
 import { useGetWidth } from '../../hooks/index'
 import Table from './Table.vue'
 
 type PropsType = {
   checkParameter: { label: string; value: string; check: boolean }[]
+  isShowCurveGroup: boolean
 }
 
 const props = withDefaults(defineProps<PropsType>(), {
   checkParameter: () => [],
+  isShowCurveGroup: false,
 })
 
 const Emits = defineEmits(['removeParam'])
+const RTTStore = useRealTimeTelemetryStore()
 
 // 是否挎包查询
 const isExternal = ref(false)
@@ -117,8 +102,6 @@ const removeParam = (item: any) => {
   Emits('removeParam', item)
 }
 
-const currentTab = ref('')
-
 // 已选参数
 const paramGroup = computed(() => {
   return props.checkParameter.filter((i) => i.check)
@@ -126,14 +109,35 @@ const paramGroup = computed(() => {
 watch([() => paramGroup.value], () => {
   // 默认第一个
   if (paramGroup.value.length) {
-    currentTab.value = paramGroup.value[0].label
+    RTTStore.setCurrentTab(paramGroup.value[0].label)
   }
 })
+
+const updateValue = (tab: string) => {
+  RTTStore.setCurrentTab(tab)
+}
 
 /**
  * 动态宽度
  */
-const telemetryParameterWidth = useGetWidth()
+const _width = useGetWidth()
+const telemetryParameterWidth = computed(() => {
+  if (Object.keys(RTTStore.curveGroup).length) {
+    return _width.value - 500
+  }
+  return _width.value
+})
+
+/**
+ * 展示图表组时重刷一次表格
+ */
+const refresh = ref(true)
+watch([() => props.isShowCurveGroup], () => {
+  refresh.value = false
+  nextTick(() => {
+    refresh.value = true
+  })
+})
 </script>
 
 <style lang="scss">
@@ -144,7 +148,6 @@ const telemetryParameterWidth = useGetWidth()
 .p-tab,
 .telemetry-parameter {
   position: relative;
-  background-color: #18181b !important;
   border-top: 0 !important;
 }
 
@@ -159,18 +162,20 @@ const telemetryParameterWidth = useGetWidth()
 
 .p-tablist {
   width: calc(100% + 2px);
-  background-color: #000 !important;
+  min-height: 34px !important;
+  background-color: $appBGCColor !important;
   transform: translateX(-1px);
 }
 
 .p-tablist-tab-list {
-  background-color: #000 !important;
+  background-color: $appBGCColor !important;
   border-bottom: 0 !important;
 
   .p-tab {
     padding: 8px 16px;
     margin-right: 8px;
     cursor: auto;
+    background-color: $baseBGCColor !important;
     border: 1px solid #555 !important;
     border-bottom: 0 !important;
     border-top-left-radius: 12px;
@@ -185,6 +190,8 @@ const telemetryParameterWidth = useGetWidth()
 }
 
 .telemetry-parameter {
+  background-color: $baseBGCColor !important;
+
   .p-tablist-active-bar {
     height: 3px;
     background: #a9dfd8;
@@ -192,11 +199,13 @@ const telemetryParameterWidth = useGetWidth()
 }
 
 .telemetry-parameter-table {
+  background-color: $baseBGCColor !important;
+
   .search {
     width: 600px;
     height: 32px;
     padding: 2px;
-    background-color: #29282d;
+    background-color: $baseBGCColor !important;
 
     .p-tag-secondary {
       background: #dddee4;
@@ -222,12 +231,12 @@ const telemetryParameterWidth = useGetWidth()
       height: 22px;
       font-size: 12px;
       line-height: 22px;
-      background: #29282d !important;
+      background: $baseBGCColor !important;
       border: 0 !important;
     }
 
     .active-condition {
-      color: #29282d !important;
+      color: $baseBGCColor !important;
       background: #9ccdc7 !important;
     }
   }

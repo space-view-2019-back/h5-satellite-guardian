@@ -39,8 +39,10 @@ export const useChartGroupHeight = (): ComputedRef<number> => {
 /**
  * 获取表格高度
  */
-export const useTableHeight = (): ComputedRef<number> => {
+export const useTableHeight = (): Ref<number> => {
   const appHeight = ref(0)
+  const tableHeight = ref(0)
+
   onMounted(() => {
     appHeight.value = document.querySelector('.app-main')?.clientHeight || 0
   })
@@ -51,11 +53,21 @@ export const useTableHeight = (): ComputedRef<number> => {
     document.querySelector('.telemetry-frame')?.clientHeight || 0
   document.querySelector('.telemetry-frame')?.clientHeight || 0
 
-  return computed(() => {
-    return (
+  const height = computed(() => {
+    const _height =
       appHeight.value -
       (app.constellationPageHeight + chartHeight + pTableList + tabPanels) -
       110
-    )
+    tableHeight.value = _height
+    return _height
   })
+
+  let timer: any = 0
+  watch([() => height.value], () => {
+    clearTimeout(timer)
+    timer = setTimeout(() => {
+      tableHeight.value = height.value
+    }, 100)
+  })
+  return tableHeight
 }

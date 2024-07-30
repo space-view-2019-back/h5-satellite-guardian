@@ -69,7 +69,8 @@
     "stompjs": "^2.3.3",
     "stylelint-config-recommended-scss": "^14.1.0",
     "vue": "^3.4.31",
-    "vue-router": "^4.4.0"
+    "vue-router": "^4.4.0",
+    "vxe-table": "^4.7.59"
   },
   "devDependencies": {
     "@commitlint/cli": "^18.6.1",
