@@ -2,6 +2,8 @@ import { queryAuthedParamGroup } from '@/api/sat-basic/UserModel'
 import { useAppStore } from '@/store/modules/app'
 import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
 
+const RTTStore = useRealTimeTelemetryStore()
+
 const app = useAppStore()
 const realTimeTelemetryStore = useRealTimeTelemetryStore()
 
@@ -60,7 +62,7 @@ export const useSatelliteParam = () => {
 
   // 删除参数
   const removeParam = (data: any) => {
-    const target = satelliteParamList.value.find((i) => i.value == data.value)
+    const target = satelliteParamList.value.find((i) => i.value == data)
     if (target) {
       target.check = false
     }
@@ -68,8 +70,12 @@ export const useSatelliteParam = () => {
 
   // 全选
   const setCheckAll = (check: boolean) => {
+    RTTStore.removeParamAll()
     satelliteParamList.value.forEach((i) => {
       i.check = check
+      if (check) {
+        RTTStore.setPackNodes(i.value, RTTStore.satelliteParam[i.value])
+      }
     })
   }
 

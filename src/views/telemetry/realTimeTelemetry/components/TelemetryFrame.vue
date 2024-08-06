@@ -1,6 +1,6 @@
 <template>
   <div
-    class="chart telemetry-frame mt-3 rounded-xl p-3 pb-0"
+    class="chart telemetry-frame y-mt10 rounded-xl p-3 pb-0"
     :style="{ width: props.width + 'px' }"
   >
     <div class="header flex items-center justify-between">

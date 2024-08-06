@@ -1,5 +1,5 @@
 <template>
-  <div class="chart-grouping ml-3 mt-3 rounded-xl">
+  <div class="chart-grouping y-ml10 y-mt10 rounded-xl">
     <Tabs
       :value="currentTab"
       @update:value="updateValue"
@@ -7,40 +7,45 @@
       v-if="curveGroupTab && curveGroupTab.length"
     >
       <TabList>
-        <Tab
-          :value="item"
-          v-for="item in curveGroupTab"
-          @click.stop="removeParam"
-          :key="item"
-        >
-          <span class="font-normal text-white">{{ item }}</span>
-          <span class="clear ml-2 cursor-pointer text-white">×</span>
+        <Tab :value="item.id" v-for="item in curveGroupTab" :key="item.id">
+          <span class="font-normal text-white">{{ item.groupName }}</span>
+          <span
+            class="clear ml-2 cursor-pointer text-white"
+            @click.stop="removeCurve(item)"
+          >
+            ×
+          </span>
         </Tab>
       </TabList>
       <TabPanels class="rounded-b-xl">
-        <TabPanel :value="item" v-for="item in curveGroupTab" :key="item">
+        <!-- <TabPanel :value="item.id" v-for="item in curveGroupTab" :key="item.id">
+   
+        </TabPanel> -->
+
+        <div
+          class="chart-list overflow-auto"
+          :style="{ height: height + 'px' }"
+        >
           <div
-            class="chart-list overflow-auto"
-            :style="{ height: height + 'px' }"
-          >
-            <div
-              :id="`param-${param.id}`"
-              style="height: 224px"
-              v-for="param in RTTStore.curveGroup[item]"
-              :key="param.id"
-              class="base-border rounded-3xl"
-            ></div>
-          </div>
-        </TabPanel>
+            :id="`param-${param.id}`"
+            style="height: 224px"
+            v-for="param in curveGroup"
+            :key="param.id"
+            class="base-border rounded-3xl"
+          ></div>
+        </div>
       </TabPanels>
     </Tabs>
   </div>
 </template>
 
 <script setup lang="ts">
+import { useAppStore } from '@/store/modules/app'
 import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
 import EventBus from '@/utils/eventbus'
 import * as echarts from 'echarts'
+
+import { getElementByText } from '../../hooks/index'
 
 type PropsType = {
   tableHeight: number
@@ -50,6 +55,7 @@ const props = withDefaults(defineProps<PropsType>(), {
 })
 
 const RTTStore = useRealTimeTelemetryStore()
+const app = useAppStore()
 
 const currentTab = ref('')
 const updateValue = (tab: string) => {
@@ -57,18 +63,34 @@ const updateValue = (tab: string) => {
 }
 
 const height = computed(() => {
-  const headerHeight =
-    document.querySelector('.chart-grouping .p-tablist')?.clientHeight || 0
-  return props.tableHeight - headerHeight
+  // const headerHeight =
+  //   document.querySelector('.chart-grouping .p-tablist')?.clientHeight || 0
+  return props.tableHeight - 36
 })
 
 // 删除参数
-const removeParam = () => {}
+const removeCurve = (curve: string) => {
+  RTTStore.removeCurve(curve)
+
+  // 修复组件-tags删除后前标签后滑块不滚动的异常
+  setTimeout(() => {
+    const activeDom: any = getElementByText(
+      '.chart-grouping .p-tablist-tab-list button span',
+      currentTab.value
+    )
+
+    const activeSpan: any = document.querySelector(
+      '.chart-grouping .p-tablist-tab-list .p-tablist-active-bar'
+    )
+    if (activeSpan) {
+      activeSpan.style.left = activeDom?.parentNode?.offsetLeft + 'px'
+    }
+  }, 1)
+}
 
 const changeChartList = () => {
-  const list = RTTStore.curveGroup[currentTab.value]
-  if (Array.isArray(list)) {
-    list.forEach((i) => {
+  if (Array.isArray(curveGroup.value)) {
+    curveGroup.value.forEach((i) => {
       if (!chartsMap.value[i]) {
         initChart(i)
       }
@@ -138,17 +160,20 @@ const initChart = (param: any) => {
           trigger: 'axis',
           borderColor: '#565656',
           backgroundColor: '#1f1f2175',
+          padding: [0, 0, 0, 0],
           textStyle: {
             color: '#fff',
           },
           formatter: (param: any) => {
             const data = param[0].data
             const html = `
+            <div style="backdrop-filter: blur(10px); padding: 10px">
               <div> ${data.date} </div>
               <div style="display: flex;" > 
                 <div style="flex: 1">${param[0].marker} ${data.name}</div>
                 <div> <b>${data.value}</b> </div>
               </div>
+            </div>
             `
             return html
           },
@@ -249,25 +274,27 @@ onBeforeUnmount(() => {
   chartsMap.value = {}
 })
 
-/**
- * 这段代码放到最后执行
- */
-const curveGroupTab = ref<string[]>([])
-watch(
-  [() => RTTStore.curveGroup],
-  () => {
-    const tabList = Object.keys(RTTStore.curveGroup) || []
-    if (!tabList.length) return
-    if (!currentTab.value) {
-      currentTab.value = tabList[0]
-    }
-    curveGroupTab.value = tabList
-    console.log(curveGroupTab.value, 'curveGroupTab.value')
+const curveGroupTab = computed(() => {
+  let satelliteId = app.satellite?.id || ''
+  return RTTStore.curveGroup[satelliteId]
+})
 
-    changeChartList()
+watch(
+  [() => curveGroupTab.value],
+  () => {
+    if (!currentTab.value) {
+      currentTab.value = curveGroupTab.value[0].id
+    }
+    nextTick(() => {
+      changeChartList()
+    })
   },
-  { deep: true, immediate: true }
+  { deep: true }
 )
+
+const curveGroup = computed(() => {
+  return curveGroupTab.value?.find((i) => i.id == currentTab.value).params || []
+})
 </script>
 
 <style scoped lang="scss">
@@ -278,12 +305,12 @@ watch(
 }
 
 .chart-grouping {
-  width: 480px;
+  width: 34vw;
   border-top: 0;
 
   .p-tabpanels {
     padding: 0;
-    background-color: $baseBGCColor;
+    background-color: $appBGCColor;
   }
 
   :deep(.p-tablist-active-bar) {

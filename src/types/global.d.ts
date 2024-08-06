@@ -7,6 +7,7 @@ declare global {
     data: T
     info: T
     msg: string
+    status: boolean
   }
 
   /**

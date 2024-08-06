@@ -1,6 +1,7 @@
 <template>
-  <div class="mt-3 table overflow-hidden">
+  <div class="y-transition mt-3 table overflow-hidden">
     <vxe-table
+      ref="Table"
       :height="tableHeight"
       border="none"
       show-overflow
@@ -19,7 +20,7 @@
             <img
               src="@/assets/icons/collect.svg"
               class="mr-2 cursor-pointer"
-              @click="addCollect"
+              @click="addCollect(row)"
             />
             <img
               src="@/assets/icons/adsorption.svg"
@@ -57,6 +58,8 @@ onBeforeMount(() => {
   VXETable.setTheme('dark')
 })
 
+const Table = ref()
+
 const RTTStore = useRealTimeTelemetryStore()
 
 const tableHeight = useTableHeight()
@@ -76,8 +79,14 @@ const expandConfig = ref({
   },
 })
 
+watch([() => props.width], () => {
+  requestAnimationFrame(Table.value.recalculate)
+})
+
 const tableData = computed(() => {
-  return RTTStore.packNodes[RTTStore.currentTab || '']
+  const index =
+    RTTStore.packNodeLabels.findIndex((i) => i == RTTStore.currentTab) || 0
+  return RTTStore.packNodeItems[index]
 })
 
 // 加载图表

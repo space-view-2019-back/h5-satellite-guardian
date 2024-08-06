@@ -1,12 +1,12 @@
 <template>
-  <section class="app-main flex h-screen overflow-hidden">
+  <section class="app-main dark-themes flex h-screen overflow-hidden">
     <Sidebar class="rounded-r-xl" />
     <router-view>
       <template #default="{ Component, route }">
         <transition
           enter-active-class="animate__animated animate__fadeIn"
           mode="out-in"
-          class="p-3"
+          class="y-pd10"
         >
           <component :is="Component" :key="route.path" class="app-content" />
         </transition>

@@ -25,3 +25,19 @@ export const useGetWidth = (paddingSize: number = 20) => {
     return appWidth.value - app.sidebarWidth - paddingSize
   })
 }
+
+/**
+ * 通过文本赛选元素 类名要精准
+ */
+export const getElementByText = (
+  selector: string,
+  text: string
+): HTMLElement | null => {
+  const elements = document.querySelectorAll(selector)
+  for (let i = 0; i < elements.length; i++) {
+    if (elements[i].textContent === text) {
+      return elements[i] as HTMLElement
+    }
+  }
+  return null
+}

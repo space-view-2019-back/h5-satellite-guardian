@@ -41,7 +41,7 @@
     </ConstellationPageHeader>
 
     <!-- 主体 -->
-    <div class="telemetry-parameter-body flex">
+    <div class="telemetry-parameter-body flex" v-auto-animate>
       <!-- 遥测参数 -->
       <div class="telemetry-parameter-content flex-1 overflow-hidden">
         <!--  遥测帧 -->
@@ -58,7 +58,11 @@
       </div>
 
       <!-- 图表分组 -->
-      <ChartGrouping :tableHeight="chartGroupHeight" v-if="isShowCurveGroup" />
+      <ChartGrouping
+        :tableHeight="chartGroupHeight"
+        v-show="isShowCurveGroup"
+        class="overflow-hidden"
+      />
     </div>
     <!-- 选择圈次 -->
     <CircleTimesDialog />
@@ -84,6 +88,7 @@ import ConstellationParam from './components/ConstellationParam.vue'
 import SetCurveGroupDialog from './components/SetCurveGroupDialog.vue'
 import TelemetryFrame from './components/TelemetryFrame.vue'
 import TelemetryParameter from './components/TelemetryParameter.vue'
+import { useGetQuerySubscribeParamGroup } from './hooks/collect'
 import { useQueryAuthedParamGroup, useSatelliteParam } from './hooks/index'
 import { useChartGroupHeight, useParamModelHeight } from './hooks/useTable'
 import { useWebsocket } from './hooks/useWebsocket'
@@ -126,7 +131,10 @@ const showSelectCircleTimes = () => {
  * 是否展示图表组
  */
 const isShowCurveGroup = computed(() => {
-  return Boolean(Object.keys(RTTStore.curveGroup).length)
+  const satelliteId = app.satellite?.id || ''
+  return Boolean(
+    RTTStore.curveGroup[satelliteId] && RTTStore.curveGroup[satelliteId].length
+  )
 })
 
 /**
@@ -134,11 +142,14 @@ const isShowCurveGroup = computed(() => {
  */
 const _width = useGetWidth()
 const telemetryParameterWidth = computed(() => {
-  if (Object.keys(RTTStore.curveGroup).length) {
-    return _width.value - 500
+  if (isShowCurveGroup.value) {
+    return _width.value - window.innerWidth * 0.34 - 10
   }
   return _width.value
 })
+
+// 获取已设置的分组
+useGetQuerySubscribeParamGroup()
 </script>
 
 <style lang="scss" scoped>

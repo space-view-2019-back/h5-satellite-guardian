@@ -9,3 +9,49 @@ export type queryFrameQualityDataRES = {
   wrongCountList: number[]
   emptyCountList: number[]
 }
+
+export interface saveOrUpdateGroupQuery {
+  id: string[]
+  paramId: string
+  satelliteId: string
+  groupInfo: GroupInfo[]
+}
+
+interface GroupInfo {
+  groupName: string
+}
+
+export interface querySubscribeParamGroupRES {
+  id: string
+  groupName: string
+  userId: string
+  satelliteId: string
+  createTime: string
+  params: Param[]
+  subscribe: boolean
+}
+
+interface Param {
+  id: string
+  paraCode: string
+  paraName: string
+  paraLen: number
+  paraOffset: number
+  paraMask: string
+  procDesc: string
+  procId: number
+  updateTime: number
+  minValue: number
+  maxValue: number
+  satelliteId: string
+  isCompareWithPrevious: boolean
+  pkgId: string
+  categoryType: number
+  type: number
+  pkgCode: string
+  bitStart: number
+  bitEnd: number
+  maskedRightShiftNum: number
+  needMask: boolean
+  paraUnit?: string
+}

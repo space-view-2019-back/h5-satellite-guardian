@@ -51,11 +51,33 @@ export const useRealTimeTelemetryStore = defineStore(
      * 用户已选参数 - 包节点
      */
     const packNodes = ref<{ [key: string]: queryAuthedParamGroupItem[] }>({})
+    const packNodeLabels = ref<string[]>([])
+    const packNodeItems = ref<any[]>([])
+
     const setPackNodes = (
       label: string,
       nodes: queryAuthedParamGroupItem[]
     ) => {
       packNodes.value[label] = nodes
+      packNodeLabels.value.push(label)
+      packNodeItems.value.push(nodes)
+    }
+
+    /**
+     * 删除用户已选参数 - 包节点
+     */
+    const delPackNodes = (label: string) => {
+      const index = packNodeLabels.value.findIndex((i) => i == label)
+      packNodeLabels.value.splice(index, 1)
+      packNodeItems.value.splice(index, 1)
+    }
+
+    /**
+     * 删除所有已选参数
+     */
+    const removeParamAll = () => {
+      packNodeItems.value = []
+      packNodeLabels.value = []
     }
 
     /**
@@ -70,13 +92,15 @@ export const useRealTimeTelemetryStore = defineStore(
      * 曲线分组
      */
     const curveGroup = ref<{ [key: string]: any[] }>({})
-    const setCurveGroup = (key: string, value: any) => {
-      if (curveGroup.value[key] && Array.isArray(curveGroup.value[key])) {
-        curveGroup.value[key].push(value)
-        EventBus.$emit('changeGroupLength')
-      } else {
-        curveGroup.value[key] = [value]
-      }
+    const setCurveGroup = (options: any) => {
+      curveGroup.value = options
+    }
+
+    /**
+     * 删除分组
+     */
+    const removeCurve = (curve: string) => {
+      delete curveGroup.value[curve]
     }
 
     /**
@@ -100,6 +124,11 @@ export const useRealTimeTelemetryStore = defineStore(
       setCurveGroup,
       checkAll,
       setCheckAll,
+      removeCurve,
+      packNodeLabels,
+      packNodeItems,
+      delPackNodes,
+      removeParamAll,
     }
   }
 )

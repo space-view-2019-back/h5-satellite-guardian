@@ -13,7 +13,6 @@
 </template>
 
 <script setup lang="ts">
-import Emits from '@/utils/eventbus'
 import { ref } from 'vue'
 
 const emit = defineEmits(['update:modelValue'])
@@ -28,6 +27,7 @@ type PropsType = {
 const props = withDefaults(defineProps<PropsType>(), {
   options: () => [{ label: '', id: '' }],
   placeholder: '',
+  addOptions: false,
 })
 
 const baseData = { label: '', id: '' }
@@ -44,13 +44,6 @@ watch(
 const _options = ref<PropsType['options']>([])
 
 const _data = ref([{ ...baseData }])
-watch(
-  [() => props.options],
-  () => {
-    _data.value = props.options
-  },
-  { immediate: true }
-)
 
 const change = (e: any) => {
   if (typeof e.value == 'object') {
@@ -65,15 +58,25 @@ const change = (e: any) => {
 
   _options.value = _options.value.filter((i) => i.label.indexOf(e.value) > -1)
   const _value = { label: e.value, id: e.value }
-  _options.value.unshift(_value)
-
-  selected.value = _value
-  emit('update:modelValue', _value)
+  if (props.addOptions) {
+    _options.value.unshift(_value)
+    selected.value = _value
+    emit('update:modelValue', _value)
+  }
 }
 
 onMounted(() => {
   _options.value = [..._data.value]
 })
+
+watch(
+  [() => props.options],
+  () => {
+    _data.value = props.options
+    change({ value: '' })
+  },
+  { immediate: true, deep: true }
+)
 </script>
 
 <style scoped lang="scss"></style>

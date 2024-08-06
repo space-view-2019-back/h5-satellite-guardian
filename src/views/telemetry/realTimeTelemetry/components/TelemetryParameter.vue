@@ -4,10 +4,15 @@
     :class="{ 'show-border-top': !paramGroup.length }"
     :style="{ width: telemetryParameterWidth + 'px' }"
   >
-    <Tabs scrollable v-if="paramGroup.length" @update:value="updateValue">
+    <Tabs
+      scrollable
+      v-if="paramGroup.length"
+      @update:value="updateValue"
+      :value="RTTStore.currentTab"
+    >
       <TabList>
-        <Tab :value="item.label" v-for="item in paramGroup" :key="item.value">
-          <span class="font-normal text-white">{{ item.label }}</span>
+        <Tab :value="item" v-for="item in paramGroup" :key="item">
+          <span class="font-normal text-white">{{ item }}</span>
           <span
             class="clear ml-2 cursor-pointer text-white"
             @click.stop="removeParam(item)"
@@ -58,7 +63,7 @@
           </div>
 
           <div class="table-body">
-            <Table v-if="refresh" :width="telemetryParameterWidth" />
+            <Table :width="telemetryParameterWidth" />
           </div>
         </div>
       </div>
@@ -75,7 +80,7 @@
 <script lang="ts" setup>
 import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
 
-import { useGetWidth } from '../../hooks/index'
+import { getElementByText, useGetWidth } from '../../hooks/index'
 import Table from './Table.vue'
 
 type PropsType = {
@@ -93,25 +98,51 @@ const RTTStore = useRealTimeTelemetryStore()
 
 // 是否挎包查询
 const isExternal = ref(false)
-const setIsRxternal = (is: boolean) => {
-  isExternal.value = is
+const setIsRxternal = (external: boolean) => {
+  isExternal.value = external
 }
 
 // 删除参数
 const removeParam = (item: any) => {
+  RTTStore.delPackNodes(item)
   Emits('removeParam', item)
 }
 
 // 已选参数
 const paramGroup = computed(() => {
-  return props.checkParameter.filter((i) => i.check)
+  return RTTStore.packNodeLabels
 })
-watch([() => paramGroup.value], () => {
-  // 默认第一个
-  if (paramGroup.value.length) {
-    RTTStore.setCurrentTab(paramGroup.value[0].label)
-  }
-})
+
+watch(
+  [() => paramGroup.value],
+  () => {
+    // 默认第一个
+    if (paramGroup.value.length) {
+      if (
+        !RTTStore.currentTab ||
+        !paramGroup.value.includes(RTTStore.currentTab)
+      ) {
+        RTTStore.setCurrentTab(paramGroup.value[0])
+      } else {
+        // 修复组件-tags删除后前标签后滑块不滚动的异常
+        setTimeout(() => {
+          const activeDom: any = getElementByText(
+            '.telemetry-parameter .p-tablist-tab-list button span',
+            RTTStore.currentTab
+          )
+
+          const activeSpan: any = document.querySelector(
+            '.telemetry-parameter  .p-tablist-tab-list .p-tablist-active-bar'
+          )
+          if (activeSpan) {
+            activeSpan.style.left = activeDom?.parentNode?.offsetLeft + 'px'
+          }
+        }, 1)
+      }
+    }
+  },
+  { deep: true }
+)
 
 const updateValue = (tab: string) => {
   RTTStore.setCurrentTab(tab)
@@ -122,8 +153,8 @@ const updateValue = (tab: string) => {
  */
 const _width = useGetWidth()
 const telemetryParameterWidth = computed(() => {
-  if (Object.keys(RTTStore.curveGroup).length) {
-    return _width.value - 500
+  if (props.isShowCurveGroup) {
+    return _width.value - window.innerWidth * 0.34 - 10
   }
   return _width.value
 })
@@ -178,13 +209,23 @@ watch([() => props.isShowCurveGroup], () => {
     background-color: $baseBGCColor !important;
     border: 1px solid #555 !important;
     border-bottom: 0 !important;
-    border-top-left-radius: 12px;
-    border-top-right-radius: 12px;
+    border-top-left-radius: $tabRadius;
+    border-top-right-radius: $tabRadius;
+
+    span {
+      color: $notActiveTextColor !important;
+    }
 
     .clear {
       &:hover {
         color: #a9dfd8 !important;
       }
+    }
+  }
+
+  .p-tab-active {
+    span {
+      color: $activeTextColor !important;
     }
   }
 }

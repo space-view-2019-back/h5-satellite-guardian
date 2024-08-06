@@ -15,6 +15,8 @@
               inputId="ingredient1"
               name="all"
               :binary="true"
+              :indeterminate="indeterminate"
+              @change="changeAll"
             />
             <label for="ingredient1" class="ml-2 flex items-center">
               全选按钮
@@ -31,6 +33,7 @@
                 :inputId="item.value"
                 :name="item.label"
                 :binary="true"
+                @change="changeNode"
               />
               <label :for="item.value" class="ml-2">
                 {{ item.label }}
@@ -59,6 +62,8 @@ const RTTStore = useRealTimeTelemetryStore()
 const checkAll = ref(RTTStore.checkAll)
 
 watch([() => checkAll.value], () => {
+  console.log(checkAll.value, 'checkAll.value')
+
   props.setCheckAll(checkAll.value)
   RTTStore.setCheckAll(checkAll.value)
 })
@@ -67,22 +72,38 @@ watch([() => RTTStore.checkAll], () => {
   checkAll.value = RTTStore.checkAll
 })
 
-const getCheckItemsId = (checkItems: PropsType['checkboxList']) => {
-  checkItems.forEach((item) => {
-    RTTStore.setPackNodes(item.label, RTTStore.satelliteParam[item.label])
-  })
+const changeNode = (e: any) => {
+  const label = e.target.id
+  if (e.target.checked) {
+    RTTStore.setPackNodes(label, RTTStore.satelliteParam[label])
+  } else {
+    RTTStore.delPackNodes(label)
+  }
 }
 
+const changeAll = (e: any) => {
+  props.setCheckAll(e.target.checked)
+  RTTStore.setCheckAll(e.target.checked)
+}
+
+// 全选状态
+const indeterminate = ref(false)
 watch(
   [() => props.checkboxList],
   () => {
     const checkItems = props.checkboxList.filter((i) => i.check)
-    if (!checkItems.length) {
-      return
+
+    if (checkItems.length == props.checkboxList.length) {
+      RTTStore.setCheckAll(true)
+      indeterminate.value = false
+    } else if (checkItems.length) {
+      indeterminate.value = true
+    } else {
+      indeterminate.value = false
+      RTTStore.setCheckAll(false)
     }
-    getCheckItemsId(checkItems)
   },
-  { deep: true }
+  { deep: true, immediate: true }
 )
 </script>
 

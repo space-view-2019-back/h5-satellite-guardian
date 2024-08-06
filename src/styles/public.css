@@ -134,6 +134,10 @@
     transition: all 0.3s;
   }
 
+  .y-pd10 {
+    padding: 10px;
+  }
+
   /* 长度 */
   .y-w20 {
     width: 20px;
@@ -176,8 +180,16 @@
     margin-left: 5px;
   }
 
+  .y-ml10 {
+    margin-left: 10px;
+  }
+
   .y-mt5 {
     margin-top: 5px;
+  }
+
+  .y-mt10 {
+    margin-top: 10px;
   }
 
   /* 内边距 */
