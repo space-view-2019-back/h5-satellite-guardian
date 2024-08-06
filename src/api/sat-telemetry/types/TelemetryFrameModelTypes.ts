@@ -55,3 +55,20 @@ interface Param {
   needMask: boolean
   paraUnit?: string
 }
+
+export interface AuthedParamInfoQuery {
+  paramInfo: string
+  satelliteId: string
+}
+
+export interface AuthedParamInfoRES {
+  id: string
+  paraCode: string
+  paraName: string
+  pkgId: string
+  customized: boolean
+  procId: number
+  procDesc: string
+  type: number
+  paraInfo: string
+}

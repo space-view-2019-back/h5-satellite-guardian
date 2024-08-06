@@ -8,6 +8,7 @@
       :scroll-y="{ enabled: true, gt: 0 }"
       :data="tableData"
       :style="{ width: props.width - 25 + 'px' }"
+      :loading="tableLoading"
     >
       <vxe-column type="seq" width="100" />
       <vxe-column field="paraName" title="参数名" />
@@ -35,8 +36,10 @@
 </template>
 
 <script lang="ts" setup>
+import { queryAuthedParamInfo } from '@/api/sat-telemetry/TelemetryFrameModel'
 import ChartSuccessDot from '@/assets/icons/ChartSuccessDot.png'
 import ChartWarnDot from '@/assets/icons/ChartWarnDot.png'
+import { useAppStore } from '@/store/modules/app'
 import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
 import * as echarts from 'echarts'
 import { ref } from 'vue'
@@ -49,9 +52,11 @@ import { useTableHeight } from '../hooks/useTable'
 
 type PropsType = {
   width: number
+  searchText: string
 }
 const props = withDefaults(defineProps<PropsType>(), {
   width: 0,
+  searchText: '',
 })
 
 onBeforeMount(() => {
@@ -61,12 +66,15 @@ onBeforeMount(() => {
 const Table = ref()
 
 const RTTStore = useRealTimeTelemetryStore()
+const app = useAppStore()
 
 const tableHeight = useTableHeight()
 
 const { addCollect } = useCollect()
 
 const { addCurveGroup } = useCurveGroup()
+
+const tableLoading = ref(true)
 
 const expandConfig = ref({
   toggleMethod({ expanded, row }: any) {
@@ -83,11 +91,41 @@ watch([() => props.width], () => {
   requestAnimationFrame(Table.value.recalculate)
 })
 
+/**
+ * 表格数据
+ */
 const tableData = computed(() => {
+  if (RTTStore.spanParamsName) {
+    return RTTStore.spanParams
+  }
   const index =
     RTTStore.packNodeLabels.findIndex((i) => i == RTTStore.currentTab) || 0
-  return RTTStore.packNodeItems[index]
+  return RTTStore.packNodeItems[index].filter(
+    (i: any) =>
+      i.paraName.includes(props.searchText.trim()) ||
+      i.paraCode.includes(props.searchText.trim())
+  )
 })
+
+/**
+ * 跨包查询
+ */
+watch([() => RTTStore.spanParamsName], () => {
+  getSpanParams()
+})
+const getSpanParams = async () => {
+  if (!app.satellite?.id) {
+    return
+  }
+  tableLoading.value = true
+  const res = await queryAuthedParamInfo({
+    paramInfo: RTTStore.spanParamsName.replace(RTTStore.paramTitle, ''),
+    satelliteId: app.satellite.id,
+  })
+
+  RTTStore.setSpanParams(res.info)
+  tableLoading.value = false
+}
 
 // 加载图表
 const chartsMap = ref<any>({})

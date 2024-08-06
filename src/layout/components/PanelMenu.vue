@@ -141,7 +141,7 @@ const items = ref([
   display: flex;
   flex: 1;
   flex-direction: column;
-  justify-content: center;
+  justify-content: start;
   width: 164px;
 
   .grouping-children {

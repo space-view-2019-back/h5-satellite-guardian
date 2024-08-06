@@ -32,17 +32,30 @@
                   severity="secondary"
                   class="internal h-full cursor-pointer select-none text-xs"
                   value="包内查询"
-                  :class="{ 'active-condition': !isExternal }"
+                  :disabled="disableSelect"
+                  :class="{
+                    'active-condition': !isExternal,
+                    disabled: disableSelect,
+                  }"
                   @click="setIsRxternal(false)"
                 />
                 <Tag
                   severity="secondary"
                   class="external base-border h-full cursor-pointer select-none text-xs"
                   value="跨包查询"
-                  :class="{ 'active-condition': isExternal }"
+                  :class="{
+                    'active-condition': isExternal,
+                    disabled: disableSelect,
+                  }"
                   @click="setIsRxternal(true)"
                 />
-                <InputText placeholder="请输入搜索内容" class="h-full flex-1" />
+                <InputText
+                  placeholder="请输入搜索内容"
+                  class="h-full flex-1"
+                  @update:model-value="search"
+                  ref="iptRef"
+                  v-model="text"
+                />
                 <img
                   src="@/assets/icons/search.svg"
                   alt="search"
@@ -63,7 +76,11 @@
           </div>
 
           <div class="table-body">
-            <Table :width="telemetryParameterWidth" />
+            <Table
+              :width="telemetryParameterWidth"
+              :searchText="searchText"
+              :isExternal="isExternal"
+            />
           </div>
         </div>
       </div>
@@ -98,18 +115,39 @@ const RTTStore = useRealTimeTelemetryStore()
 
 // 是否挎包查询
 const isExternal = ref(false)
+const iptRef = ref()
 const setIsRxternal = (external: boolean) => {
+  if (disableSelect.value) {
+    return
+  }
+  if (external && text.value) {
+    RTTStore.setSpanParamsName(text.value)
+    RTTStore.setCurrentTab(RTTStore.spanParamsName)
+  }
   isExternal.value = external
 }
+// 跨包查询种禁止切换包内查询按钮
+const disableSelect = computed(() => {
+  return RTTStore.currentTab.indexOf(RTTStore.paramTitle) > -1
+})
 
 // 删除参数
 const removeParam = (item: any) => {
+  if (item.indexOf(RTTStore.paramTitle) > -1) {
+    RTTStore.setSpanParamsName('')
+    RTTStore.setSpanParams([])
+    isExternal.value = false
+    return
+  }
   RTTStore.delPackNodes(item)
   Emits('removeParam', item)
 }
 
 // 已选参数
 const paramGroup = computed(() => {
+  if (RTTStore.spanParamsName) {
+    return RTTStore.packNodeLabels.concat([RTTStore.spanParamsName])
+  }
   return RTTStore.packNodeLabels
 })
 
@@ -145,6 +183,11 @@ watch(
 )
 
 const updateValue = (tab: string) => {
+  if (tab.indexOf('跨包查询') > -1) {
+    isExternal.value = true
+  } else {
+    isExternal.value = false
+  }
   RTTStore.setCurrentTab(tab)
 }
 
@@ -169,6 +212,20 @@ watch([() => props.isShowCurveGroup], () => {
     refresh.value = true
   })
 })
+
+/**
+ * 包内查询
+ */
+const text = ref()
+const searchText = ref('')
+const search = (_text: string) => {
+  if (isExternal.value && _text) {
+    RTTStore.setSpanParamsName(_text)
+    RTTStore.setCurrentTab(RTTStore.spanParamsName)
+    return
+  }
+  searchText.value = _text
+}
 </script>
 
 <style lang="scss">
@@ -290,5 +347,13 @@ watch([() => props.isShowCurveGroup], () => {
 
 .p-inputgroup {
   align-items: center !important;
+}
+
+.table-header {
+  .p-tag {
+    &.disabled {
+      cursor: no-drop;
+    }
+  }
 }
 </style>

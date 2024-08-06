@@ -117,6 +117,7 @@ const peg = () => {
   position: relative;
   height: 105px;
   margin-top: 32px;
+  margin-bottom: 54px;
   overflow: hidden;
 
   img {

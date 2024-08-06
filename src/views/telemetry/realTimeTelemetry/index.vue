@@ -43,7 +43,7 @@
     <!-- 主体 -->
     <div class="telemetry-parameter-body flex" v-auto-animate>
       <!-- 遥测参数 -->
-      <div class="telemetry-parameter-content flex-1 overflow-hidden">
+      <div class="telemetry-parameter-content relative flex-1 overflow-hidden">
         <!--  遥测帧 -->
         <TelemetryFrame :width="telemetryParameterWidth" />
         <!-- 遥测参数表 -->
@@ -55,6 +55,9 @@
           class="base-border"
           :class="{ 'base-border': !satelliteParamList.length }"
         />
+
+        <!-- 通知 -->
+        <Notification />
       </div>
 
       <!-- 图表分组 -->
@@ -85,6 +88,7 @@ import ChartGrouping from './components/ChartGrouping.vue'
 import CircleTimesDialog from './components/CircleTimesDialog.vue'
 import CollectDialog from './components/CollectDialog.vue'
 import ConstellationParam from './components/ConstellationParam.vue'
+import Notification from './components/Notification.vue'
 import SetCurveGroupDialog from './components/SetCurveGroupDialog.vue'
 import TelemetryFrame from './components/TelemetryFrame.vue'
 import TelemetryParameter from './components/TelemetryParameter.vue'

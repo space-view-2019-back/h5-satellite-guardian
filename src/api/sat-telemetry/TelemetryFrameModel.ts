@@ -1,6 +1,8 @@
 import axios from '@/utils/request'
 
 import {
+  AuthedParamInfoQuery,
+  AuthedParamInfoRES,
   queryFrameQualityDataQuery,
   queryFrameQualityDataRES,
   querySubscribeParamGroupRES,
@@ -44,5 +46,18 @@ export const querySubscribeParamGroup = () => {
   return axios.post<{ [key: string]: querySubscribeParamGroupRES[] }>(
     `/sat-basic/subscribe/querySubscribeParamGroup`,
     {}
+  )
+}
+
+/**
+ * 跨包查询
+ * @param ("paramInfo") String
+ * @param ("satelliteId") String
+ */
+
+export const queryAuthedParamInfo = (data: AuthedParamInfoQuery) => {
+  return axios.post<AuthedParamInfoRES[]>(
+    `/sat-basic/user/queryAuthedParamInfo`,
+    data
   )
 }

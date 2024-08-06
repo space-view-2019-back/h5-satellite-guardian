@@ -2,6 +2,8 @@ import {
   queryAuthedParamGroupItem,
   queryAuthedParamGroupRES,
 } from '@/api/sat-basic/types/UserModelTypes'
+import { queryAuthedParamInfo } from '@/api/sat-telemetry/TelemetryFrameModel'
+import { AuthedParamInfoRES } from '@/api/sat-telemetry/types/TelemetryFrameModelTypes'
 import EventBus from '@/utils/eventbus'
 
 import { useAppStore } from './app'
@@ -81,6 +83,23 @@ export const useRealTimeTelemetryStore = defineStore(
     }
 
     /**
+     * 跨包参数
+     */
+    const spanParamsName = ref<string>('')
+    const spanParams = ref()
+    const paramTitle = '跨包查询 - '
+    const setSpanParamsName = (name: string) => {
+      if (name) {
+        spanParamsName.value = `${paramTitle}${name}`
+      } else {
+        spanParamsName.value = `${name}`
+      }
+    }
+    const setSpanParams = (data: AuthedParamInfoRES[]) => {
+      spanParams.value = data
+    }
+
+    /**
      * 用户当前选中的Tba
      */
     const currentTab = ref<string>('')
@@ -129,6 +148,11 @@ export const useRealTimeTelemetryStore = defineStore(
       packNodeItems,
       delPackNodes,
       removeParamAll,
+      spanParamsName,
+      setSpanParamsName,
+      spanParams,
+      setSpanParams,
+      paramTitle,
     }
   }
 )
