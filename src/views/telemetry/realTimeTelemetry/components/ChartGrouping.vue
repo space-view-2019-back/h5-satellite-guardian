@@ -18,21 +18,30 @@
         </Tab>
       </TabList>
       <TabPanels class="rounded-b-xl">
-        <!-- <TabPanel :value="item.id" v-for="item in curveGroupTab" :key="item.id">
-   
-        </TabPanel> -->
-
         <div
           class="chart-list overflow-auto"
+          id="chart-list"
           :style="{ height: height + 'px' }"
         >
           <div
-            :id="`param-${param.id}`"
-            style="height: 224px"
             v-for="param in curveGroup"
             :key="param.id"
-            class="base-border rounded-3xl"
-          ></div>
+            class="base-border chart-item relative rounded-xl"
+          >
+            <div class="tool select-none">
+              <img src="@/assets/icons/drag.svg" class="drag" />
+              <img
+                src="@/assets/icons/down.png"
+                @click="downloadChart(param)"
+              />
+              <img src="@/assets/icons/adsorb.svg" />
+            </div>
+            <div
+              :id="`param-${param.id}`"
+              style="height: 224px"
+              class="chart"
+            ></div>
+          </div>
         </div>
       </TabPanels>
     </Tabs>
@@ -43,7 +52,9 @@
 import { useAppStore } from '@/store/modules/app'
 import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
 import EventBus from '@/utils/eventbus'
+import { urlDownload } from '@/utils/globalFunction'
 import * as echarts from 'echarts'
+import Sortable from 'sortablejs'
 
 import { getElementByText } from '../../hooks/index'
 
@@ -96,6 +107,26 @@ const changeChartList = () => {
       }
     })
   }
+  setSortable()
+}
+
+/**
+ * 拖拽
+ */
+
+const setSortable = () => {
+  if (!document.getElementById('chart-list')) {
+    return setTimeout(() => {
+      setSortable()
+    }, 100)
+  }
+  var sortable = new Sortable(
+    document.getElementById('chart-list') as HTMLElement,
+    {
+      animation: 150,
+      handle: '.drag',
+    }
+  )
 }
 
 watch([() => currentTab.value], () => {
@@ -117,6 +148,7 @@ const initChart = (param: any) => {
     const domId = `param-${param.id}`
     const dom = document.getElementById(domId) as HTMLElement
     if (dom) {
+      const base = param.paraName.length < 15 ? 2 : 1.5
       chartsMap.value[domId] = markRaw(echarts.init(dom))
       const option = {
         backgroundColor: '#29282d',
@@ -134,20 +166,21 @@ const initChart = (param: any) => {
         legend: {
           left: '5%',
           top: '5%',
-          itemWidth: 20,
-          itemHeight: 10,
+          itemWidth: 6,
+          itemHeight: 6,
           backgroundColor: '#a9dfd8',
-          padding: [3, 20, 3, 10],
-          borderRadius: 8,
+          padding: [3, param.paraName.length * base, 2, 10],
+          borderRadius: 4,
           textStyle: {
-            lineHeight: 14,
+            lineHeight: 10,
+            fontSize: 10,
           },
           data: [
             {
-              name: '中文',
+              name: param.paraName,
               icon: 'circle',
               textStyle: {
-                fontSize: 11,
+                fontSize: 10,
                 color: '#47464b',
               },
               itemStyle: {
@@ -231,7 +264,7 @@ const initChart = (param: any) => {
         },
         series: [
           {
-            name: '中文',
+            name: param.paraName,
             data: [
               { value: 100, name: '名称', date: '2023-10-10 09:06:66' },
               { value: 10, name: '名称', date: '2023-10-10 09:06:66' },
@@ -293,8 +326,23 @@ watch(
 )
 
 const curveGroup = computed(() => {
-  return curveGroupTab.value?.find((i) => i.id == currentTab.value).params || []
+  return (
+    curveGroupTab.value?.find((i) => i.id == currentTab.value)?.params || []
+  )
 })
+
+/**
+ * 下载图片
+ */
+const downloadChart = (data: any) => {
+  const keyId = `param-${data.id}`
+  const chart = chartsMap.value[keyId]
+  const src = chart.getDataURL({
+    pixelRatio: 2,
+    backgroundColor: '#29282d',
+  })
+  urlDownload(src, data.paraName)
+}
 </script>
 
 <style scoped lang="scss">
@@ -319,7 +367,7 @@ const curveGroup = computed(() => {
   }
 
   .chart-list {
-    div {
+    .chart-item {
       margin-bottom: 10px;
       overflow: hidden;
 
@@ -327,6 +375,19 @@ const curveGroup = computed(() => {
         color: #1f1f2175;
         border-top-left-radius: 0;
         border-top-right-radius: 0;
+      }
+
+      .tool {
+        position: absolute;
+        top: 7px;
+        right: 12px;
+        z-index: 100;
+      }
+
+      img {
+        width: 28px;
+        margin-left: 5px;
+        cursor: pointer;
       }
     }
   }

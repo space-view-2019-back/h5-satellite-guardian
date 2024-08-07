@@ -255,6 +255,10 @@ const search = (_text: string) => {
   transform: translateX(-1px);
 }
 
+.telemetry-parameter-body {
+  border-top: 1px solid $borderColor;
+}
+
 .p-tablist-tab-list {
   background-color: $appBGCColor !important;
   border-bottom: 0 !important;

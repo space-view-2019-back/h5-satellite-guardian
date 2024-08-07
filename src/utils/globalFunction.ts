@@ -8,3 +8,18 @@ export const getUUID = (): string => {
     return v.toString(16)
   })
 }
+
+// 内容转化为文件下载
+// 地址下载,fileName暂无作用
+export const urlDownload = (url: string, fileName = '下载文件') => {
+  // 创建隐藏的可下载链接
+  const eleLink = document.createElement('a')
+  eleLink.download = fileName
+  eleLink.style.display = 'none'
+  eleLink.href = url
+  // 触发点击
+  document.body.appendChild(eleLink)
+  eleLink.click()
+  // 然后移除
+  document.body.removeChild(eleLink)
+}

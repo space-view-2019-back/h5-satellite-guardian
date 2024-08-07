@@ -29,11 +29,14 @@
 
 <script setup lang="ts">
 import CustomSelect from '@/components/CustomSelect/index.vue'
+import { useAppStore } from '@/store/modules/app'
 import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
 import Emits from '@/utils/eventbus'
+import { getUUID } from '@/utils/globalFunction'
 import { ref } from 'vue'
 
 const RTTStore = useRealTimeTelemetryStore()
+const app = useAppStore()
 
 const visible = ref(false)
 
@@ -61,7 +64,12 @@ const clone = () => {
 }
 
 const submit = () => {
-  RTTStore.setCurveGroup(currentRow.value.parent, currentRow.value.data)
+  if (!app.satellite?.id) return
+  RTTStore.pushCurveGroup(app.satellite?.id, {
+    groupName: currentRow.value.parent,
+    params: [currentRow.value.data],
+    id: getUUID(),
+  })
   visible.value = false
 }
 </script>

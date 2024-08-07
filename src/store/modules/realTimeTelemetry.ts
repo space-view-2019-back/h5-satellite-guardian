@@ -114,6 +114,26 @@ export const useRealTimeTelemetryStore = defineStore(
     const setCurveGroup = (options: any) => {
       curveGroup.value = options
     }
+    const pushCurveGroup = (satelliteId: string, data: any) => {
+      if (Array.isArray(curveGroup.value[satelliteId])) {
+        const index = curveGroup.value[satelliteId].findIndex(
+          (i) => i.groupName == data.groupName
+        )
+        if (index == -1) {
+          curveGroup.value[satelliteId].push(data)
+        } else {
+          // 不能重复添加
+          const _i = curveGroup.value[satelliteId][index].params.findIndex(
+            (i: any) => i.id == data.params[0].id
+          )
+          if (_i == -1) {
+            curveGroup.value[satelliteId][index].params.push(...data.params)
+          }
+        }
+      } else {
+        curveGroup.value[satelliteId] = [data]
+      }
+    }
 
     /**
      * 删除分组
@@ -140,6 +160,7 @@ export const useRealTimeTelemetryStore = defineStore(
       currentTab,
       setCurrentTab,
       curveGroup,
+      pushCurveGroup,
       setCurveGroup,
       checkAll,
       setCheckAll,
