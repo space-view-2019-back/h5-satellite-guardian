@@ -256,7 +256,9 @@ const search = (_text: string) => {
 }
 
 .telemetry-parameter-body {
-  border-top: 1px solid $borderColor;
+  .telemetry-parameter-body {
+    border-top: 1px solid $borderColor;
+  }
 }
 
 .p-tablist-tab-list {
@@ -296,7 +298,7 @@ const search = (_text: string) => {
 
   .p-tablist-active-bar {
     height: 3px;
-    background: #a9dfd8;
+    background: linear-gradient(to right, #a8ded7, #5c7a76);
   }
 }
 

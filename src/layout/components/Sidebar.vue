@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SvgIcon from '@/components/SvgIcon/index.vue'
 import { useAppStore } from '@/store/modules/app'
 import { onMounted, ref } from 'vue'
 
@@ -27,6 +28,9 @@ onMounted(() => {
   expandTimer = requestAnimationFrame(deepGetWidth)
 })
 
+/**
+ * 移入
+ */
 const handleMouseEnter = () => {
   if (isPeg.value) {
     isExpand.value = true
@@ -40,6 +44,10 @@ const handleMouseEnter = () => {
   // 启动动画
   expandTimer = requestAnimationFrame(deepGetWidth)
 }
+
+/**
+ * 移除
+ */
 const handleMouseLeave = () => {
   if (isPeg.value) {
     isExpand.value = true
@@ -84,18 +92,31 @@ const peg = () => {
     <PanelMenu :is-expand="isExpand" />
     <div class="footer">
       <div
-        class="cart-button"
+        class="cart-button overflow-hidden"
         @click="peg"
-        :class="{ 'active-cart-button': isPeg }"
+        :class="{ 'active-cart-button': isPeg, 'retract-footer': !isExpand }"
       >
-        <img src="@/assets/icons/peg.svg" alt="钉住" />
-        <span class="whitespace-nowrap text-xs font-normal" v-if="isExpand">
+        <div>
+          <svg-icon icon-class="peg" size="24px" color="#ffffff" />
+        </div>
+        <span
+          class="y-transition whitespace-nowrap text-xs font-normal"
+          :class="{ 'retract-span': !isExpand }"
+        >
           钉住
         </span>
       </div>
-      <div class="cart-button">
-        <img src="@/assets/icons/exit.svg" alt="退出" />
-        <span class="whitespace-nowrap text-xs font-normal" v-if="isExpand">
+      <div
+        class="cart-button overflow-hidden"
+        :class="{ 'retract-footer': !isExpand }"
+      >
+        <div>
+          <svg-icon icon-class="exit" size="24px" color="#a9dfd8" />
+        </div>
+        <span
+          class="y-transition whitespace-nowrap text-xs font-normal"
+          :class="{ 'retract-span': !isExpand }"
+        >
           退出
         </span>
       </div>
@@ -136,5 +157,9 @@ const peg = () => {
 
 .retract {
   width: 72px !important;
+}
+
+.retract-span {
+  margin-left: 12px;
 }
 </style>

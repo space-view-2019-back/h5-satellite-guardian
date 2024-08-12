@@ -16,16 +16,12 @@
           <div class="time text-xs">1707分20秒</div>
         </div>
         <div class="control mr-3 flex items-center">
-          <img
-            src="@/assets/icons/exhibitionhall.svg"
-            class="mr-3 cursor-pointer"
-            alt="exhibitionhall"
-          />
-          <img
-            src="@/assets/icons/reset.svg"
-            class="mr-3 cursor-pointer"
-            alt="reset"
-          />
+          <div class="mr-3 cursor-pointer">
+            <svg-icon icon-class="exhibitionhall" size="30px" color="#a9dfd8" />
+          </div>
+          <div class="mr-3 cursor-pointer">
+            <svg-icon icon-class="reset" size="30px" color="#a9dfd8" />
+          </div>
           <span class="speed">1X</span>
         </div>
       </div>
@@ -79,6 +75,7 @@
 </template>
 <script lang="ts" setup>
 import ConstellationPageHeader from '@/components/ConstellationPageHeader/index.vue'
+import SvgIcon from '@/components/SvgIcon/index.vue'
 import { useAppStore } from '@/store/modules/app'
 import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
 import Emits from '@/utils/eventbus'
