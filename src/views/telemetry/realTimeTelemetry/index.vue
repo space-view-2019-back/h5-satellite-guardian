@@ -17,12 +17,22 @@
         </div>
         <div class="control mr-3 flex items-center">
           <div class="mr-3 cursor-pointer">
-            <svg-icon icon-class="exhibitionhall" size="30px" color="#a9dfd8" />
+            <svg-icon
+              icon-class="exhibitionhall"
+              size="30px"
+              :color="themeStore.PrimaryColor"
+            />
           </div>
           <div class="mr-3 cursor-pointer">
-            <svg-icon icon-class="reset" size="30px" color="#a9dfd8" />
+            <svg-icon
+              icon-class="reset"
+              size="30px"
+              :color="themeStore.PrimaryColor"
+            />
           </div>
-          <span class="speed">1X</span>
+          <span class="speed" :style="{ color: themeStore.PrimaryColor }">
+            1X
+          </span>
         </div>
       </div>
 
@@ -78,6 +88,7 @@ import ConstellationPageHeader from '@/components/ConstellationPageHeader/index.
 import SvgIcon from '@/components/SvgIcon/index.vue'
 import { useAppStore } from '@/store/modules/app'
 import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
+import { useThemeStore } from '@/store/modules/theme'
 import Emits from '@/utils/eventbus'
 
 import { useGetWidth } from '../hooks/index'
@@ -96,6 +107,7 @@ import { useWebsocket } from './hooks/useWebsocket'
 
 const app = useAppStore()
 const RTTStore = useRealTimeTelemetryStore()
+const themeStore = useThemeStore()
 
 // 长连接
 useWebsocket()

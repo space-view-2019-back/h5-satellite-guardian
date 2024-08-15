@@ -226,7 +226,7 @@ watch([() => props.width], () => {
 
   .line {
     height: 2px;
-    background-color: #a9dfd8;
+    background-color: var(--PrimaryColor);
     border-radius: 2px;
   }
 

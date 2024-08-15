@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import SvgIcon from '@/components/SvgIcon/index.vue'
 import { useAppStore } from '@/store/modules/app'
+import { useThemeStore } from '@/store/modules/theme'
 import { onMounted, ref } from 'vue'
 
 import PanelMenu from './PanelMenu.vue'
@@ -9,6 +10,7 @@ const isExpand = ref(false)
 let time = -1
 let expandTimer: any = 0
 const app = useAppStore()
+const themeStore = useThemeStore()
 
 // 循环获取宽度
 const deepGetWidth = () => {
@@ -111,7 +113,11 @@ const peg = () => {
         :class="{ 'retract-footer': !isExpand }"
       >
         <div>
-          <svg-icon icon-class="exit" size="24px" color="#a9dfd8" />
+          <svg-icon
+            icon-class="exit"
+            size="24px"
+            :color="themeStore.PrimaryColor"
+          />
         </div>
         <span
           class="y-transition whitespace-nowrap text-xs font-normal"

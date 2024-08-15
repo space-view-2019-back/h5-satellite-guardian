@@ -2,12 +2,31 @@ import { ThemeEnum } from '@/enums/ThemeEnum'
 import { useStorage } from '@vueuse/core'
 import { defineStore } from 'pinia'
 import { watch } from 'vue'
+import { ValueOf } from 'vxe-table'
 
 // setup
 export const useThemeStore = defineStore('theme', () => {
   // state
   // 主题：light-亮色(默认) dark-暗色
   const theme = useStorage<string>('theme', ThemeEnum.DARK)
+
+  // 设置主要颜色
+  const PrimaryColor = ref('')
+  const setPrimaryColor = (type: ValueOf<ThemeEnum>) => {
+    const colorMap: { [key: string]: string } = {
+      dark: '#a9dfd8',
+      light: '',
+      auto: '',
+    }
+    // 根据类型获取对应的颜色值
+    PrimaryColor.value = colorMap[type as string] || colorMap.auto
+    document.documentElement.style.setProperty(
+      '--PrimaryColor',
+      PrimaryColor.value
+    )
+  }
+
+  setPrimaryColor(ThemeEnum.DARK)
 
   watch(
     theme,
@@ -22,6 +41,7 @@ export const useThemeStore = defineStore('theme', () => {
           // 主动切换时，播放动画
           transitionTheme(isDarkTheme)
         }
+        setPrimaryColor(ThemeEnum.DARK)
       }
     },
     {
@@ -90,5 +110,6 @@ export const useThemeStore = defineStore('theme', () => {
   return {
     theme,
     changeTheme,
+    PrimaryColor,
   }
 })

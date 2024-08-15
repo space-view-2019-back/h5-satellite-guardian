@@ -63,7 +63,7 @@
   }
 
   .primary-color {
-    background-color: #a9dfd8 !important;
+    background-color: var(--PrimaryColor) !important;
   }
 
   .btn {

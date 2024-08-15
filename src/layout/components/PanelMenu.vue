@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import SvgIcon from '@/components/SvgIcon/index.vue'
+import { useThemeStore } from '@/store/modules/theme'
 
 const props = withDefaults(
   defineProps<{
@@ -9,6 +10,8 @@ const props = withDefaults(
     isExpand: false,
   }
 )
+
+const themeStore = useThemeStore()
 
 const showId = ref('')
 const showAnimate = (data: any) => {

@@ -16,3 +16,7 @@ onMounted(() => {
   ToastUtil.init(useToast())
 })
 </script>
+
+<style lang="scss">
+@import '@/styles/scss/dark';
+</style>
