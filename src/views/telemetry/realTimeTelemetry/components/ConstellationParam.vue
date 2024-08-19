@@ -26,7 +26,7 @@
             <div
               v-for="(item, index) in props.checkboxList"
               :key="index"
-              class="m-1 ml-0 mr-6 flex w-48"
+              class="m-1 ml-0 mr-6 flex w-48 items-center"
             >
               <Checkbox
                 v-model="item.check"
@@ -106,5 +106,3 @@ watch(
   { deep: true, immediate: true }
 )
 </script>
-
-<style scoped lang="scss"></style>

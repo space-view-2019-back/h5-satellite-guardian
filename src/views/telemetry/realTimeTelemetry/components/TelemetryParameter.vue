@@ -161,6 +161,17 @@ watch(
         !paramGroup.value.includes(RTTStore.currentTab)
       ) {
         RTTStore.setCurrentTab(paramGroup.value[0])
+        nextTick(() => {
+          if (
+            document.querySelector('.p-tablist-tab-list')?.parentElement
+              ?.scrollLeft
+          ) {
+            // @ts-ignore
+            document.querySelector(
+              '.p-tablist-tab-list'
+            ).parentElement.scrollLeft = 0
+          }
+        })
       } else {
         // 修复组件-tags删除后前标签后滑块不滚动的异常
         setTimeout(() => {
@@ -174,6 +185,10 @@ watch(
           )
           if (activeSpan) {
             activeSpan.style.left = activeDom?.parentNode?.offsetLeft + 'px'
+            // @ts-ignore
+            document.querySelector(
+              '.p-tablist-tab-list'
+            ).parentElement.scrollLeft = activeDom?.parentNode?.offsetLeft || 0
           }
         }, 1)
       }
@@ -256,7 +271,9 @@ const search = (_text: string) => {
 }
 
 .telemetry-parameter-body {
-  border-top: 1px solid $borderColor;
+  .telemetry-parameter-body {
+    border-top: 1px solid $borderColor;
+  }
 }
 
 .p-tablist-tab-list {
@@ -296,7 +313,7 @@ const search = (_text: string) => {
 
   .p-tablist-active-bar {
     height: 3px;
-    background: #a9dfd8;
+    background: linear-gradient(to right, #a8ded7, #5c7a76);
   }
 }
 

@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import SvgIcon from '@/components/SvgIcon/index.vue'
 import { PlatformEnum } from '@/enums/PlatformEnum'
 import router from '@/router'
 import { useAppStore } from '@/store'
+import { useThemeStore } from '@/store/modules/theme'
 
 const app = useAppStore()
 
@@ -13,6 +15,8 @@ const props = withDefaults(
     isExpand: false,
   }
 )
+
+const themeStore = useThemeStore()
 
 const showId = ref('')
 const showAnimate = (data: any) => {
@@ -98,17 +102,14 @@ const items = ref([
         class="grouping-header flex cursor-pointer items-center overflow-hidden rounded-md px-1"
         @click="showAnimate(item)"
       >
-        <img
-          src="@/assets/icons/chart.svg"
-          style="width: 22px"
-          v-if="item.id == currentItem.pId"
-          alt="chart"
-        />
-        <img src="@/assets/icons/home.svg" v-else alt="chart" />
-
+        <div v-if="item.id == currentItem.pId">
+          <svg-icon icon-class="chart" size="22px" color="#29282d" />
+        </div>
+        <div v-else>
+          <svg-icon icon-class="home" size="22px" color="#8e8e8e" />
+        </div>
         <span
-          v-if="isExpand"
-          class="y-ml5 flex-auto whitespace-nowrap text-xs font-normal text-stone-900"
+          class="y-transition-1 ml-3 flex-auto whitespace-nowrap text-xs font-normal text-stone-900"
           :class="[item.id == currentItem.pId ? 'text-black' : 'text-white']"
         >
           {{ item.label }}
@@ -116,7 +117,7 @@ const items = ref([
 
         <i class="pi" style="font-size: 2rem"></i>
         <img
-          v-if="isExpand && item.children && item.children.length"
+          v-if="item.children && item.children.length"
           src="@/assets/icons/arrow-top.svg"
           alt="arrow"
           :class="[showId == item.id ? 'rotate-reset' : 'rotate180']"
@@ -125,15 +126,11 @@ const items = ref([
       <div
         class="vacancy"
         v-if="
-          isExpand &&
-          item.id == currentItem.pId &&
-          item.children &&
-          item.children.length
+          item.id == currentItem.pId && item.children && item.children.length
         "
       ></div>
       <div
         class="grouping-children"
-        v-auto-animate
         :class="{ 'retract-grouping-children': showId != item.id }"
         :style="{ height: isExpand ? item.children.length * 36 - 4 + 'px' : 0 }"
       >

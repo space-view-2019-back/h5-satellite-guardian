@@ -72,3 +72,28 @@ export interface AuthedParamInfoRES {
   type: number
   paraInfo: string
 }
+
+export interface ParamDataQueryQuery {
+  satelliteId: string
+  paramIds: string[]
+  paramTypes: number[]
+  timeType: number
+  searchTimeRange: string[]
+}
+
+export interface ParamDataQueryRES {
+  [key: string]: paramDataQueryItem[]
+}
+
+interface paramDataQueryItem {
+  rawValue: string
+  paramValue: number
+  paramValueDetail: string
+  delayFlag: boolean
+  satelliteTime: string
+  insertTime: string
+  paramId: string
+  satelliteId: string
+  packageId: string
+  paraCode: string
+}

@@ -49,6 +49,7 @@
 </template>
 
 <script setup lang="ts">
+import { paramDataQuery } from '@/api/sat-telemetry/TelemetryFrameModel'
 import { useAppStore } from '@/store/modules/app'
 import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
 import EventBus from '@/utils/eventbus'
@@ -143,7 +144,16 @@ onBeforeUnmount(() => {
 
 // 加载图表
 const chartsMap = ref<any>({})
-const initChart = (param: any) => {
+const initChart = async (param: any) => {
+  console.log(param, 'param')
+
+  // const res = await paramDataQuery({
+  //   satelliteId: app.satellite?.id || '',
+  //   paramIds: [param.id],
+  //   paramTypes: [1, 2],
+  //   timeType: 2,
+  //   searchTimeRange: [],
+  // })
   nextTick(() => {
     const domId = `param-${param.id}`
     const dom = document.getElementById(domId) as HTMLElement
@@ -275,6 +285,12 @@ const initChart = (param: any) => {
               { value: 66, name: '名称', date: '2023-10-10 09:06:66' },
               { value: 77, name: '名称', date: '2023-10-10 09:06:66' },
               { value: 123, name: '名称', date: '2023-10-10 09:06:66' },
+              { value: 177, name: '名称', date: '2023-10-10 09:06:66' },
+              { value: 127, name: '名称', date: '2023-10-10 09:06:66' },
+              { value: 137, name: '名称', date: '2023-10-10 09:06:66' },
+              { value: 177, name: '名称', date: '2023-10-10 09:06:66' },
+              { value: 177, name: '名称', date: '2023-10-10 09:06:66' },
+              { value: 177, name: '名称', date: '2023-10-10 09:06:66' },
             ],
             type: 'line',
             showSymbol: false,
