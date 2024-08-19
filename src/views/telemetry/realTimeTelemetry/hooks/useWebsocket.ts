@@ -6,18 +6,18 @@ export const useWebsocket = () => {
   const RTTStore = useRealTimeTelemetryStore()
 
   onBeforeMount(() => {
-    socket.connect()
+    // socket.connect()
   })
   watch([() => RTTStore.packNodes], () => {
-    const data = { type: 'param', params: '', clearParams: true }
-    socket.send(data)
-    nextTick(() => {
-      const param = {
-        type: 'param',
-        params: RTTStore.packNodes.map((i) => i.id).toString(),
-        clearParams: false,
-      }
-      socket.send(param)
-    })
+    // const data = { type: 'param', params: '', clearParams: true }
+    // socket.send(data)
+    // nextTick(() => {
+    //   const param = {
+    //     type: 'param',
+    //     params: RTTStore.packNodes.map((i) => i.id).toString(),
+    //     clearParams: false,
+    //   }
+    //   socket.send(param)
+    // })
   })
 }

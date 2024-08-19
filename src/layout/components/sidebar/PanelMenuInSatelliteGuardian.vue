@@ -1,4 +1,10 @@
 <script setup lang="ts">
+import { PlatformEnum } from '@/enums/PlatformEnum'
+import router from '@/router'
+import { useAppStore } from '@/store'
+
+const app = useAppStore()
+
 const props = withDefaults(
   defineProps<{
     isExpand: boolean
@@ -37,6 +43,11 @@ const setCurrent = (data: any, children?: any) => {
   }
   currentItem.value.pId = data.id
   currentItem.value.id = ''
+  if (data.id === 'dataPlatform') {
+    router.push('/dataPlatform').then(() => {
+      app.setPlatform(PlatformEnum.DataPlatform)
+    })
+  }
 }
 
 const items = ref([
@@ -64,6 +75,11 @@ const items = ref([
       { label: '数据查询', id: 'chart22' },
       { label: '健康报表生成', id: 'chart32' },
     ],
+  },
+  {
+    label: '数据平台',
+    id: 'dataPlatform',
+    children: [],
   },
 ])
 </script>

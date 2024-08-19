@@ -2,7 +2,7 @@
 import { useAppStore } from '@/store/modules/app'
 import { onMounted, ref } from 'vue'
 
-import PanelMenu from './PanelMenu.vue'
+import PanelMenu from './PanelMenuInSatelliteGuardian.vue'
 
 const isExpand = ref(false)
 let time = -1

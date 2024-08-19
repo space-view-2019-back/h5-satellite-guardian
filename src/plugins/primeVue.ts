@@ -1,3 +1,4 @@
+import zhCN from '@/locales/zh-CN'
 import Aura from '@primevue/themes/aura'
 import 'primeicons/primeicons.css'
 import InputGroup from 'primevue/InputGroup'
@@ -7,16 +8,21 @@ import Tag from 'primevue/Tag'
 import Breadcrumb from 'primevue/breadcrumb'
 import PvButton from 'primevue/button'
 import Button from 'primevue/button'
+import ButtonGroup from 'primevue/buttongroup'
 import Checkbox from 'primevue/checkbox'
 import Column from 'primevue/column'
 import PrimeVue from 'primevue/config'
 import ConfirmationService from 'primevue/confirmationservice'
 import ConfirmDialog from 'primevue/confirmdialog'
 import DataTable from 'primevue/datatable'
-import PvDialog from 'primevue/dialog'
+import DatePicker from 'primevue/datepicker'
 import Dialog from 'primevue/dialog'
+import FileUpload from 'primevue/fileupload'
+import InputNumber from 'primevue/inputnumber'
+import Panel from 'primevue/panel'
+import RadioButton from 'primevue/radiobutton'
 import Select from 'primevue/select'
-import PvSlider from 'primevue/slider'
+import Slider from 'primevue/slider'
 import Tab from 'primevue/tab'
 import TabList from 'primevue/tablist'
 import TabPanel from 'primevue/tabpanel'
@@ -24,7 +30,7 @@ import TabPanels from 'primevue/tabpanels'
 import Tabs from 'primevue/tabs'
 import PvToast from 'primevue/toast'
 import ToastService from 'primevue/toastservice'
-import PvToggleSwitch from 'primevue/toggleswitch'
+import ToggleSwitch from 'primevue/toggleswitch'
 import type { App } from 'vue'
 import 'vxe-table/lib/style.css'
 
@@ -37,16 +43,15 @@ export function setupPrimeVue(app: App<Element>) {
         darkModeSelector: '.dark',
       },
     },
+    locale: zhCN,
   })
   app.use(ConfirmationService)
   app.use(ToastService)
   app.component('PvButton', PvButton)
   app.component('Button', Button)
   app.component('Select', Select)
-  app.component('PvToggleSwitch', PvToggleSwitch)
+  app.component('ToggleSwitch', ToggleSwitch)
   app.component('PvToast', PvToast)
-  app.component('PvDialog', PvDialog)
-  app.component('PvSlider', PvSlider)
   app.component('ConfirmDialog', ConfirmDialog)
   app.component('Column', Column)
   app.component('DataTable', DataTable)
@@ -62,4 +67,11 @@ export function setupPrimeVue(app: App<Element>) {
   app.component('InputGroup', InputGroup)
   app.component('Dialog', Dialog)
   app.component('Paginator', Paginator)
+  app.component('ButtonGroup', ButtonGroup)
+  app.component('RadioButton', RadioButton)
+  app.component('Panel', Panel)
+  app.component('DatePicker', DatePicker)
+  app.component('Slider', Slider)
+  app.component('InputNumber', InputNumber)
+  app.component('FileUpload', FileUpload)
 }

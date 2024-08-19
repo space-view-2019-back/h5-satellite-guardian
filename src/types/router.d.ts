@@ -43,5 +43,12 @@ declare module 'vue-router' {
      * @default false
      */
     keepAlive?: boolean
+
+    /**
+     * 是为数据平台页面（默认为false）
+     * true 是, false 否
+     * @default false
+     */
+    isDataPlatform?: boolean
   }
 }

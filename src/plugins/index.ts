@@ -1,11 +1,10 @@
 import { setupRouter } from '@/router'
 import { setupStore } from '@/store'
+import Tooltip from 'primevue/tooltip'
 import type { App } from 'vue'
 
 import { setupPermission } from './permission'
 import { setupPrimeVue } from './primeVue'
-
-// export { toast, confirmdialog } from './message'
 
 export default {
   install(app: App<Element>) {
@@ -17,5 +16,7 @@ export default {
     setupPrimeVue(app)
     // 路由守卫
     setupPermission()
+    // Tooltip
+    app.directive('tooltip', Tooltip)
   },
 }

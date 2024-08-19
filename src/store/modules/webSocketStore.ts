@@ -42,7 +42,7 @@ export const useWebSocketStore = defineStore('webSocketStore', {
      */
     onOpen(): void {
       console.log(`ws > 服务器连接成功!`)
-      this.startHeartbeat()
+      // this.startHeartbeat()
     },
     /**
      * WebSocket连接错误时的回调函数
