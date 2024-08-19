@@ -21,5 +21,14 @@ declare global {
     /** 子列表  */
     children?: OptionType[]
   }
+
+  /**
+   * 工具
+   */
+  interface ToolType {
+    name: string
+    icon: string
+    active: boolean
+  }
 }
 export {}

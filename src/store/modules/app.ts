@@ -3,9 +3,16 @@ import {
   queryAuthedSatelliteGroupRES,
 } from '@/api/sat-basic/types/UserModelTypes'
 import { TOKEN_KEY } from '@/enums/CacheEnum'
+import { PlatformEnum } from '@/enums/PlatformEnum'
 import { resetRouter } from '@/router'
 
 export const useAppStore = defineStore('app', () => {
+  // 当前平台 satellite-运管系统 dataPlatform-数据平台
+  const platform = ref<PlatformEnum>(PlatformEnum.SatelliteGuardian)
+  const setPlatform = (value: PlatformEnum) => {
+    platform.value = value
+  }
+
   // 卫星选择器高度
   const constellationPageHeight = ref(0)
   const setConstellationPageHeight = (height: number) => {
@@ -37,6 +44,8 @@ export const useAppStore = defineStore('app', () => {
   }
 
   return {
+    platform,
+    setPlatform,
     satelliteGroup,
     setSatelliteGroup,
     satellite,

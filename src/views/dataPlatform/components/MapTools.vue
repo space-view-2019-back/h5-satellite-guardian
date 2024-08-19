@@ -1,0 +1,93 @@
+<template>
+  <ul
+    class="absolute right-4 top-4 z-10 flex flex-col rounded-xl bg-[#1A1A1A] bg-opacity-80 p-2"
+  >
+    <li
+      class="item mb-2 flex h-7 w-7 cursor-pointer items-center justify-center rounded hover:bg-[#a9dfd8]"
+      v-for="(item, index) in toolList"
+      :key="item.icon"
+      :class="{
+        'bg-[#a9dfd8] bg-opacity-100 text-[#29282d]': item.active,
+        'bg-[#29282d] bg-opacity-50': !item.active,
+        'mb-0': index === toolList.length - 1,
+      }"
+      placeholder="Left"
+      v-tooltip.left="item.name"
+      @click="toggleTool(index)"
+    >
+      <svg-icon
+        :class="{
+          'text-[#29282d]': item.active,
+          'text-[#c7c5c5]': !item.active,
+        }"
+        :icon-class="item.icon"
+      />
+    </li>
+  </ul>
+  <MapSelectDialog />
+  <ShipFilterDialog />
+  <DailyStatisticsDialog />
+</template>
+
+<script lang="ts" setup>
+import SvgIcon from '@/components/SvgIcon/index.vue'
+import EventBus from '@/utils/eventbus'
+
+import DailyStatisticsDialog from './DailyStatisticsDialog.vue'
+import MapSelectDialog from './MapSelectDialog.vue'
+import ShipFilterDialog from './ShipFilterDialog.vue'
+
+/**
+ * 右上角工具集
+ */
+const toolList = ref([
+  {
+    name: '地图类型',
+    icon: 'map',
+    eventName: 'handleMapSelect',
+    active: false,
+  },
+  {
+    name: '船舶过滤',
+    icon: 'filter',
+    eventName: 'handleShipFilter',
+    active: false,
+  },
+  {
+    name: '每日统计',
+    icon: 'dataset',
+    eventName: 'handleDataset',
+    active: false,
+  },
+])
+
+const toggleTool = (index: number) => {
+  toolList.value.forEach((e, i) => {
+    if (index === i) {
+      e.active = !e.active
+      EventBus.$emit(e.eventName, e.active)
+    } else {
+      e.active = false
+      EventBus.$emit(e.eventName, false)
+    }
+  })
+}
+
+onMounted(() => {
+  EventBus.$on('closeAll', () => {
+    toolList.value.forEach((e) => {
+      e.active = false
+    })
+  })
+})
+</script>
+
+<style lang="scss" scoped>
+.item {
+  border: 1px solid rgba($color: #565656, $alpha: 20%);
+
+  &:hover .svg-icon {
+    color: #29282d;
+  }
+}
+</style>

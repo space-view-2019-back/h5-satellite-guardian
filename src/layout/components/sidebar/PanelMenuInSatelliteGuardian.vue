@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import SvgIcon from '@/components/SvgIcon/index.vue'
-import { useUserStore } from '@/store/modules/user'
+import { PlatformEnum } from '@/enums/PlatformEnum'
+import router from '@/router'
+import { useAppStore } from '@/store'
+import { useThemeStore } from '@/store/modules/theme'
+
+const app = useAppStore()
 
 const props = withDefaults(
   defineProps<{
@@ -11,7 +16,7 @@ const props = withDefaults(
   }
 )
 
-const user = useUserStore()
+const themeStore = useThemeStore()
 
 const showId = ref('')
 const showAnimate = (data: any) => {
@@ -42,23 +47,45 @@ const setCurrent = (data: any, children?: any) => {
   }
   currentItem.value.pId = data.id
   currentItem.value.id = ''
+  if (data.id === 'dataPlatform') {
+    router.push('/dataPlatform').then(() => {
+      app.setPlatform(PlatformEnum.DataPlatform)
+    })
+  }
 }
 
-const _items = computed(() => {
-  if (!user.userInfo) return
-  return user.userInfo.menuTrees.map((item) => {
-    return {
-      label: item.name,
-      id: item.id,
-      children: item.children.map((i: any) => {
-        return {
-          label: i.name,
-          id: i.id,
-        }
-      }),
-    }
-  })
-})
+const items = ref([
+  {
+    label: '首页',
+    id: 'index',
+    children: [],
+  },
+  {
+    label: '卫星遥测',
+    id: 'chart',
+    children: [
+      { label: '实时遥测', id: 'chart' },
+      { label: '历史查询', id: 'chart1' },
+      { label: '数据查询', id: 'chart2' },
+      { label: '健康报表生成', id: 'chart3' },
+    ],
+  },
+  {
+    label: '卫星遥测2',
+    id: 'chart2',
+    children: [
+      { label: '实时遥测', id: 'chart2' },
+      { label: '历史查询', id: 'chart12' },
+      { label: '数据查询', id: 'chart22' },
+      { label: '健康报表生成', id: 'chart32' },
+    ],
+  },
+  {
+    label: '数据平台',
+    id: 'dataPlatform',
+    children: [],
+  },
+])
 </script>
 
 <template>
@@ -67,7 +94,7 @@ const _items = computed(() => {
     v-auto-animate
     :class="{ minPanelmMnu: !isExpand }"
   >
-    <div class="grouping mb-5" v-for="item in _items" :key="item.id">
+    <div class="grouping mb-5" v-for="item in items" :key="item.id">
       <div
         :class="{
           'primary-color': item.id == currentItem.pId,

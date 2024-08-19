@@ -22,7 +22,6 @@ export const constantRoutes: RouteRecordRaw[] = [
     component: () => import('@/views/login/index.vue'),
     meta: { hidden: true },
   },
-
   {
     path: '/',
     name: '/',
@@ -43,11 +42,23 @@ export const constantRoutes: RouteRecordRaw[] = [
         },
       },
       {
-        path: '/realTimeTelemetry',
+        path: 'realTimeTelemetry',
         name: 'realTimeTelemetry',
         component: () =>
           import('@/views/telemetry/realTimeTelemetry/index.vue'),
         meta: { hidden: true },
+      },
+      {
+        path: 'dataPlatform',
+        name: 'dataPlatform',
+        component: () => import('@/views/dataPlatform/index.vue'),
+        meta: {
+          title: '数据平台',
+          icon: 'homepage',
+          affix: true,
+          keepAlive: true,
+          isDataPlatform: true,
+        },
       },
       {
         path: '404',
