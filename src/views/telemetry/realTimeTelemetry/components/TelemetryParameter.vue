@@ -180,15 +180,17 @@ watch(
             RTTStore.currentTab
           )
 
+          const offsetLeft = activeDom?.parentNode?.offsetLeft || 0
+
           const activeSpan: any = document.querySelector(
             '.telemetry-parameter  .p-tablist-tab-list .p-tablist-active-bar'
           )
           if (activeSpan) {
-            activeSpan.style.left = activeDom?.parentNode?.offsetLeft + 'px'
+            activeSpan.style.left = offsetLeft + 'px'
             // @ts-ignore
             document.querySelector(
               '.p-tablist-tab-list'
-            ).parentElement.scrollLeft = activeDom?.parentNode?.offsetLeft || 0
+            ).parentElement.scrollLeft = offsetLeft ? offsetLeft - 500 : 0
           }
         }, 1)
       }

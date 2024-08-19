@@ -54,7 +54,8 @@
     }
 
     .active-satellite {
-      background-color: #353436 !important;
+      color: #29282d;
+      background-color: var(--PrimaryColor) !important;
     }
   }
 
@@ -105,6 +106,10 @@
 }
 
 @layer utilities {
+  .base-text-color {
+    color: var(--PrimaryTextColor);
+  }
+
   .y-flex-1 {
     flex: 1;
   }

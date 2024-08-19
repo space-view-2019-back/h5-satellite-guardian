@@ -75,3 +75,111 @@ export interface queryAuthedParamGroupItem {
   type: number
   paraInfo: string
 }
+
+export interface userInfoRES {
+  id: string
+  username: string
+  nickname: string
+  password: string
+  gender: number
+  source: string
+  mobile: string
+  telephone: string
+  email: string
+  department: string
+  position: string
+  createTime: string
+  lastLoginTime: string
+  status: number
+  satellites: string
+  roleIds: string[]
+  menuTrees: MenuTree[]
+  menuResources: MenuResource[]
+  routers: Router[]
+  onLine: boolean
+}
+
+interface Router {
+  name: string
+  path: string
+  component: string
+  meta?: Meta
+  redirect?: string
+  children?: Child2[]
+}
+
+interface Child2 {
+  name: string
+  path: string
+  component: string
+  meta: Meta2
+}
+
+interface Meta2 {
+  satelliteRelated: boolean
+  menuId: string
+  resourceCodeMap: ResourceCodeMap2
+}
+
+interface ResourceCodeMap2 {
+  [key: string]: number
+}
+
+interface Meta {
+  satelliteRelated: boolean
+  menuId: string
+  resourceCodeMap: ResourceCodeMap
+}
+
+interface ResourceCodeMap {
+  display: number
+  TcpControl?: number
+}
+
+interface MenuResource {
+  id: string
+  menuId: string
+  name: string
+  code: string
+  sort: number
+  require: boolean
+  satelliteId: string
+  resourceCode: string
+  interfaceUrl?: string
+}
+
+interface MenuTree {
+  id: string
+  parentId: string
+  name: string
+  url?: string
+  component?: string
+  sort: number
+  icon: string
+  hidden: boolean
+  status: boolean
+  external: boolean
+  satelliteRelated: boolean
+  layoutContent: boolean
+  children: Child[]
+  parentIds: any[]
+  type: number
+}
+
+interface Child {
+  id: string
+  parentId: string
+  name: string
+  url: string
+  component: string
+  sort: number
+  icon: string
+  hidden: boolean
+  status: boolean
+  external: boolean
+  satelliteRelated: boolean
+  layoutContent: boolean
+  children: any[]
+  parentIds: any[]
+  type: number
+}

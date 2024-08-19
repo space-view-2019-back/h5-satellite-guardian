@@ -1,8 +1,14 @@
+import { userInfoRES } from '@/api/sat-basic/types/UserModelTypes'
 import { TOKEN_KEY } from '@/enums/CacheEnum'
 import { resetRouter } from '@/router'
 import { store } from '@/store'
 
 export const useUserStore = defineStore('user', () => {
+  const userInfo = ref<userInfoRES>()
+  const setUserInfo = (_userInfo: userInfoRES) => {
+    userInfo.value = _userInfo
+  }
+
   /**
    * 登录
    */
@@ -36,6 +42,8 @@ export const useUserStore = defineStore('user', () => {
     login,
     logout,
     resetToken,
+    userInfo,
+    setUserInfo,
   }
 })
 

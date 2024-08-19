@@ -84,6 +84,9 @@ const changeNode = (e: any) => {
 const changeAll = (e: any) => {
   props.setCheckAll(e.target.checked)
   RTTStore.setCheckAll(e.target.checked)
+  if (!e.target.checked) {
+    RTTStore.setCurrentTab('')
+  }
 }
 
 // 全选状态

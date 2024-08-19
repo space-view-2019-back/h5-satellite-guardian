@@ -102,8 +102,8 @@ const tableData = computed(() => {
     RTTStore.packNodeLabels.findIndex((i) => i == RTTStore.currentTab) || 0
   return RTTStore.packNodeItems[index].filter(
     (i: any) =>
-      i.paraName.includes(props.searchText.trim()) ||
-      i.paraCode.includes(props.searchText.trim())
+      i.paraName?.includes(props.searchText.trim()) ||
+      i.paraCode?.includes(props.searchText.trim())
   )
 })
 

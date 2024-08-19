@@ -20,10 +20,6 @@ export const useThemeStore = defineStore('theme', () => {
     }
     // 根据类型获取对应的颜色值
     PrimaryColor.value = colorMap[type as string] || colorMap.auto
-    document.documentElement.style.setProperty(
-      '--PrimaryColor',
-      PrimaryColor.value
-    )
   }
 
   setPrimaryColor(ThemeEnum.DARK)

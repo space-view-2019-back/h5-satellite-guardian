@@ -91,7 +91,7 @@ const peg = () => {
         :class="{ hideAnimate: isExpand }"
       />
     </div>
-    <PanelMenu :is-expand="isExpand" />
+    <PanelMenu :is-expand="isExpand" class="overflow-auto" />
     <div class="footer">
       <div
         class="cart-button overflow-hidden"

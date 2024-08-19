@@ -19,13 +19,13 @@
     <div class="pager-header-main px-3" v-if="showPagerMain">
       <div class="ConstellationPageHeader-satellite-list flex">
         <div class="left-label">
-          <span class="text-base">星座</span>
+          <span class="base-text-color text-base">星座</span>
         </div>
         <div
           class="right-choices ml-3 flex flex-auto flex-wrap items-center px-3"
         >
           <p
-            class="satellite my-3 mr-6 h-7 cursor-pointer select-none rounded text-center text-xs leading-7"
+            class="satellite base-text-color my-3 mr-6 h-7 cursor-pointer select-none rounded text-center text-xs leading-7"
             v-for="item in Object.keys(satelliteGroup)"
             :key="item"
             @click="setCurrentConstellation(item)"
@@ -42,14 +42,14 @@
     <div class="pager-header-main px-3" v-if="showPagerMain">
       <div class="ConstellationPageHeader-satellite-list flex">
         <div class="left-label select-none">
-          <span class="text-base">卫星</span>
+          <span class="base-text-color text-base">卫星</span>
         </div>
         <div
           class="right-choices ml-3 flex flex-auto flex-wrap items-center px-3"
           v-auto-animate
         >
           <p
-            class="satellite my-3 mr-6 h-7 cursor-pointer select-none rounded text-center text-xs leading-7"
+            class="satellite base-text-color my-3 mr-6 h-7 cursor-pointer select-none rounded text-center text-xs leading-7"
             v-for="item in satelliteGroup[currentConstellation.constellation]"
             :key="item.id"
             :class="{
