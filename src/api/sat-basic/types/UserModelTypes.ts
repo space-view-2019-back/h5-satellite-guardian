@@ -183,3 +183,12 @@ interface Child {
   parentIds: any[]
   type: number
 }
+
+/**
+ * 卫星参数级联选择对象
+ */
+export interface SatelliteParamCascadeSelect {
+  label: string
+  value: string
+  children: { label: string; value: string }[]
+}

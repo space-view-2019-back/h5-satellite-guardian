@@ -49,6 +49,18 @@ export const constantRoutes: RouteRecordRaw[] = [
         meta: { hidden: true },
       },
       {
+        path: 'dataDisplay',
+        name: 'dataDisplay',
+        component: () => import('@/views/dataDisplay/index.vue'),
+        meta: {
+          title: '数据平台',
+          icon: 'homepage',
+          affix: true,
+          keepAlive: true,
+          isDataPlatform: true,
+        },
+      },
+      {
         path: 'dataPlatform',
         name: 'dataPlatform',
         component: () => import('@/views/dataPlatform/index.vue'),

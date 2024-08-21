@@ -85,12 +85,15 @@ const peg = () => {
     <PanelMenu :is-expand="isExpand" />
     <div class="h-20">
       <div
-        class="cart-button"
+        class="cart-button overflow-hidden"
         @click="peg"
         :class="{ 'active-cart-button': isPeg }"
       >
         <img src="@/assets/icons/peg.svg" alt="钉住" />
-        <span class="whitespace-nowrap text-xs font-normal" v-if="isExpand">
+        <span
+          class="whitespace-nowrap text-xs font-normal"
+          :class="{ 'retract-span': !isExpand }"
+        >
           钉住
         </span>
       </div>
@@ -128,5 +131,9 @@ const peg = () => {
 .retract {
   width: 44px !important;
   padding: 0 4px;
+}
+
+.retract-span {
+  margin-left: 12px;
 }
 </style>

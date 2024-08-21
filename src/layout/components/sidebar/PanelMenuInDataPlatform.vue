@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import SvgIcon from '@/components/SvgIcon/index.vue'
+import { PlatformEnum } from '@/enums/PlatformEnum'
+import router from '@/router'
+import { useAppStore } from '@/store'
 
 const props = withDefaults(
   defineProps<{
@@ -9,6 +12,8 @@ const props = withDefaults(
     isExpand: false,
   }
 )
+
+const app = useAppStore()
 
 const showId = ref('')
 const showAnimate = (data: any) => {
@@ -39,6 +44,7 @@ const setCurrent = (data: any, children?: any) => {
   }
   currentItem.value.pId = data.id
   currentItem.value.id = ''
+  router.push(`${data.path}`)
 }
 
 const items = ref<any>([
@@ -46,12 +52,14 @@ const items = ref<any>([
     label: 'AIS数据展示',
     id: '1',
     icon: 'display',
+    path: '/dataPlatform',
     children: [],
   },
   {
     label: 'AIS数据统计',
     id: '2',
     icon: 'statistics',
+    path: '/dataDisplay',
     children: [],
   },
   {
@@ -70,24 +78,29 @@ const items = ref<any>([
 </script>
 
 <template>
-  <div class="panel-menu" v-auto-animate :class="{ minPanelmMnu: !isExpand }">
+  <div
+    class="panel-menu y-transition"
+    v-auto-animate
+    :class="{ minPanelmMnu: !isExpand }"
+  >
     <div class="grouping mb-5" v-for="item in items" :key="item.id">
       <div
         :class="{
           'primary-color': item.id == currentItem.pId,
         }"
-        class="grouping-header flex cursor-pointer items-center overflow-hidden rounded-md px-1"
+        class="grouping-header flex w-full cursor-pointer items-center overflow-hidden rounded-md px-1"
         @click="showAnimate(item)"
       >
-        <svg-icon
-          class="ml-1"
-          :icon-class="item.icon"
-          size="14px"
-          :color="item.id == currentItem.pId ? '#29282d' : '#e7eff9'"
-        />
+        <div>
+          <svg-icon
+            class="ml-1"
+            :icon-class="item.icon"
+            size="14px"
+            :color="item.id == currentItem.pId ? '#29282d' : '#e7eff9'"
+          />
+        </div>
         <span
-          v-if="isExpand"
-          class="y-ml5 flex-auto whitespace-nowrap text-xs font-normal text-stone-900"
+          class="y-transition ml-3 flex-auto whitespace-nowrap text-xs font-normal text-stone-900"
           :class="[
             item.id == currentItem.pId ? 'text-[#29282d]' : 'text-[#e7eff9]',
           ]"
