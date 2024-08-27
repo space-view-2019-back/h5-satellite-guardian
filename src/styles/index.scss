@@ -1,7 +1,8 @@
-@import 'tailwind.css';
-@import 'public.css';
-@import 'fonts.css';
-@import './scss/primevue';
+@use './scss/primevue';
+
+@import 'tailwind';
+@import 'public';
+@import 'fonts';
 
 *,
 ::before,
@@ -33,8 +34,6 @@ body {
   width: 100%;
   height: 100%;
   margin: 0;
-  font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB',
-    'Microsoft YaHei', '微软雅黑', Arial, sans-serif;
   line-height: inherit;
   -moz-osx-font-smoothing: grayscale;
   -webkit-font-smoothing: antialiased;

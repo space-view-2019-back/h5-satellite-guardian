@@ -159,7 +159,7 @@ const others: Ref<SidebarItem[]> = computed(() => {
           <svg-icon :icon-class="item.icon" size="16px" color="#8e8e8e" />
         </div>
         <span
-          class="ml-3 flex-auto whitespace-nowrap text-xs font-normal text-[#e7eff9]"
+          class="ml-3 flex-auto whitespace-nowrap text-xs font-normal tracking-wider text-[#e7eff9]"
         >
           {{ item.name }}
         </span>
@@ -189,9 +189,9 @@ const others: Ref<SidebarItem[]> = computed(() => {
             />
           </div>
           <span
-            class="ml-3 whitespace-nowrap text-xs font-normal transition-all duration-300"
+            class="ml-3 whitespace-nowrap text-xs font-normal tracking-wider transition-all duration-300"
           >
-            钉住
+            钉住菜单
           </span>
         </div>
         <!-- 退出 -->

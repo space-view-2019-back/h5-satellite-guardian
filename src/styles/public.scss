@@ -4,6 +4,12 @@
     padding: 0;
     margin: 0;
 
+    /* 默认文字 */
+    font-size: 12px;
+
+    /* 隐藏FireFox滚动条 */
+    scrollbar-width: 0;
+
     /* 设置MiSans字体 */
     .MiSansB {
       font-family: MiSansB, 'Microsoft YaHei', sans-serif;
@@ -16,12 +22,6 @@
     .microsoft-yahei {
       font-family: 'Microsoft YaHei', sans-serif;
     }
-
-    /* 默认文字 */
-    font-size: 12px;
-
-    /* 隐藏FireFox滚动条 */
-    scrollbar-width: 0;
   }
 
   /* 所有元素默认隐藏滚动条 */

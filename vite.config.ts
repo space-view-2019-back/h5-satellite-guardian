@@ -159,7 +159,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
       preprocessorOptions: {
         scss: {
           javascriptEnabled: true,
-          additionalData: `@import "./src/styles/scss/themes.scss";`,
+          additionalData: `@use "@/styles/scss/themes.scss" as *;`,
         },
       },
     },

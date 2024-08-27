@@ -125,7 +125,7 @@ const setCurrent = (parent: any, child: any, isJump: boolean) => {
           />
         </div>
         <span
-          class="y-transition-1 ml-3 flex-auto whitespace-nowrap text-xs font-normal"
+          class="y-transition-1 ml-3 flex-auto whitespace-nowrap text-xs font-normal tracking-wider"
           :class="[
             item.name == currentItem.pName
               ? 'text-[#29282d]'
@@ -172,7 +172,7 @@ const setCurrent = (parent: any, child: any, isJump: boolean) => {
           @click="setCurrent(item, child, true)"
           :class="{ 'active-grouping-item': currentItem.name == child.name }"
         >
-          <div class="text-xs">
+          <div class="text-xs tracking-wider">
             {{ child.meta.title }}
           </div>
         </div>
