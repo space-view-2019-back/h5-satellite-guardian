@@ -9,6 +9,7 @@ import Breadcrumb from 'primevue/breadcrumb'
 import PvButton from 'primevue/button'
 import Button from 'primevue/button'
 import ButtonGroup from 'primevue/buttongroup'
+import CascadeSelect from 'primevue/cascadeSelect'
 import Checkbox from 'primevue/checkbox'
 import Column from 'primevue/column'
 import PrimeVue from 'primevue/config'
@@ -51,6 +52,7 @@ export function setupPrimeVue(app: App<Element>) {
   app.use(ConfirmationService)
   app.use(ToastService)
   app.component('PvButton', PvButton)
+  app.component('CascadeSelect', CascadeSelect)
   app.component('Button', Button)
   app.component('Select', Select)
   app.component('ToggleSwitch', ToggleSwitch)

@@ -62,36 +62,6 @@ export const asyncRoutes: RouteConfig[] = [
     ],
   },
   {
-    path: '/test',
-    component: 'Layout',
-    redirect: '/test/realTimeTelemetry',
-    name: 'Test',
-    meta: {
-      title: '测试',
-      icon: 'chart',
-    },
-    children: [
-      {
-        path: 'realTimeTelemetry',
-        component: 'telemetry/realTimeTelemetry/index',
-        name: 'test1',
-        meta: {
-          title: '测试1',
-          icon: 'system',
-        },
-      },
-      {
-        path: 'realTimeTelemetry2',
-        component: 'telemetry/realTimeTelemetry/index',
-        name: 'test2',
-        meta: {
-          title: '测试2',
-          icon: 'system',
-        },
-      },
-    ],
-  },
-  {
     path: '/dataPlatform',
     component: 'Layout',
     name: 'DataPlatform',

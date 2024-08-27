@@ -1,6 +1,7 @@
 import { queryAuthedSatelliteGroup } from '@/api/sat-basic/UserModel'
 import {
   Satellite,
+  SatelliteParamCascadeSelect,
   queryAuthedSatelliteGroupRES,
 } from '@/api/sat-basic/types/UserModelTypes'
 import { TOKEN_KEY } from '@/enums/CacheEnum'
@@ -34,8 +35,18 @@ export const useAppStore = defineStore('app', () => {
 
   // 星座卫星参数
   const satelliteGroup = ref<queryAuthedSatelliteGroupRES>({ 其他星座: [] })
+  // 卫星参数级联选择对象
+  const satelliteGroupCascader = ref<SatelliteParamCascadeSelect[]>([])
   const setSatelliteGroup = (data: queryAuthedSatelliteGroupRES) => {
     satelliteGroup.value = data
+    satelliteGroupCascader.value = Object.keys(data).map((i) => ({
+      label: i,
+      value: i,
+      children: data[i].map((j) => ({
+        label: j.cnName,
+        value: j.id,
+      })),
+    }))
   }
 
   // 侧边栏宽度
@@ -77,5 +88,6 @@ export const useAppStore = defineStore('app', () => {
     setConstellationPageHeight,
     sidebarWidth,
     setSidebarWidth,
+    satelliteGroupCascader,
   }
 })
