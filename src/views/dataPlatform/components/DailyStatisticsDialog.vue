@@ -5,6 +5,7 @@
       :modal="false"
       :closable="false"
       :style="{ width: '323px', border: 'none' }"
+      :pt="dialogPtOptions"
     >
       <template #header>
         <div class="flex w-full flex-col">
@@ -70,6 +71,11 @@
 import SvgIcon from '@/components/SvgIcon/index.vue'
 import EventBus from '@/utils/eventbus'
 
+const dialogPtOptions = {
+  mask: {
+    class: 'daily-statistics-dialog-mask', // 给 p-dialog-mask 添加自定义类
+  },
+}
 const visible = ref(false)
 
 const selectedCity = ref()
@@ -94,7 +100,7 @@ onMounted(() => {
 })
 </script>
 <style lang="scss">
-.p-dialog-mask {
+.daily-statistics-dialog-mask {
   align-items: flex-start !important;
   justify-content: flex-end !important;
 
@@ -105,7 +111,7 @@ onMounted(() => {
     max-height: calc(100vh - 32px);
 
     .p-dialog-content {
-      padding: 8px 8px 16px !important;
+      padding: 0 8px 16px !important;
 
       .p-panel {
         background-color: #262626;

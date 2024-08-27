@@ -58,11 +58,11 @@ body {
   --p-inputtext-focus-border-color: #a9dfd8;
   --p-inputtext-color: #c7c5c5;
   --p-inputtext-background: #262626;
-  --p-inputtext-border-color: #4a4a4a;
   --p-inputtext-border-radius: 0;
   --p-inputtext-placeholder-color: #727272;
   --p-inputtext-hover-border-color: #6a6a6a;
   --p-inputtext-sm-font-size: 0.75rem;
+  --p-inputtext-border-color: #262626;
 
   /* checkbox */
   --p-checkbox-width: 13px;

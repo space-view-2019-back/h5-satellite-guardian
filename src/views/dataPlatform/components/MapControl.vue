@@ -1,67 +1,61 @@
 <template>
-  <div class="pointer-events-none h-full w-full">
-    <div class="relative h-full w-full">
-      <!-- 右上角工具集 -->
-      <ul
-        class="pointer-events-auto absolute right-4 top-36 z-10 flex flex-col rounded-xl bg-[#1A1A1A] bg-opacity-80 p-2"
-      >
-        <li
-          class="mb-2 flex h-auto w-7 flex-col items-center justify-center rounded"
-          placeholder="Left"
-          v-tooltip.left="'当前船舶总数'"
-        >
-          <svg-icon icon-class="north" color="#c7c5c5" />
-          <span class="text-customGray mt-1 scale-90">295K</span>
-        </li>
-        <li
-          class="item flex h-7 w-7 cursor-pointer items-center justify-center rounded hover:bg-[#a9dfd8]"
-          :class="{
-            'bg-[#a9dfd8] bg-opacity-100 text-[#29282d]': isFullscreen,
-            'bg-[#29282d] bg-opacity-50': !isFullscreen,
-          }"
-          placeholder="Left"
-          v-tooltip.left="'全屏切换'"
-          @click="toggleScreen"
-        >
-          <svg-icon icon-class="fullScreen" />
-        </li>
-      </ul>
-      <!-- 右下角缩放级别 -->
-      <ul
-        class="pointer-events-auto absolute bottom-4 right-4 z-10 flex flex-col"
-      >
-        <li
-          class="mb-px flex h-7 w-7 cursor-pointer select-none flex-col items-center justify-center rounded-t-lg border border-[#565656] border-opacity-30 bg-[#1A1A1A] bg-opacity-80"
-          placeholder="Left"
-          v-tooltip.left="'放大'"
-          @click="zoomMap(1)"
-        >
-          +
-        </li>
-        <li
-          class="mb-px flex h-7 w-7 select-none flex-col items-center justify-center border border-[#565656] border-opacity-30 bg-[#1A1A1A] bg-opacity-80"
-          placeholder="Left"
-        >
-          {{ zoom }}
-        </li>
-        <li
-          class="flex h-7 w-7 cursor-pointer select-none flex-col items-center justify-center rounded-b-lg border border-[#565656] border-opacity-30 bg-[#1A1A1A] bg-opacity-80"
-          placeholder="Left"
-          v-tooltip.left="'缩小'"
-          @click="zoomMap(-1)"
-        >
-          -
-        </li>
-      </ul>
-      <!-- 右下角坐标信息 -->
-      <ul
-        class="pointer-events-auto absolute bottom-10 right-14 z-10 flex flex-col items-end text-[#C7C5C5]"
-      >
-        <li>{{ mousePosition.longitude }}</li>
-        <li>{{ mousePosition.latitude }}</li>
-      </ul>
-    </div>
-  </div>
+  <!-- 右上角工具集 -->
+  <ul
+    class="pointer-events-auto absolute right-4 top-36 z-10 flex flex-col rounded-xl bg-[#1A1A1A] bg-opacity-80 p-2"
+  >
+    <li
+      class="mb-2 flex h-auto w-7 flex-col items-center justify-center rounded"
+      placeholder="Left"
+      v-tooltip.left="'当前船舶总数'"
+    >
+      <svg-icon icon-class="north" color="#c7c5c5" />
+      <span class="text-customGray mt-1 scale-90">295K</span>
+    </li>
+    <li
+      class="item flex h-7 w-7 cursor-pointer items-center justify-center rounded hover:bg-[#a9dfd8]"
+      :class="{
+        'bg-[#a9dfd8] bg-opacity-100 text-[#29282d]': isFullscreen,
+        'bg-[#29282d] bg-opacity-50': !isFullscreen,
+      }"
+      placeholder="Left"
+      v-tooltip.left="'全屏切换'"
+      @click="toggleScreen"
+    >
+      <svg-icon icon-class="fullScreen" />
+    </li>
+  </ul>
+  <!-- 右下角缩放级别 -->
+  <ul class="pointer-events-auto absolute bottom-4 right-4 z-10 flex flex-col">
+    <li
+      class="mb-px flex h-7 w-7 cursor-pointer select-none flex-col items-center justify-center rounded-t-lg border border-[#565656] border-opacity-30 bg-[#1A1A1A] bg-opacity-80"
+      placeholder="Left"
+      v-tooltip.left="'放大'"
+      @click="zoomMap(1)"
+    >
+      +
+    </li>
+    <li
+      class="mb-px flex h-7 w-7 select-none flex-col items-center justify-center border border-[#565656] border-opacity-30 bg-[#1A1A1A] bg-opacity-80"
+      placeholder="Left"
+    >
+      {{ zoom }}
+    </li>
+    <li
+      class="flex h-7 w-7 cursor-pointer select-none flex-col items-center justify-center rounded-b-lg border border-[#565656] border-opacity-30 bg-[#1A1A1A] bg-opacity-80"
+      placeholder="Left"
+      v-tooltip.left="'缩小'"
+      @click="zoomMap(-1)"
+    >
+      -
+    </li>
+  </ul>
+  <!-- 右下角坐标信息 -->
+  <ul
+    class="pointer-events-auto absolute bottom-10 right-14 z-10 flex flex-col items-end text-[#C7C5C5]"
+  >
+    <li>{{ mousePosition.longitude }}</li>
+    <li>{{ mousePosition.latitude }}</li>
+  </ul>
 </template>
 
 <script lang="ts" setup>

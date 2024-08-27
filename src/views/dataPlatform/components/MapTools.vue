@@ -27,6 +27,11 @@
   <MapSelectDialog />
   <ShipFilterDialog />
   <DailyStatisticsDialog />
+  <ShipInfoDialog />
+  <!-- 正下方轨迹 -->
+  <TrackBar v-if="isShowTrackBar" />
+  <!-- 正上方搜索 -->
+  <SearchBar />
 </template>
 
 <script lang="ts" setup>
@@ -35,7 +40,10 @@ import EventBus from '@/utils/eventbus'
 
 import DailyStatisticsDialog from './DailyStatisticsDialog.vue'
 import MapSelectDialog from './MapSelectDialog.vue'
+import SearchBar from './SearchBar.vue'
 import ShipFilterDialog from './ShipFilterDialog.vue'
+import ShipInfoDialog from './ShipInfoDialog.vue'
+import TrackBar from './TrackBar.vue'
 
 /**
  * 右上角工具集
@@ -73,12 +81,21 @@ const toggleTool = (index: number) => {
   })
 }
 
+const isShowTrackBar = ref(true)
+
 onMounted(() => {
   EventBus.$on('closeAll', () => {
     toolList.value.forEach((e) => {
       e.active = false
     })
   })
+  EventBus.$on('showTrackBar', (val: boolean) => {
+    isShowTrackBar.value = val
+  })
+})
+
+onBeforeMount(() => {
+  EventBus.$off('closeAll')
 })
 </script>
 

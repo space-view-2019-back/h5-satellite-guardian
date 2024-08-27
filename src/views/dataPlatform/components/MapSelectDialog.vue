@@ -3,7 +3,11 @@
     <Dialog
       v-model:visible="visible"
       :closable="false"
-      :style="{ width: '296px', border: 'none' }"
+      :style="{
+        width: '296px',
+        border: 'none',
+      }"
+      :pt="dialogPtOptions"
     >
       <template #header>
         <div class="flex w-full flex-col">
@@ -63,6 +67,12 @@ import { BaseMapEnum } from '@/enums/BaseMapEnum'
 import EventBus from '@/utils/eventbus'
 import MapUtil from '@/utils/mapUtil'
 
+const dialogPtOptions = {
+  mask: {
+    class: 'map-select-dialog-mask', // 给 p-dialog-mask 添加自定义类
+  },
+}
+
 const visible = ref(false)
 const emit = defineEmits(['mapSelectDialogClose'])
 onMounted(() => {
@@ -94,7 +104,7 @@ const changeMap = () => {
 }
 </script>
 <style lang="scss">
-.p-dialog-mask {
+.map-select-dialog-mask {
   align-items: flex-start !important;
   justify-content: flex-end !important;
 
