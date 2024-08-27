@@ -96,12 +96,6 @@
       text-align: center;
     }
   }
-
-  .active-cart-button {
-    /* color: black !important;
-    background-color: #a9dfd8 !important;
-    transition: all 0.3s; */
-  }
 }
 
 @layer utilities {
