@@ -1,3 +1,4 @@
+import { queryAuthedSatelliteGroup } from '@/api/sat-basic/UserModel'
 import {
   Satellite,
   queryAuthedSatelliteGroupRES,
@@ -43,11 +44,31 @@ export const useAppStore = defineStore('app', () => {
     sidebarWidth.value = width
   }
 
+  // 获取卫星星座信息
+  // 获取信息
+  function getSatelliteGroup() {
+    return new Promise<queryAuthedSatelliteGroupRES>((resolve, reject) => {
+      queryAuthedSatelliteGroup()
+        .then((data) => {
+          if (!data) {
+            reject()
+            return
+          }
+          setSatelliteGroup(data.info)
+          resolve(data.info)
+        })
+        .catch((error) => {
+          reject(error)
+        })
+    })
+  }
+
   return {
     platform,
     setPlatform,
     satelliteGroup,
     setSatelliteGroup,
+    getSatelliteGroup,
     satellite,
     setSatellite,
     constellation,

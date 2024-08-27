@@ -18,8 +18,11 @@ import DataTable from 'primevue/datatable'
 import DatePicker from 'primevue/datepicker'
 import Dialog from 'primevue/dialog'
 import FileUpload from 'primevue/fileupload'
+import InputGroupAddon from 'primevue/inputgroupaddon'
+import InputMask from 'primevue/inputmask'
 import InputNumber from 'primevue/inputnumber'
 import Panel from 'primevue/panel'
+import Popover from 'primevue/popover'
 import RadioButton from 'primevue/radiobutton'
 import Select from 'primevue/select'
 import Slider from 'primevue/slider'
@@ -74,4 +77,7 @@ export function setupPrimeVue(app: App<Element>) {
   app.component('Slider', Slider)
   app.component('InputNumber', InputNumber)
   app.component('FileUpload', FileUpload)
+  app.component('InputGroupAddon', InputGroupAddon)
+  app.component('Popover', Popover)
+  app.component('InputMask', InputMask)
 }

@@ -1,6 +1,6 @@
 <template>
   <div
-    class="flex min-h-screen items-center justify-center bg-gray-100 dark:bg-gray-900"
+    class="flex min-h-screen w-full items-center justify-center bg-gray-100 dark:bg-gray-900"
   >
     <div class="text-center">
       <h1 class="text-8xl font-bold text-slate-950 dark:text-white">404</h1>

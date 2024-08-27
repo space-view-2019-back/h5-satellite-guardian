@@ -1,32 +1,62 @@
+import { RouteVO } from '@/api/menu'
 import { TOKEN_KEY } from '@/enums/CacheEnum'
 import router from '@/router'
+import { asyncRoutes } from '@/router/asyncRoutes'
+import { useAppStore, usePermissionStore, useUserStore } from '@/store'
 import NProgress from '@/utils/nprogress'
-import { NavigationGuardNext, RouteLocationNormalized } from 'vue-router'
+import {
+  NavigationGuardNext,
+  RouteLocationNormalized,
+  RouteRecordRaw,
+} from 'vue-router'
 
 export function setupPermission() {
   // 白名单路由
-  const whiteList = ['/login', '/realTimeTelemetry', '/dataPlatform2']
+  const whiteList = ['/login']
 
   router.beforeEach(async (to, from, next) => {
     NProgress.start()
     const hasToken = localStorage.getItem(TOKEN_KEY)
-
     if (hasToken) {
       if (to.path === '/login') {
         // 如果已登录，跳转到首页
         next({ path: '/' })
         NProgress.done()
       } else {
-        if (to.matched.length === 0) {
-          next(from.name ? { name: from.name } : '/404')
-        } else {
-          // 如果路由参数中有 title，覆盖路由元信息中的 title
-          const title =
-            (to.params.title as string) || (to.query.title as string)
-          if (title) {
-            to.meta.title = title
+        const userStore = useUserStore()
+        if (userStore.userInfo) {
+          if (to.matched.length === 0) {
+            next(from.name ? { name: from.name } : '/404')
+          } else {
+            // 如果路由参数中有 title，覆盖路由元信息中的 title
+            const title =
+              (to.params.title as string) || (to.query.title as string)
+            if (title) {
+              to.meta.title = title
+            }
+            next()
           }
-          next()
+        } else {
+          const permissionStore = usePermissionStore()
+          try {
+            // 获取用户信息
+            await userStore.getUserInfo()
+            // 获取卫星星座信息
+            await useAppStore().getSatelliteGroup()
+            // 添加动态路由
+            const dynamicRoutes = permissionStore.transformRoutes(
+              asyncRoutes as RouteVO[]
+            )
+            dynamicRoutes.forEach((route: RouteRecordRaw) =>
+              router.addRoute(route)
+            )
+            next({ ...to, replace: true })
+          } catch (error) {
+            // 移除 token 并重定向到登录页，携带当前页面路由作为跳转参数
+            await userStore.resetToken()
+            redirectToLogin(to, next)
+            NProgress.done()
+          }
         }
       }
     } else {
