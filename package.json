@@ -76,6 +76,7 @@
     "stylelint-config-recommended-scss": "^14.1.0",
     "vue": "^3.4.31",
     "vue-router": "^4.4.0",
+    "vue3-slide-verify": "^1.1.5",
     "vxe-table": "^4.7.59"
   },
   "devDependencies": {

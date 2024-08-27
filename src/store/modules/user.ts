@@ -1,7 +1,13 @@
+import { RouteVO } from '@/api/menu'
+import { doLoginByMobile } from '@/api/sat-basic/UserModel'
+import { getInfo } from '@/api/sat-basic/UserModel'
 import { userInfoRES } from '@/api/sat-basic/types/UserModelTypes'
 import { TOKEN_KEY } from '@/enums/CacheEnum'
 import { resetRouter } from '@/router'
-import { store } from '@/store'
+import router from '@/router'
+import { asyncRoutes } from '@/router/asyncRoutes'
+import { store, usePermissionStore } from '@/store'
+import { RouteRecordRaw } from 'vue-router'
 
 export const useUserStore = defineStore('user', () => {
   const userInfo = ref<userInfoRES>()
@@ -12,10 +18,42 @@ export const useUserStore = defineStore('user', () => {
   /**
    * 登录
    */
-  function login() {
-    return new Promise<void>((resolve) => {
-      localStorage.setItem(TOKEN_KEY, 'fakeToken')
-      resolve()
+  function login(mobile: string, smsCode: string) {
+    return new Promise<void>((resolve, reject) => {
+      doLoginByMobile(mobile, smsCode)
+        .then(async (res) => {
+          localStorage.setItem(TOKEN_KEY, res.info.token)
+          await getUserInfo()
+          const dynamicRoutes = usePermissionStore().transformRoutes(
+            asyncRoutes as RouteVO[]
+          )
+          dynamicRoutes.forEach((route: RouteRecordRaw) =>
+            router.addRoute(route)
+          )
+          resolve()
+        })
+        .catch((err) => {
+          console.log(err)
+          reject(err)
+        })
+    })
+  }
+
+  // 获取信息
+  async function getUserInfo() {
+    return new Promise<userInfoRES>((resolve, reject) => {
+      getInfo()
+        .then((data) => {
+          if (!data) {
+            reject('Verification failed, please Login again.')
+            return
+          }
+          setUserInfo(data.info)
+          resolve(data.info)
+        })
+        .catch((error) => {
+          reject(error)
+        })
     })
   }
 
@@ -44,6 +82,7 @@ export const useUserStore = defineStore('user', () => {
     resetToken,
     userInfo,
     setUserInfo,
+    getUserInfo,
   }
 })
 

@@ -36,3 +36,27 @@ export const queryAuthedSatelliteGroup = (menuId = null) => {
 export const getInfo = () => {
   return axios.post<userInfoRES>(`/sat-basic/user/getUserDetail`, {})
 }
+
+/**
+ * 获取验证码
+ * @param mobile 手机号
+ * @returns
+ */
+export const sendSmsCode = (mobile: string) => {
+  return axios.post(`/sat-basic/user/sendSmsCode`, {
+    mobile,
+  })
+}
+
+/**
+ * 获取验证码
+ * @param mobile 手机号
+ * @param smsCode 验证码
+ * @returns
+ */
+export const doLoginByMobile = (mobile: string, smsCode: string) => {
+  return axios.postJson<{ token: string }>(`/sat-basic/user/loginByMobile`, {
+    mobile,
+    smsCode,
+  })
+}
