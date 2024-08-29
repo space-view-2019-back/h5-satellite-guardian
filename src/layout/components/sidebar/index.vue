@@ -124,7 +124,7 @@ const others: Ref<SidebarItem[]> = computed(() => {
   <div
     class="sidebar base-color h-screen select-none px-[6px] transition-all duration-300"
     id="main-sidebar"
-    :class="{ 'w-[44px]': !isExpand, 'w-[200px]': isExpand }"
+    :class="{ 'w-[44px]': !isExpand, 'w-[188px]': isExpand }"
     @mouseenter="handleMouseEnter"
     @mouseleave="handleMouseLeave"
   >
