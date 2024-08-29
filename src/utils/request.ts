@@ -20,9 +20,7 @@ const service: AxiosInstance = axios.create({
 // 请求拦截器
 service.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-    const accessToken =
-      'yQd7Mtzbrifezzdtvj8vevtCSlVdkih4y5bQARvknFNNtvcrswcyWqRE2ayz6bSQa0Bg4x09EYzwUosUfxaBxrfalpus6o8Sk4c8k9BKetCBUWtBMYagJzZZfvQMk4Yv'
-    // const accessToken = localStorage.getItem(TOKEN_KEY)
+    const accessToken = localStorage.getItem(TOKEN_KEY)
     if (accessToken) {
       config.headers.Authorization = accessToken
     }

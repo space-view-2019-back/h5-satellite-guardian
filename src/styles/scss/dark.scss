@@ -1,13 +1,7 @@
 :root.dark {
   --PrimaryColor: #a9dfd8 !important; // 主色
   --PrimaryTextColor: #e7eff9 !important; // 主色文本色
-  --p-checkbox-checked-border-color: #a9dfd8 !important; // 多选框选中边框色
-  --p-checkbox-checked-background: #a9dfd8 !important; // 多选框选中背景色
-  --p-checkbox-width: 12px !important; // 多选框高度
-  --p-checkbox-height: 12px !important; // 多选框宽度
-  --p-checkbox-border-radius: 2px !important; // 多选框圆角
   --p-breadcrumb-item-color: #e7eff9 !important; // 面包屑颜色
-  --p-select-focus-border-color: #a9dfd8; // 下拉框选中边框色
   --p-cascadeselect-focus-border-color: #a9dfd8; // 级联选择框选中边框色
   --p-cascadeselect-background: #29282d; // 级联选择器背景色
   --p-cascadeselect-option-selected-background: color-mix(
@@ -43,6 +37,37 @@
   --p-confirmpopup-content-padding: 10px 20px 10px 10px; // 弹窗内容内边距
   --p-confirmpopup-border-radius: 12px; // 弹窗圆角
   --p-confirmpopup-icon-size: 18px; // 弹窗图标大小
+
+  /* input */
+  --p-inputtext-focus-border-color: #a9dfd8;
+  --p-inputtext-color: #c7c5c5;
+  --p-inputtext-background: #262626;
+  --p-inputtext-border-radius: 0;
+  --p-inputtext-placeholder-color: #727272;
+  --p-inputtext-hover-border-color: #6a6a6a;
+  --p-inputtext-sm-font-size: 0.75rem;
+  --p-inputtext-border-color: #262626;
+
+  /* checkbox */
+  --p-checkbox-width: 13px;
+  --p-checkbox-height: 13px;
+  --p-checkbox-border-radius: 1px;
+  --p-checkbox-background: #3a3a3a;
+  --p-checkbox-border-color: #3a3a3a;
+  --p-checkbox-checked-background: #a9dfd8;
+  --p-checkbox-checked-hover-background: #a9dfd8;
+  --p-checkbox-checked-border-color: #a9dfd8;
+  --p-checkbox-icon-color: #a9dfd8;
+
+  /* select */
+  --p-select-background: #262626;
+  --p-select-border-color: #4a4a4a;
+  --p-select-border-radius: 0;
+  --p-select-focus-border-color: #a9dfd8;
+  --p-select-padding-y: 4px;
+  --p-select-color: #c7c5c5;
+  --p-select-option-selected-focus-background: #27272a;
+  --p-select-option-selected-background: #37373a;
 
   // 弹窗 样式写在后面
   .p-paginator-page-selected {

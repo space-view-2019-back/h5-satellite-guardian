@@ -1,6 +1,8 @@
-@import 'tailwind.css';
-@import 'public.css';
-@import 'fonts.css';
+@use './scss/primevue';
+
+@import 'tailwind';
+@import 'public';
+@import 'fonts';
 
 *,
 ::before,
@@ -32,8 +34,6 @@ body {
   width: 100%;
   height: 100%;
   margin: 0;
-  font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB',
-    'Microsoft YaHei', '微软雅黑', Arial, sans-serif;
   line-height: inherit;
   -moz-osx-font-smoothing: grayscale;
   -webkit-font-smoothing: antialiased;
@@ -53,37 +53,6 @@ body {
 
   /* icon */
   --p-icon-size: 12px;
-
-  /* input */
-  --p-inputtext-focus-border-color: #a9dfd8;
-  --p-inputtext-color: #c7c5c5;
-  --p-inputtext-background: #262626;
-  --p-inputtext-border-color: #4a4a4a;
-  --p-inputtext-border-radius: 0;
-  --p-inputtext-placeholder-color: #727272;
-  --p-inputtext-hover-border-color: #6a6a6a;
-  --p-inputtext-sm-font-size: 0.75rem;
-
-  /* checkbox */
-  --p-checkbox-width: 13px;
-  --p-checkbox-height: 13px;
-  --p-checkbox-border-radius: 1px;
-  --p-checkbox-background: #3a3a3a;
-  --p-checkbox-border-color: #3a3a3a;
-  --p-checkbox-checked-background: #a9dfd8;
-  --p-checkbox-checked-hover-background: #a9dfd8;
-  --p-checkbox-checked-border-color: #a9dfd8;
-  --p-checkbox-icon-color: #a9dfd8;
-
-  /* select */
-  --p-select-background: #262626;
-  --p-select-border-color: #4a4a4a;
-  --p-select-border-radius: 0;
-  --p-select-focus-border-color: #a9dfd8;
-  --p-select-padding-y: 4px;
-  --p-select-color: #c7c5c5;
-  --p-select-option-selected-focus-background: #27272a;
-  --p-select-option-selected-background: #37373a;
 }
 
 ::view-transition-new(root),

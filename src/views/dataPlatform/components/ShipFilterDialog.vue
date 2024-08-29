@@ -5,6 +5,7 @@
       :modal="false"
       :closable="false"
       :style="{ width: '323px', border: 'none' }"
+      :pt="dialogPtOptions"
     >
       <template #header>
         <div class="flex w-full flex-col">
@@ -336,6 +337,12 @@ import { useShipTypes } from '../hooks/useShipTypes'
 
 const { shipTypeTree, onShipTypeChange } = useShipTypes()
 
+const dialogPtOptions = {
+  mask: {
+    class: 'ship-filter-dialog-mask', // 给 p-dialog-mask 添加自定义类
+  },
+}
+
 const visible = ref(false)
 const emit = defineEmits(['mapSelectDialogClose'])
 onMounted(() => {
@@ -405,9 +412,13 @@ const select = (e: FileUploadSelectEvent) => {
     fileupload.value?.clear()
   }, 1000)
 }
+
+onMounted(() => {
+  console.log(123)
+})
 </script>
 <style lang="scss">
-.p-dialog-mask {
+.ship-filter-dialog-mask {
   align-items: flex-start !important;
   justify-content: flex-end !important;
 
@@ -417,11 +428,16 @@ const select = (e: FileUploadSelectEvent) => {
     right: 76px;
     max-height: calc(100vh - 32px);
 
+    .p-dialog-header {
+      padding: 16px;
+    }
+
     .p-dialog-content {
+      padding: 0 8px 16px !important;
       overflow: hidden;
 
       .scroll-container {
-        height: calc(100vh - 32px - 82px - 24px);
+        height: calc(100vh - 32px - 74px - 16px);
         overflow-y: auto;
       }
 

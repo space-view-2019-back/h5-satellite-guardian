@@ -1,6 +1,6 @@
 import { useFont } from '@/hooks/useFont'
 import setupPlugins from '@/plugins'
-import '@/styles/index.css'
+import '@/styles/index.scss'
 import { autoAnimatePlugin } from '@formkit/auto-animate/vue'
 import 'animate.css'
 import 'primeicons/primeicons.css'

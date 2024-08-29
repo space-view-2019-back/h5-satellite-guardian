@@ -45,6 +45,9 @@ export const useRealTimeTelemetryStore = defineStore(
     watch([() => app.satellite?.id], () => {
       setSatelliteGroupData()
     })
+    // onMounted(() => {
+    //   setSatelliteGroupData()
+    // })
 
     /**
      * 用户已选参数 - 包节点
