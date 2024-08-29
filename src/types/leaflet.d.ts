@@ -72,4 +72,13 @@ declare module 'leaflet' {
     static getLatLngs(xml: Document): L.LatLng[]
     static parseGroundOverlay(xml: Element): L.ImageOverlay | undefined
   }
+
+  class MarkersCanvas extends L.Layer {
+    constructor(options?: any)
+    addTo(map: L.Map): this
+    addMarker(marker: L.Marker): void
+    addMarkers(markers: L.Marker[]): void
+    removeMarker(marker: L.Marker): void
+    removeMarkers(markers: L.Marker[]): void
+  }
 }

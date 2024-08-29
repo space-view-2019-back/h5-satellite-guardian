@@ -61,10 +61,11 @@ export function useShipTypes() {
     },
     {
       name: '客船',
-      id: '20,21,22,23,24,25,26,27,28',
+      id: '60,61,62,63,64,65,66,67,68,69',
       color: '#197aff',
       checked: false,
-      description: '利用翼地效应飞行的船只，包括各种类型的WIG船。',
+      description:
+        '客船、内河客船、内河渡船、浮动酒店、渡船、滚装客船、住宿船、住宿驳船、住宿自升平台、住宿船、客运登陆艇、水上住宅、住宿平台、气垫客船、气垫滚装客船',
       children: [],
     },
     {
@@ -256,7 +257,7 @@ export function useShipTypes() {
     },
     {
       name: '搜寻救援船',
-      id: '0002',
+      id: '29,51',
       color: '#FF3125',
       checked: false,
       children: [
@@ -295,8 +296,117 @@ export function useShipTypes() {
         checkedCount < shipTypeTree.value[index].children.length
     }
   }
+
+  /**
+   * 类型映射表
+   */
+  const idShipLabelMap: Record<string, string> = {
+    0: '不可用',
+    20: '地翼',
+    21: '地翼A',
+    22: '地翼B',
+    23: '地翼C',
+    24: '地翼D',
+    30: '渔船',
+    31: '牵引',
+    32: '大牵引',
+    33: '疏浚船',
+    34: '潜水船',
+    35: '军用船',
+    36: '帆船',
+    37: '游船',
+    40: '高速船',
+    41: '高速船A',
+    42: '高速船B',
+    43: '高速船C',
+    44: '高速船D',
+    50: '引航船',
+    51: '搜救船',
+    52: '拖轮',
+    53: '港口转驳船',
+    54: '防污染船',
+    55: '执法船',
+    56: '备用本地船舶1',
+    57: '备用本地船舶2',
+    58: '医疗船',
+    59: '18号货船',
+    60: '客船',
+    61: '客船A',
+    62: '客船B',
+    63: '客船C',
+    64: '客船D',
+    65: '客船1',
+    66: '客船2',
+    67: '客船3',
+    68: '客船4',
+    69: '客船-未分类',
+    70: '货船',
+    71: '货船A',
+    72: '货船B',
+    73: '货船C',
+    74: '货船D',
+    75: '货船1',
+    76: '货船2',
+    77: '货船3',
+    78: '货船4',
+    79: '货船-未分类',
+    80: '油轮',
+    81: '油轮A',
+    82: '油轮B',
+    83: '油轮C',
+    84: '油轮D',
+    85: '油轮1',
+    86: '油轮2',
+    87: '油轮3',
+    88: '油轮4',
+    89: '油轮-未分类',
+    90: '其他',
+    91: '其他A',
+    92: '其他B',
+    93: '其他C',
+    94: '其他D',
+    95: '其他1',
+    96: '其他2',
+    97: '其他3',
+    98: '其他4',
+    99: '其他-未分类',
+  }
+
+  /**
+   * 根据船舶类型，获取类型描述（大类）
+   */
+  const shipTypeDesc = (shipType: number) => {
+    if (shipType >= 20 && shipType <= 28) {
+      return '翼地效应船'
+    } else if (shipType === 30) {
+      return '渔船'
+    } else if ([31, 32, 52].includes(shipType)) {
+      return '拖船'
+    } else if (shipType >= 40 && shipType <= 49) {
+      return '高速船'
+    } else if (
+      [33, 34, 35, 50, 53, 54, 55, 56, 57, 58, 59].includes(shipType)
+    ) {
+      return '特殊类型船'
+    } else if ([29, 51].includes(shipType)) {
+      return '搜寻救援船'
+    } else if (shipType === 37) {
+      return '娱乐用途船'
+    } else if (shipType >= 60 && shipType <= 69) {
+      return '客船'
+    } else if (shipType >= 70 && shipType <= 79) {
+      return '货船'
+    } else if (shipType >= 80 && shipType <= 89) {
+      return '油轮'
+    } else {
+      return '货船'
+    }
+  }
+
   return {
     shipTypeTree,
     onShipTypeChange,
+    idShipLabelMap,
+    shipTypeDesc,
   }
 }

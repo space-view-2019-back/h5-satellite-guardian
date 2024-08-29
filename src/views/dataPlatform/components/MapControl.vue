@@ -6,10 +6,12 @@
     <li
       class="mb-2 flex h-auto w-7 flex-col items-center justify-center rounded"
       placeholder="Left"
-      v-tooltip.left="'当前船舶总数'"
+      v-tooltip.left="`当前船舶总数${shipTotal}，每分钟刷新一次`"
     >
       <svg-icon icon-class="north" color="#c7c5c5" />
-      <span class="text-customGray mt-1 scale-90">295K</span>
+      <span class="text-customGray mt-1 scale-90">
+        {{ formatNumber(shipTotal) }}
+      </span>
     </li>
     <li
       class="item flex h-7 w-7 cursor-pointer items-center justify-center rounded hover:bg-[#a9dfd8]"
@@ -56,9 +58,18 @@
     <li>{{ mousePosition.longitude }}</li>
     <li>{{ mousePosition.latitude }}</li>
   </ul>
+  <!-- 测试按钮 -->
+  <!-- <div
+    class="pointer-events-auto absolute bottom-[120px] right-2 z-10 flex flex-col items-end gap-2 text-[#C7C5C5]"
+  >
+    <Button @click="addTest" label="加船" />
+    <Button @click="delTest" label="删船" />
+  </div> -->
 </template>
 
 <script lang="ts" setup>
+import AisAPI from '@/api/sat-ais-handle/AisAPI'
+import { ShipInfo } from '@/api/sat-ais-handle/types'
 import SvgIcon from '@/components/SvgIcon/index.vue'
 import MapUtil from '@/utils/mapUtil'
 import { debounce } from 'lodash-es'
@@ -123,7 +134,7 @@ onMounted(monitorMapZoom)
 /**
  * 添加船舶
  */
-const handleShipEvent = debounce(() => {
+const handleShipEvent = debounce(async () => {
   const bounds = MapUtil.instance().map!.getBounds()
   const bbox = [
     bounds.getWest(),
@@ -131,9 +142,58 @@ const handleShipEvent = debounce(() => {
     bounds.getEast(),
     bounds.getNorth(),
   ]
-  console.log('西南东北: ', bbox)
-  console.log('zoom: ', zoom.value)
+  const ldPoint: [number, number] = [bounds.getWest(), bounds.getSouth()]
+  const ruPoint: [number, number] = [bounds.getEast(), bounds.getNorth()]
+  await addShip(ldPoint, ruPoint, zoom.value)
 }, 300)
+
+function getRandomInRange(min: number, max: number) {
+  return Math.floor(Math.random() * (max - min) + min)
+}
+
+const addShip = async (
+  ldPoint: [number, number],
+  ruPoint: [number, number],
+  zoom: number
+) => {
+  const { status, info } = await AisAPI.queryAreaShip(ldPoint, ruPoint, zoom)
+  if (status) {
+    MapUtil.instance().addAisShip(info)
+  }
+}
+onMounted(handleShipEvent)
+onBeforeUnmount(() => {
+  MapUtil.instance().clearAisShip()
+})
+
+/**
+ * 获取船舶总数
+ * 每分钟刷新一次船舶总数
+ */
+const shipTotal = ref(0)
+const getShip = async () => {
+  try {
+    const { info } = await AisAPI.shipTotal()
+    shipTotal.value = parseInt(info)
+  } catch (error) {
+    console.error('获取船舶总数失败:', error)
+  }
+}
+getShip()
+const timer = setInterval(getShip, 60 * 1000)
+onBeforeUnmount(() => {
+  clearInterval(timer)
+})
+/**
+ * 数字转换
+ */
+const formatNumber = (num: number) => {
+  if (num < 99999) {
+    return num
+  } else {
+    return Math.floor(num / 1000) + 'k'
+  }
+}
 </script>
 
 <style lang="scss" scoped>

@@ -1,5 +1,5 @@
 <template>
-  <div id="map" class="absolute z-0 h-full w-full"></div>
+  <div id="map" :key="Date.now()" class="absolute z-0 h-full w-full"></div>
 </template>
 
 <script lang="ts" setup>
@@ -17,6 +17,10 @@ watch(
 
 onMounted(() => {
   MapUtil.instance().initMap()
+})
+
+onBeforeUnmount(() => {
+  MapUtil.instance().destroyInstance()
 })
 </script>
 

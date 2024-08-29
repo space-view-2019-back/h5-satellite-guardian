@@ -81,6 +81,10 @@ onMounted(() => {
   })
 })
 
+onBeforeUnmount(() => {
+  EventBus.$off('handleMapSelect')
+})
+
 const selectedCategory = ref<BaseMapEnum>(BaseMapEnum.VectorWithLabel)
 const categories = ref([
   { name: '矢量地图（有标注）', key: BaseMapEnum.VectorWithLabel },

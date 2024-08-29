@@ -351,6 +351,10 @@ onMounted(() => {
   })
 })
 
+onBeforeUnmount(() => {
+  EventBus.$off('handleShipFilter')
+})
+
 const closeDialog = () => {
   visible.value = false
   EventBus.$emit('closeAll')
@@ -412,10 +416,6 @@ const select = (e: FileUploadSelectEvent) => {
     fileupload.value?.clear()
   }, 1000)
 }
-
-onMounted(() => {
-  console.log(123)
-})
 </script>
 <style lang="scss">
 .ship-filter-dialog-mask {
