@@ -5,6 +5,7 @@ import InputGroup from 'primevue/InputGroup'
 import InputText from 'primevue/InputText'
 import Paginator from 'primevue/Paginator'
 import Tag from 'primevue/Tag'
+import TreeSelect from 'primevue/Treeselect'
 import Breadcrumb from 'primevue/breadcrumb'
 import PvButton from 'primevue/button'
 import Button from 'primevue/button'
@@ -15,6 +16,7 @@ import Column from 'primevue/column'
 import PrimeVue from 'primevue/config'
 import ConfirmationService from 'primevue/confirmationservice'
 import ConfirmDialog from 'primevue/confirmdialog'
+import ConfirmPopup from 'primevue/confirmpopup'
 import DataTable from 'primevue/datatable'
 import DatePicker from 'primevue/datepicker'
 import Dialog from 'primevue/dialog'
@@ -24,6 +26,7 @@ import InputMask from 'primevue/inputmask'
 import InputNumber from 'primevue/inputnumber'
 import Panel from 'primevue/panel'
 import Popover from 'primevue/popover'
+import ProgressBar from 'primevue/progressbar'
 import RadioButton from 'primevue/radiobutton'
 import Select from 'primevue/select'
 import Slider from 'primevue/slider'
@@ -51,6 +54,8 @@ export function setupPrimeVue(app: App<Element>) {
   })
   app.use(ConfirmationService)
   app.use(ToastService)
+  app.component('ConfirmPopup', ConfirmPopup)
+  app.component('ProgressBar', ProgressBar)
   app.component('PvButton', PvButton)
   app.component('CascadeSelect', CascadeSelect)
   app.component('Button', Button)
@@ -79,6 +84,7 @@ export function setupPrimeVue(app: App<Element>) {
   app.component('Slider', Slider)
   app.component('InputNumber', InputNumber)
   app.component('FileUpload', FileUpload)
+  app.component('TreeSelect', TreeSelect)
   app.component('InputGroupAddon', InputGroupAddon)
   app.component('Popover', Popover)
   app.component('InputMask', InputMask)

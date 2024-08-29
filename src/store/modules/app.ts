@@ -37,16 +37,29 @@ export const useAppStore = defineStore('app', () => {
   const satelliteGroup = ref<queryAuthedSatelliteGroupRES>({ 其他星座: [] })
   // 卫星参数级联选择对象
   const satelliteGroupCascader = ref<SatelliteParamCascadeSelect[]>([])
-  const setSatelliteGroup = (data: queryAuthedSatelliteGroupRES) => {
+  // ais卫星参数级联选择对象
+  const aisSatelliteGroupCascader = ref<SatelliteParamCascadeSelect[]>([])
+
+  const setSatelliteGroup = (
+    data: queryAuthedSatelliteGroupRES,
+    type: 'public' | 'ais' = 'public'
+  ) => {
     satelliteGroup.value = data
-    satelliteGroupCascader.value = Object.keys(data).map((i) => ({
+    const _data = Object.keys(data).map((i) => ({
       label: i,
-      value: i,
+      key: i,
+      cIds: data[i].map((j) => j.id),
       children: data[i].map((j) => ({
         label: j.cnName,
-        value: j.id,
+        key: `${j.cnName}@${j.id}`,
+        id: j.id,
       })),
     }))
+    if (type === 'public') {
+      satelliteGroupCascader.value = _data
+    } else {
+      aisSatelliteGroupCascader.value = _data
+    }
   }
 
   // 侧边栏宽度
@@ -89,5 +102,6 @@ export const useAppStore = defineStore('app', () => {
     sidebarWidth,
     setSidebarWidth,
     satelliteGroupCascader,
+    aisSatelliteGroupCascader,
   }
 })

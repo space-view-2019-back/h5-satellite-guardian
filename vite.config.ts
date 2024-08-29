@@ -6,6 +6,7 @@ import IconsResolver from 'unplugin-icons/resolver'
 import Icons from 'unplugin-icons/vite'
 import Components from 'unplugin-vue-components/vite'
 import { ConfigEnv, UserConfig, defineConfig, loadEnv } from 'vite'
+import { VxeResolver, lazyImport } from 'vite-plugin-lazy-import'
 import { createSvgIconsPlugin } from 'vite-plugin-svg-icons'
 
 import {
@@ -94,6 +95,16 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
         iconDirs: [resolve(pathSrc, 'assets/icons')],
         // 指定symbolId格式
         symbolId: 'icon-[dir]-[name]',
+      }),
+      lazyImport({
+        resolvers: [
+          VxeResolver({
+            libraryName: 'vxe-table',
+          }),
+          VxeResolver({
+            libraryName: 'vxe-pc-ui',
+          }),
+        ],
       }),
       /* VueDevTools({
         openInEditorHost: `http://localhost:${env.VITE_APP_PORT}`,

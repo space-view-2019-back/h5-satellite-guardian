@@ -1,14 +1,9 @@
 <template>
-  <div class="search-query flex items-center p-3">
+  <div class="search-query flex items-center">
     <FormItem label="星座卫星" class="mr-11">
-      <CascadeSelect
-        v-model="form.satelliteId"
+      <FormTreeSelect
         :options="app.satelliteGroupCascader"
-        optionLabel="label"
-        optionGroupLabel="label"
-        :optionGroupChildren="['children']"
-        style="width: 160px"
-        placeholder="请选择卫星"
+        @change="setSatelliteId"
       />
     </FormItem>
 
@@ -22,6 +17,7 @@
           style="width: 300px"
           hideOnRangeSelection
           color="#fff"
+          dateFormat="yy-mm-dd"
         />
       </div>
     </FormItem>
@@ -41,26 +37,54 @@
 
 <script setup lang="ts">
 import FormItem from '@/components/Form/FormItem.vue'
+import FormTreeSelect from '@/components/Form/FormTreeSelect.vue'
 import SvgIcon from '@/components/SvgIcon/index.vue'
 import { useAppStore } from '@/store'
+import { format, plusDay } from '@/utils/dateUtils'
+import Bus from '@/utils/eventbus'
 
 const app = useAppStore()
 
 const form = ref({
   satelliteId: '',
   time: [],
-  cycle: '',
+  cycle: { label: '小时', code: '1' },
 })
 
 const cycles = ref([
   { label: '小时', code: '1' },
-  { label: '周', code: '2' },
+  { label: '天', code: '2' },
   { label: '月', code: '3' },
 ])
+
+watch(
+  [() => form.value],
+  () => {
+    nextTick(() => {
+      if (form.value.time[1] && form.value.cycle) {
+        const start = format(form.value.time[0], 'yyyy-MM-dd HH:mm:ss')
+        const end = format(form.value.time[1], 'yyyy-MM-dd HH:mm:ss')
+        Bus.$emit('search-query', { ...form.value, start, end })
+      }
+    })
+  },
+  { deep: true }
+)
+
+onMounted(() => {
+  const date = plusDay(Date.now(), -7)
+  // @ts-ignore
+  form.value.time = [date, new Date()]
+})
+
+const setSatelliteId = (node: any) => {
+  form.value.satelliteId = node
+}
 </script>
 
 <style scoped lang="scss">
 .search-query {
+  padding: 10px;
   border: 1px solid $borderColor;
   border-radius: $tabRadius;
 

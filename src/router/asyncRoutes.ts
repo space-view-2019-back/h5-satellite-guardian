@@ -82,4 +82,67 @@ export const asyncRoutes: RouteConfig[] = [
       },
     ],
   },
+  {
+    path: '/dataCount',
+    component: 'Layout',
+    name: 'dataCount',
+    meta: {
+      title: '数据统计',
+      icon: 'statistics',
+      isDataPlatform: true,
+    },
+    children: [
+      {
+        path: '',
+        component: 'dataCount/index',
+        name: 'dataCountIndex',
+        meta: {
+          title: '数据统计',
+          icon: 'statistics',
+        },
+      },
+    ],
+  },
+  {
+    path: '/CXWCount',
+    component: 'Layout',
+    name: 'CXWCount',
+    meta: {
+      title: '数据推送',
+      icon: 'push',
+      isDataPlatform: true,
+    },
+    children: [
+      {
+        path: '',
+        component: 'CXWCount/index',
+        name: 'CXWCountIndex',
+        meta: {
+          title: '数据推送',
+          icon: 'push',
+        },
+      },
+    ],
+  },
+  {
+    path: '/dataManagement',
+    component: 'Layout',
+    name: 'dataManagement',
+    meta: {
+      title: '数据管理',
+      icon: 'server',
+      isDataPlatform: true,
+    },
+    children: [
+      {
+        path: '',
+        component: 'dataManagement/index',
+        name: 'dataManagementIndex',
+        meta: {
+          title: '数据管理',
+          icon: 'server',
+        },
+      },
+    ],
+  },
 ]

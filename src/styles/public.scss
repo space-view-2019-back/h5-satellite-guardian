@@ -109,13 +109,11 @@
 
   /* 字体 */
   .text-8 {
-    font-size: 12px;
-    transform: scale(0.81, 0.81);
+    font-size: 8px;
   }
 
   .text-10 {
     font-size: 10px;
-    transform: scale(0.95);
   }
 
   /* 动画 */
@@ -197,6 +195,10 @@
 
   .y-mt5 {
     margin-top: 5px;
+  }
+
+  .y-mt8 {
+    margin-top: 8px;
   }
 
   .y-mt10 {
