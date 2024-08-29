@@ -10,7 +10,7 @@
 <script setup lang="ts">
 type Pops = {
   label: string
-  interval: number | string
+  interval?: number | string
 }
 const props = withDefaults(defineProps<Pops>(), {
   label: '',

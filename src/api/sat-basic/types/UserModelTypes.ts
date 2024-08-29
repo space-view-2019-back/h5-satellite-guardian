@@ -39,6 +39,7 @@ export interface Satellite {
   robotCount: string
   outAssistData: boolean
   regularFrameParseConfig: RegularFrameParseConfig
+  cIds: string[]
 }
 
 interface RegularFrameParseConfig {
@@ -189,6 +190,7 @@ interface Child {
  */
 export interface SatelliteParamCascadeSelect {
   label: string
-  value: string
-  children: { label: string; value: string }[]
+  key: string
+  cIds: string[]
+  children: { label: string; key: string; id: string }[]
 }

@@ -2,12 +2,13 @@
   <div class="data-display y-m9 w-full">
     <Search />
 
-    <div class="main w-full overflow-hidden" :style="{ width: Width + 'px' }">
+    <div
+      class="main flex w-full overflow-hidden"
+      :style="{ width: Width + 'px' }"
+    >
       <SatelliteCount :width="Width" />
-      <div class="xx pack-param flex">
-        <PackCount class="flex-1" :width="Width" />
-        <ParamCount class="y-ml8 flex-1" :width="Width" />
-      </div>
+      <PackCount class="y-mt8" :width="Width" />
+      <ParamCount class="y-mt8" :width="Width" />
     </div>
   </div>
 </template>
@@ -31,15 +32,10 @@ const Width = computed(() => {
 <style scoped lang="scss">
 .main {
   box-sizing: border-box;
-  height: 1000px;
-  padding: 12px;
+  flex-direction: column;
+  height: calc(100% - 62px);
   margin-top: 8px;
   background-color: #29282d;
   border-radius: $tabRadius;
-
-  .pack-param {
-    height: 398px;
-    margin-top: 8px;
-  }
 }
 </style>

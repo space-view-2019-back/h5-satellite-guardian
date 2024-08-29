@@ -31,6 +31,17 @@ export const queryAuthedSatelliteGroup = (menuId = null) => {
 }
 
 /**
+ * AIS 专用  查询用户拥有权限的的星座卫星信息
+ * @param menuId 可选，若传入，则传入对应页面用户拥有权限的星座卫星信息
+ */
+export const aisAuthedSatelliteGroup = (menuId = null) => {
+  return axios.post<queryAuthedSatelliteGroupRES>(
+    `/sat-basic/user/queryAuthedSatelliteGroup`,
+    { menuId, queryAis: true }
+  )
+}
+
+/**
  * 获取当前登录用户的所有信息(id、userCode、nickname、roles、menus、permissions）
  */
 export const getInfo = () => {

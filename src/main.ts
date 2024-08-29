@@ -6,10 +6,13 @@ import 'animate.css'
 import 'primeicons/primeicons.css'
 import 'virtual:svg-icons-register'
 import { createApp } from 'vue'
+import { VxeTooltip, VxeUI } from 'vxe-pc-ui'
 import VxeTable from 'vxe-table'
 import 'vxe-table/lib/style.css'
 
 import App from './App.vue'
+
+VxeUI.component(VxeTooltip)
 
 /**
  * 2k及以上分辨率屏幕设置MiSans字体，小于2k设置微软雅黑

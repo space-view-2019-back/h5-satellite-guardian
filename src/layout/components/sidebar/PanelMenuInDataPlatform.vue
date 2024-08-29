@@ -30,7 +30,7 @@ const showAnimate = (data: any) => {
 }
 
 const currentItem = ref({
-  pId: '1',
+  pId: '2',
   id: '',
 })
 
@@ -56,23 +56,25 @@ const items = ref<any>([
     children: [],
   },
   {
-    label: 'AIS数据统计',
+    label: 'AIS解析统计',
     id: '2',
     icon: 'statistics',
-    path: '/dataDisplay',
+    path: '/dataCount',
     children: [],
   },
   {
-    label: 'AIS推送统计',
+    label: 'CXW推送统计',
     id: '3',
     icon: 'push',
+    path: '/CXWCount',
     children: [],
   },
   {
-    label: 'AIS推送统计',
+    label: 'AIS数据统计',
     id: '4',
     icon: 'push2',
     children: [],
+    path: '/dataManagement',
   },
 ])
 </script>

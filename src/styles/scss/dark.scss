@@ -15,4 +15,69 @@
     #a9dfd8,
     transparent 50%
   ); // 级联选择器选中背景色
+
+  --p-treeselect-focus-border-color: #a9dfd8; // 树选择器选中边框色
+  --p-form-field-background: #262626; // 树选择器表单域背景色
+  --p-form-field-padding-y: 5px; // 树选择器表单域内边距
+  --label-switch-background: #3d3c40; // 开关背景色
+  --p-datepicker-date-selected-background: var(
+    --PrimaryColor
+  ); // 日期选择器选中背景色
+
+  --p-dialog-title-font-size: 14px; // 对话框标题字号
+  --vxe-ui-layout-background-color: #29282d; // 布局背景色
+  --vxe-ui-table-border-color: #56565663; // 表格边框色
+  --vxe-ui-font-color: #e7eff9; // vxe字体颜色
+  --p-progressbar-height: 4px; // 进度条高度
+  --progress-progress-color: #28aef3; // 推送中颜色
+  --progress-error-color: #ff7e78; // 推送失败颜色
+  --p-paginator-background: #29282d; // 分页背景色
+  --p-paginator-nav-button-selected-background: #a9dfd8; // 分页选中背景色
+  --p-paginator-nav-button-height: 24px; // 分页按钮高度
+  --p-paginator-nav-button-width: 24px; // 分页按钮宽度
+  --p-paginator-nav-button-selected-color: #29282d; // 分页选中文字颜色
+  --p-paginator-gap: 8px; // 分页间距
+  --p-treeselect-border-radius: 12px; // 树选择器圆角
+  --p-dialog-header-padding: 18px; // 弹窗头部内边距
+  --p-button-primary-hover-background: #a9dfd8; // 按钮背景色
+  --p-confirmpopup-content-padding: 10px 20px 10px 10px; // 弹窗内容内边距
+  --p-confirmpopup-border-radius: 12px; // 弹窗圆角
+  --p-confirmpopup-icon-size: 18px; // 弹窗图标大小
+
+  // 弹窗 样式写在后面
+  .p-paginator-page-selected {
+    font-weight: 700;
+  }
+
+  .p-dialog {
+    padding: 12px;
+    background-color: #232227;
+
+    .p-dialog-header {
+      padding-top: 6px;
+
+      .p-dialog-close-button {
+        border: 0;
+      }
+    }
+
+    .p-dialog-header,
+    .p-dialog-content {
+      background-color: #29282d;
+    }
+  }
+
+  .vxe-table {
+    .vxe-header--row {
+      background-color: #29282d;
+    }
+
+    .vxe-table--header-wrapper {
+      border-color: #565656 !important; // 表头背景色
+    }
+
+    .vxe-table--border-line {
+      border-color: #29282d !important; // 表格边框色
+    }
+  }
 }
