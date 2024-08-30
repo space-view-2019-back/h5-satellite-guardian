@@ -20,6 +20,7 @@
           'text-[#29282d]': item.active,
           'text-[#c7c5c5]': !item.active,
         }"
+        :size="item.iconSize || '14px'"
         :icon-class="item.icon"
       />
     </li>
@@ -52,6 +53,7 @@ const toolList = ref([
   {
     name: '地图类型',
     icon: 'map',
+    iconSize: '16px',
     eventName: 'handleMapSelect',
     active: false,
   },
@@ -81,7 +83,7 @@ const toggleTool = (index: number) => {
   })
 }
 
-const isShowTrackBar = ref(true)
+const isShowTrackBar = ref(false)
 
 onMounted(() => {
   EventBus.$on('closeAll', () => {

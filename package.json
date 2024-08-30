@@ -58,6 +58,7 @@
     "leaflet": "^1.9.4",
     "leaflet-bing-layer": "^3.3.1",
     "leaflet-kml": "^1.0.1",
+    "leaflet-markers-canvas": "^0.2.2",
     "leaflet-providers": "^2.0.0",
     "lodash-es": "^4.17.21",
     "mobile-detect": "^1.4.5",

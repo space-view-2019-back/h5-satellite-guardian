@@ -186,7 +186,7 @@ const setCurrent = (parent: any, child: any, isJump: boolean) => {
   flex: 1;
   flex-direction: column;
   justify-content: start;
-  width: 164px;
+  width: 176px;
 
   .grouping-children {
     width: 75%;

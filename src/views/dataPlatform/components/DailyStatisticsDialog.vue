@@ -98,6 +98,10 @@ onMounted(() => {
     visible.value = val
   })
 })
+
+onBeforeUnmount(() => {
+  EventBus.$off('handleDataset')
+})
 </script>
 <style lang="scss">
 .daily-statistics-dialog-mask {
