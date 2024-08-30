@@ -403,10 +403,42 @@ export function useShipTypes() {
     }
   }
 
+  /**
+   * 根据船舶类型，获取符号颜色（大类）
+   */
+  const getShipTypeColor = (shipType: number) => {
+    if (shipType >= 20 && shipType <= 28) {
+      return '#4CFA9D'
+    } else if (shipType === 30) {
+      return '#F7997C'
+    } else if ([31, 32, 52].includes(shipType)) {
+      return '#F34D6A'
+    } else if (shipType >= 40 && shipType <= 49) {
+      return '#FFCE1F'
+    } else if (
+      [33, 34, 35, 50, 53, 54, 55, 56, 57, 58, 59].includes(shipType)
+    ) {
+      return '#26F5F5'
+    } else if ([29, 51].includes(shipType)) {
+      return '#FF3125'
+    } else if (shipType === 37) {
+      return '#E33AFF'
+    } else if (shipType >= 60 && shipType <= 69) {
+      return '#197AFF'
+    } else if (shipType >= 70 && shipType <= 79) {
+      return '#90EE90'
+    } else if (shipType >= 80 && shipType <= 89) {
+      return '#A9DFD8'
+    } else {
+      return '#90EE90'
+    }
+  }
+
   return {
     shipTypeTree,
     onShipTypeChange,
     idShipLabelMap,
     shipTypeDesc,
+    getShipTypeColor,
   }
 }

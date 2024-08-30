@@ -1,5 +1,5 @@
 import * as L from 'leaflet'
-import { ShipInfo } from '@/api/sat-ais-handle/types'
+import { ShipDetails, ShipInfo } from '@/api/sat-ais-handle/types'
 import clickedInnerUrl from '@/assets/images/clickedInner.png'
 import clickedOuterUrl from '@/assets/images/clickedOuter.png'
 import GroundEffectShip from '@/assets/images/ship/地翼.png'
@@ -26,6 +26,7 @@ import 'leaflet-kml'
 import 'leaflet-markers-canvas'
 import 'leaflet-providers/leaflet-providers'
 import 'leaflet/dist/leaflet.css'
+import 'leaflet-rotatedmarker'
 
 const shipImages: Record<string, string> = {
   翼地效应船: GroundEffectShip,
@@ -97,6 +98,7 @@ export default class MapUtil {
   private raderMarkerInner: L.Marker | null = null // 雷达标记1
   private raderMarkerOuter: L.Marker | null = null // 雷达标记2
   private clickedClientX: number = 0 // 鼠标点击的x坐标
+  private singleShipMarker: L.Marker | null = null // 通过SearchBar检索的单个船只
 
   /**
    * 销毁地图
@@ -270,7 +272,10 @@ export default class MapUtil {
       }
     })
   }
-  public addAisShip(shipList: any, options?: any) {
+  /**
+   * 批量添加船舶
+   */
+  public addAisShip(shipList: ShipInfo[], options?: any) {
     if (!this.markersCanvasLayer) {
       this.markersCanvasLayer = new L.MarkersCanvas()
       this.markersCanvasLayer.addTo(this.map!)
@@ -321,7 +326,6 @@ export default class MapUtil {
         marker.on('click', (e) => {
           console.log(e)
           if (!marker.mmsi) return
-          marker.setPopupContent(`click船只详情${marker.mmsi}`)
           setTimeout(() => {
             this.addRadar(item.lat, item.lng)
 
@@ -349,6 +353,72 @@ export default class MapUtil {
       }
     })
     this.markersCanvasLayer!.addMarkers(toBeAddedMarkers)
+  }
+  /**
+   * 添加单个船
+   */
+  public addSingleShip(shipDetails: ShipDetails, options?: any) {
+    // 单船检索结果只保留一个，每次添加删除之前的
+    this.removeSingleShip()
+
+    const {mmsi,st, td} = shipDetails
+    const lat = 24.35
+    const lng = 120.5
+    if(!mmsi || !lat || !lng) return
+    const marker = L.marker([lat, lng], {
+      title: mmsi,
+      rotationAngle: td || 90,
+      icon: L.icon({
+        iconUrl: shipImages[shipTypeDesc(Number(st))] || CargoShip,
+        iconSize: [14, 18],
+        iconAnchor: [7, 9],
+      }),
+    } as L.MarkerOptions & { rotationAngle: number }) as Marker
+    marker.mmsi = mmsi
+
+    const clickEvent = () => {
+      // 判断当前点击位置在map容器的左半部分还是右半部分
+      const mapContainer = document.getElementById('map')
+      if (!mapContainer) return
+      const mapRect = mapContainer.getBoundingClientRect()
+      const offsetX = this.clickedClientX - mapRect.left
+      const containerWidth = mapRect.width
+      let isDialogInRight = false
+      if (offsetX < containerWidth / 2) {
+        isDialogInRight = true
+      } else {
+        isDialogInRight = false
+      }
+      EventBus.$emit('showShipInfo', {
+        baseInfo: shipDetails,
+        isDialogInRight,
+      })
+    }
+
+    marker.on('click', (e) => {
+      this.addRadar(lat, lng)
+      setTimeout(() => {
+        clickEvent()
+      }, 100)
+    })
+    this.singleShipMarker = marker
+    this.map?.flyTo([lat, lng], 10, {
+      duration: 1.5
+    })
+    this.singleShipMarker.addTo(this.map!)
+    this.addRadar(lat, lng)
+    setTimeout(() => {
+      clickEvent()
+    }, 2000)
+  }
+  /**
+   * 删除单船
+   */
+  public removeSingleShip () {
+    if (this.singleShipMarker) {
+      this.singleShipMarker.remove()
+      this.singleShipMarker = null
+    }
   }
   /**
    * 清除ais船

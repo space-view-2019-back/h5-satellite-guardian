@@ -169,7 +169,7 @@ const dialogPtOptions = {
 }
 const isRight = ref(false)
 const dialogStyle = computed(() => ({
-  right: isRight.value ? '-200px' : '200px',
+  right: isRight.value ? '-210px' : '210px',
   width: '323px',
   border: 'none',
 }))

@@ -1,6 +1,6 @@
 import axios from '@/utils/request'
 
-import { ShipDetails, ShipInfo } from './types'
+import { SearchResult, ShipDetails, ShipInfo } from './types'
 
 export default class AisAPI {
   /**
@@ -10,10 +10,12 @@ export default class AisAPI {
     return axios.get<string>(`/sat-ais-handle/voyageData/pointTotal`, {})
   }
   /**
-   * 检索船只信息
+   * 搜索框检索
    */
-  static queryShip() {
-    return axios.post<string>(`/sat-ais-handle/voyageData/queryShip`, {})
+  static queryShip(item: string) {
+    return axios.post<SearchResult[]>(`/sat-ais-handle/voyageData/queryShip`, {
+      item,
+    })
   }
   /**
    * 船只信息

@@ -105,7 +105,7 @@ const others: Ref<SidebarItem[]> = computed(() => {
     {
       name: '返回系统',
       icon: 'tv',
-      path: '/',
+      path: '/telemetry',
       isDataPlatform: true,
       disabled: false,
     },
