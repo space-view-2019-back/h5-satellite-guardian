@@ -12,7 +12,7 @@
             <CascadeSelect
               v-else
               v-model="currentItem.satName"
-              :options="app.satelliteGroupCascader"
+              :options="app.aisSatelliteGroupCascader"
               optionLabel="label"
               optionGroupLabel="label"
               :optionGroupChildren="['children']"
@@ -100,7 +100,7 @@ const props = withDefaults(defineProps<PropsType>(), {
   index: 0,
 })
 
-const Emits = defineEmits(['data', 'save'])
+const Emits = defineEmits(['data', 'save', 'remove'])
 
 const app = useAppStore()
 
@@ -154,7 +154,10 @@ const removeConfirm = (event: any) => {
       acceptProps: {
         label: '确定',
       },
-      accept: () => {},
+      accept: () => {
+        console.log('删除')
+        Emits('remove', props.index)
+      },
       reject: () => {},
     })
   })

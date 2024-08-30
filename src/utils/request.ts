@@ -47,11 +47,11 @@ service.interceptors.response.use(
       const { code, msg } = error.response.data
       if (code === ResultEnum.TOKEN_INVALID) {
         ToastUtil.info('您的会话已过期，请重新登录')
-        useUserStoreHook()
-          .resetToken()
-          .then(() => {
-            location.reload()
-          })
+        // useUserStoreHook()
+        //   .resetToken()
+        //   .then(() => {
+        //     location.reload()
+        //   })
       } else {
         ToastUtil.error(msg || '系统出错')
       }

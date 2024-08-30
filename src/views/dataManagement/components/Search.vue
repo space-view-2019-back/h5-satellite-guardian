@@ -15,6 +15,7 @@
           <svg-icon class="clock absolute" icon-class="clock" size="16px" />
           <DatePicker
             v-model="form.time"
+            ref="pickRef"
             selectionMode="range"
             :manualInput="false"
             style="width: 350px"
@@ -104,6 +105,19 @@ watch(
   },
   { deep: true }
 )
+
+const pickRef = ref()
+watch([() => form.value.time], () => {
+  setTimeValue()
+})
+const setTimeValue = () => {
+  setTimeout(() => {
+    const input = pickRef.value.input as HTMLElement
+    const value = input.getAttribute('value') + ''
+    // @ts-ignore
+    input.value = value.split(' - ').join(' 至 ')
+  }, 150)
+}
 
 onMounted(() => {
   const date = plusDay(Date.now(), -7)
