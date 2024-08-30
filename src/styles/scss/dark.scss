@@ -46,7 +46,7 @@
   --p-inputtext-placeholder-color: #727272;
   --p-inputtext-hover-border-color: #6a6a6a;
   --p-inputtext-sm-font-size: 0.75rem;
-  --p-inputtext-border-color: #262626;
+  --p-inputtext-border-color: #4a4a4a;
 
   /* checkbox */
   --p-checkbox-width: 13px;
@@ -69,11 +69,12 @@
   --p-select-option-selected-focus-background: #27272a;
   --p-select-option-selected-background: #37373a;
 
-  // 弹窗 样式写在后面
+  // 通过类名修改的样式写在后面
   .p-paginator-page-selected {
     font-weight: 700;
   }
 
+  // 弹窗 样式
   .p-dialog {
     padding: 12px;
     background-color: #232227;
@@ -92,6 +93,7 @@
     }
   }
 
+  // 表格 样式
   .vxe-table {
     .vxe-header--row {
       background-color: #29282d;

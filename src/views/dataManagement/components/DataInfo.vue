@@ -9,11 +9,15 @@
       <template #header>
         <div class="data-info-header">
           <div class="title flex items-center">
-            <div class="label mr-1 text-sm font-medium">海南星座02星</div>
-            <div class="date text-xs">2024年5月14日</div>
+            <div class="label mr-1 text-sm font-medium">
+              {{ rowData.sateName }}
+            </div>
+            <div class="date text-xs">
+              {{ dataInfo.startTime }} - {{ dataInfo.endTime }}
+            </div>
           </div>
-          <div class="sub-text text-xs">
-            YT0101_21551822_SC_20210909_154000_00001_0002_AIS.dat
+          <div class="sub-text mt-0.5 text-xs">
+            {{ rowData.fileName }}
           </div>
         </div>
       </template>
@@ -26,31 +30,27 @@
 
 <script setup lang="ts">
 import { aisParseDetail } from '@/api/sat-ais-monitor/index'
+import { chartLoading, chartOptions } from '@/config/index'
 import Bus from '@/utils/eventbus'
 import * as echarts from 'echarts'
 
 const visible = ref(false)
 const rowData = ref({
   id: '',
+  sateName: '',
+  fileName: '',
 })
 onMounted(() => {
   // 接受查询参数
   Bus.$on('openDataInfo', (query: any) => {
     visible.value = true
     rowData.value = query
+    console.log('🚀 ~ Bus.$on ~ query:', query)
     getAisParseDetail()
   })
 })
 const option = {
-  color: [
-    '#03045e',
-    '#023e8a',
-    '#0077b6',
-    '#00b4d8',
-    '#48cae4',
-    '#8aebff',
-    '#caf0f8',
-  ],
+  color: chartOptions.color,
   grid: {
     top: '30%',
     left: '0.5%',
@@ -120,18 +120,24 @@ const option = {
 }
 
 const chart = ref()
-const initChart = () => {
+const getDom = (type: string = '') => {
   if (!chart.value) {
     return setTimeout(() => {
       if (document.getElementById('data-info')) {
         chart.value = markRaw(
           echarts.init(document.getElementById('data-info'))
         )
+        if (type == 'init') {
+          getAisParseDetail()
+        }
       }
-      initChart()
+      getDom()
     }, 100)
   }
+}
+const initChart = () => {
   chart.value.setOption(option)
+  chart.value.hideLoading()
   // 设置标题背景色
   document
     .querySelector('.data-info-header')
@@ -139,10 +145,19 @@ const initChart = () => {
     ?.parentNode?.classList?.add('data-info-body')
 }
 
+const dataInfo = ref({
+  aisTotal: '',
+  endTime: '',
+  startTime: '',
+})
 const getAisParseDetail = async () => {
   if (!rowData.value.id) {
     return
   }
+  if (!chart.value) {
+    return getDom('init')
+  }
+  chart.value.showLoading(chartLoading)
   const result = await aisParseDetail(rowData.value.id)
   // @ts-ignore
   option.series[0].data = Object.keys(result.info.msgTotalMap).map(
@@ -153,6 +168,11 @@ const getAisParseDetail = async () => {
       }
     }
   )
+  dataInfo.value = {
+    aisTotal: result.info.aisTotal,
+    endTime: result.info.endTime,
+    startTime: result.info.startTime,
+  }
   initChart()
 }
 

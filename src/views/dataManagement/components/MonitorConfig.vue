@@ -5,6 +5,7 @@
       modal
       header="监控配置"
       :style="{ width: '686px' }"
+      :class="{ 'vxe-loading': loading }"
     >
       <div class="body">
         <!-- 新增节点 -->
@@ -14,7 +15,12 @@
             v-for="(item, index) in pushList"
             :key="index"
           >
-            <MonitorItem :data="item" @save="updateList" :index="index" />
+            <MonitorItem
+              :data="item"
+              @save="updateList"
+              @remove="removeItem"
+              :index="index"
+            />
           </div>
         </div>
 
@@ -80,18 +86,34 @@ const addItem = () => {
   console.log(pushList.value)
 }
 
-const updateList = async ({ data, index }: { data: any; index: number }) => {
-  // 通过索引替换原始数据
-  pushList.value[index] = data
-
-  // 保存数据
+/**
+ * 保存数据
+ */
+const loading = ref(false)
+const save = async () => {
+  loading.value = true
   const _data = pushList.value.filter((i: any) => i.showType == 'view')
   try {
     const res = await savePushConfigApi({ detailConfigList: _data })
     if (res.status) {
-      ToastUtil.success('保存成功')
+      ToastUtil.success('删除成功')
     }
   } catch (error) {}
+  loading.value = false
+}
+
+const updateList = async ({ data, index }: { data: any; index: number }) => {
+  // 通过索引替换原始数据
+  pushList.value[index] = data
+  save()
+}
+
+/**
+ * 删除数据
+ */
+const removeItem = (index: number) => {
+  pushList.value.splice(index, 1)
+  save()
 }
 </script>
 

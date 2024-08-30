@@ -4,6 +4,7 @@
       :row-config="{
         height: 146,
       }"
+      :class="{ 'vxe-loading': tableLoading }"
       show-overflow
       :data="tableData"
       :loading="tableLoading"
@@ -15,14 +16,14 @@
       <vxe-column type="seq" width="70" />
       <vxe-column field="fileName" title="文件名" />
       <vxe-column field="sateName" title="所属星" />
-      <vxe-column field="age" title="文件大小">
+      <vxe-column field="fileSize" title="文件大小">
         <template #default="{ row }">
           <div>
             <div>{{ getSize(row.fileSize) }}</div>
           </div>
         </template>
       </vxe-column>
-      <vxe-column field="age" title="文件有效性">
+      <vxe-column field="success" title="文件有效性">
         <template #default="{ row }">
           <div class="effectiveness">
             <div v-if="row.valid" class="success">
@@ -43,7 +44,7 @@
           </div>
         </template>
       </vxe-column>
-      <vxe-column field="age" title="数据详情">
+      <vxe-column field="info" title="数据详情">
         <template #default="{ row }">
           <div>
             <div v-if="row.valid">
@@ -94,29 +95,65 @@
           </div>
         </template>
       </vxe-column>
-      <vxe-column field="age" title="推送状态">
-        <template #default>
-          <div class="">
-            <div class="Progress">
-              <!-- <div class="success">
-                <div>
-                  <ProgressBar :value="value" :showValue="false"></ProgressBar>
+      <vxe-column field="pushStatus" title="推送状态" width="240px">
+        <template #default="{ row }">
+          <div>
+            <div class="CXW">
+              <div v-for="(item, j) in row.CXWProgress" :key="j">
+                <div class="success progress-item" v-if="item.pushStatus == 2">
+                  <div>
+                    <ProgressBar :value="item.value" :showValue="false" />
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-10">推送成功</span>
+                    <span class="text-10">{{ item.value }}%</span>
+                  </div>
                 </div>
-                <div class="flex justify-between">
-                  <span class="text-10 flex-1">推送成功</span>
-                  <span class="text-10">{{ value }}%</span>
+                <div class="progress-item" v-if="item.pushStatus == 1">
+                  <ProgressBar :value="item.value" :showValue="false" />
+                  <div class="flex justify-between">
+                    <span class="text-10">推送中</span>
+                    <span class="text-10">{{ item.value }}%</span>
+                  </div>
+                </div>
+                <div class="error progress-item" v-if="item.pushStatus == 3">
+                  <ProgressBar :value="item.value" :showValue="false" />
+                  <div class="flex justify-between">
+                    <span class="text-10">推送失败</span>
+                    <span class="text-10">{{ item.value }}%</span>
+                  </div>
                 </div>
               </div>
-              <div class="progress">
-                <ProgressBar :value="value" :showValue="false"></ProgressBar>
-                <div class="">推送中</div>
-              </div>
-              <div class="error">
-                <ProgressBar :value="value" :showValue="false"></ProgressBar>
-                <div class="">推送失败</div>
-              </div> -->
             </div>
-            <div class="Progress"></div>
+
+            <div class="OHX">
+              <div v-for="(item, j) in row.OHXProgress" :key="j">
+                <div class="success progress-item">
+                  <div>
+                    <ProgressBar :value="item.value" :showValue="false" />
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-10">推送成功</span>
+                    <span class="text-10">{{ item.value }}%</span>
+                  </div>
+                </div>
+                <div class="progress progress-item">
+                  <ProgressBar :value="item.value" :showValue="false" />
+
+                  <div class="progress-item flex justify-between">
+                    <span class="text-10">推送中</span>
+                    <span class="text-10">{{ item.value }}%</span>
+                  </div>
+                </div>
+                <div class="error progress-item">
+                  <ProgressBar :value="item.value" :showValue="false" />
+                  <div class="flex justify-between">
+                    <span class="text-10">推送失败</span>
+                    <span class="text-10">{{ item.value }}%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </template>
       </vxe-column>
@@ -128,7 +165,7 @@
       <Paginator
         ref="paginatorRef"
         :first="(current - 1) * 10"
-        :rows="10"
+        v-model:rows="pageSize"
         :totalRecords="total"
         :rowsPerPageOptions="[10, 20, 30]"
         :template="{
@@ -191,6 +228,7 @@ const tableLoading = ref(false)
 const tableData = ref([])
 const total = ref(0)
 const current = ref(1)
+const pageSize = ref(10)
 
 const getAisFileLis = async () => {
   const query = search.value
@@ -205,13 +243,42 @@ const getAisFileLis = async () => {
     pushChannel: query.pushChannel?.code,
     pushStatus: query.pushStatus?.code,
     sourceType: query.sourceType?.code,
+    current: current.value,
+    size: pageSize.value,
   }
   if (query.satelliteId) {
     _data.satelliteIds = query.satelliteId.map((i: any) => i.key)
   }
   const res = await aisFileListApi(_data)
-  tableData.value = res.info.records
-  total.value = res.info.total
+  tableData.value = res.info.records.map((i: any) => {
+    const keys = Object.keys(i.aisPushChannelMap)
+    if (keys.length) {
+      keys.forEach((key) => {
+        // 船讯网
+        if (key == '1') {
+          i.CXWProgress = getProgressObject(i.aisPushChannelMap[key])
+        }
+        // 欧海星
+        if (key == '2') {
+          i.OHXProgress = getProgressObject(i.aisPushChannelMap[key])
+        }
+      })
+      if (!i.CXWProgress) {
+        i.CXWProgress = []
+      }
+      if (!i.OHXProgress) {
+        i.OHXProgress = []
+      }
+    } else {
+      i.CXWProgress = []
+      i.OHXProgress = []
+    }
+    return i
+  })
+
+  console.log(tableData.value, 'tableData.value')
+
+  total.value = Number(res.info.total)
   tableLoading.value = false
 }
 
@@ -225,14 +292,16 @@ const changePage = (val: number) => {
   }
 }
 
+watch([() => pageSize.value, () => current.value], () => {
+  getAisFileLis()
+})
+
 const getSize = (size: number | string) => {
   if (size == '0') {
     return '0m'
   }
   return (Number(size) / 1024 / 1024).toFixed(2) + 'm'
 }
-
-// paginator
 
 /**
  * 动态获取表格高度
@@ -252,6 +321,29 @@ const getTableHeight = () => {
 // 打开数据详情
 const showDataInfo = (row: any) => {
   Bus.$emit('openDataInfo', row)
+}
+
+//
+const getProgressValue = (data: any): number => {
+  if (data.aisTotalInfo) {
+    const aisTotalInfo = JSON.parse(data.aisTotalInfo)
+    return data.pushCount / aisTotalInfo.aisTotal
+  }
+  return 0
+}
+
+const getProgressObject = (data: any[]) => {
+  const arr: any[] = []
+  data.forEach((item: any) => {
+    if (item.aisTotalInfo) {
+      const aisTotalInfo = JSON.parse(item.aisTotalInfo)
+      arr.push({
+        ...item,
+        value: (item.pushCount / aisTotalInfo.aisTotal) * 100,
+      })
+    }
+  })
+  return arr
 }
 </script>
 
@@ -276,8 +368,6 @@ const showDataInfo = (row: any) => {
   }
 
   :deep(.success) {
-    margin-top: 4px;
-
     .p-progressbar-value {
       background-color: var(--PrimaryColor);
     }
@@ -302,7 +392,12 @@ const showDataInfo = (row: any) => {
       border-right: none;
 
       .vxe-cell {
+        height: 100%;
         padding: 0;
+
+        & > div {
+          height: 100%;
+        }
       }
     }
 
@@ -344,6 +439,22 @@ const showDataInfo = (row: any) => {
       padding: 0;
       background-color: transparent;
     }
+  }
+
+  :deep(.CXW),
+  :deep(.OHX) {
+    height: 50%;
+    max-height: 50%;
+    padding: 12px;
+    overflow-y: auto;
+
+    .progress-item {
+      padding: 0 38px;
+    }
+  }
+
+  :deep(.CXW) {
+    border-bottom: 1px solid #565656;
   }
 }
 </style>

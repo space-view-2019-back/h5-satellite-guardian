@@ -86,7 +86,7 @@ onBeforeUnmount(() => {
       display: inline-block;
       width: 8px;
       height: 8px;
-      margin-right: 12px;
+      margin-right: 2px;
       background-color: var(--PrimaryColor);
       border-radius: 50%;
     }
