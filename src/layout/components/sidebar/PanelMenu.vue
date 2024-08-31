@@ -7,7 +7,7 @@ const app = useAppStore()
 const route = useRoute()
 const router = useRouter()
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     isExpand: boolean
   }>(),
@@ -101,6 +101,19 @@ const setCurrent = (parent: any, child: any, isJump: boolean) => {
     })
   }
 }
+
+/**
+ * 获取icon颜色
+ */
+const getIconColor = (name: string) => {
+  if (currentItem.value.pName === name) {
+    return '#29282d'
+  } else if (!props.isExpand) {
+    return '#8e8e8e'
+  } else {
+    return '#e7eff9'
+  }
+}
 </script>
 
 <template>
@@ -114,14 +127,15 @@ const setCurrent = (parent: any, child: any, isJump: boolean) => {
         :class="{
           'primary-color': item.name == currentItem.pName,
         }"
-        class="flex h-8 cursor-pointer items-center overflow-hidden rounded-md px-1"
+        class="flex h-8 cursor-pointer items-center overflow-hidden rounded-md px-1 hover:bg-[#8C8C8D]"
         @click="showAnimate(item)"
       >
-        <div class="ml-1">
+        <div class="pl-[12px]">
           <svg-icon
+            class="-translate-x-1/2"
             :icon-class="item.meta.icon"
-            size="16px"
-            :color="item.name == currentItem.pName ? '#29282d' : '#e7eff9'"
+            :size="item.meta?.iconSize || '12px'"
+            :color="getIconColor(item.name)"
           />
         </div>
         <span

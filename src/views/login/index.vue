@@ -37,6 +37,11 @@
         >
           验证码
         </label>
+        <i
+          v-show="smsCodeDisabled"
+          class="pi pi-spin pi-spinner-dotted absolute left-1/2 top-5 -ml-3 inline-block transform"
+          style="font-size: 20px; color: var(--PrimaryColor)"
+        ></i>
         <Button
           class="sms-button"
           @click="toggle"
@@ -263,6 +268,16 @@ const login = async () => {
 }
 </style>
 <style lang="scss" scoped>
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .bg-login {
   background-image: linear-gradient(
       72.44deg,

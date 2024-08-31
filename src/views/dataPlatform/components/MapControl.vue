@@ -6,7 +6,7 @@
     <li
       class="mb-2 flex h-auto w-7 flex-col items-center justify-center rounded"
       placeholder="Left"
-      v-tooltip.left="`当前船舶总数${shipTotal}，每分钟刷新一次`"
+      v-tooltip.left="`目前，我们正在监测${shipTotal}艘船只`"
     >
       <svg-icon icon-class="north" color="#c7c5c5" />
       <span class="text-customGray mt-1 scale-90">
@@ -14,13 +14,13 @@
       </span>
     </li>
     <li
-      class="item flex h-7 w-7 cursor-pointer items-center justify-center rounded hover:bg-[#a9dfd8]"
+      class="item flex h-7 w-7 cursor-pointer items-center justify-center rounded hover:bg-[#454448]"
       :class="{
-        'bg-[#a9dfd8] bg-opacity-100 text-[#29282d]': isFullscreen,
-        'bg-[#29282d] bg-opacity-50': !isFullscreen,
+        'bg-[#454448]': isFullscreen,
+        'bg-[#333236]': !isFullscreen,
       }"
       placeholder="Left"
-      v-tooltip.left="'全屏切换'"
+      v-tooltip.left="isFullscreen ? '退出全屏' : '全屏'"
       @click="toggleScreen"
     >
       <svg-icon icon-class="fullScreen" />
@@ -200,18 +200,12 @@ const formatNumber = (num: number) => {
 .item {
   border: 1px solid rgba($color: #565656, $alpha: 20%);
 
-  &:hover .svg-icon {
-    color: #29282d;
+  .svg-icon {
+    color: #8e8e8e;
   }
-}
 
-.fff {
-  position: absolute;
-  right: 100px;
-  bottom: 100px;
-  z-index: 10;
-  width: 20px;
-  height: 20px;
-  background-color: #ff0;
+  &:hover .svg-icon {
+    color: #e7eff9;
+  }
 }
 </style>

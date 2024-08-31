@@ -1,14 +1,14 @@
 <template>
   <ul
-    class="absolute right-4 top-4 z-10 flex flex-col rounded-xl bg-[#1A1A1A] bg-opacity-80 p-2"
+    class="absolute right-4 top-4 z-10 flex flex-col gap-2 rounded-xl bg-[#1A1A1A] bg-opacity-80 px-[7px] py-2"
   >
     <li
-      class="item mb-2 flex h-7 w-7 cursor-pointer items-center justify-center rounded hover:bg-[#a9dfd8]"
+      class="item flex h-7 w-7 cursor-pointer items-center justify-center rounded hover:bg-[#454448]"
       v-for="(item, index) in toolList"
       :key="item.icon"
       :class="{
-        'bg-[#a9dfd8] bg-opacity-100 text-[#29282d]': item.active,
-        'bg-[#29282d] bg-opacity-50': !item.active,
+        'bg-[#454448]': item.active,
+        'bg-[#333236]': !item.active,
         'mb-0': index === toolList.length - 1,
       }"
       placeholder="Left"
@@ -17,10 +17,10 @@
     >
       <svg-icon
         :class="{
-          'text-[#29282d]': item.active,
-          'text-[#c7c5c5]': !item.active,
+          'text-[#e7eff9]': item.active,
+          'text-[#8E8E8E]': !item.active,
         }"
-        :size="item.iconSize || '14px'"
+        :size="item.iconSize || '12px'"
         :icon-class="item.icon"
       />
     </li>
@@ -53,19 +53,21 @@ const toolList = ref([
   {
     name: '地图类型',
     icon: 'map',
-    iconSize: '16px',
+    iconSize: '12px',
     eventName: 'handleMapSelect',
     active: false,
   },
   {
     name: '船舶过滤',
     icon: 'filter',
+    iconSize: '14px',
     eventName: 'handleShipFilter',
     active: false,
   },
   {
     name: '每日统计',
     icon: 'dataset',
+    iconSize: '12px',
     eventName: 'handleDataset',
     active: false,
   },
@@ -106,7 +108,7 @@ onBeforeMount(() => {
   border: 1px solid rgba($color: #565656, $alpha: 20%);
 
   &:hover .svg-icon {
-    color: #29282d;
+    color: #e7eff9;
   }
 }
 </style>
