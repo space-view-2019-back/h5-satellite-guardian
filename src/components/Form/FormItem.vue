@@ -1,6 +1,11 @@
 <template>
   <div class="form-item flex items-center">
-    <label for="name" :class="[`mr-${props.interval}`]" class="text-xs">
+    <label
+      for="name"
+      :class="className"
+      class="text-xs"
+      :style="{ marginRight: props.offset + 'px' }"
+    >
       {{ props.label }}
     </label>
     <slot></slot>
@@ -10,11 +15,13 @@
 <script setup lang="ts">
 type Pops = {
   label: string
-  interval?: number | string
+  className?: string
+  offset?: number | string
 }
 const props = withDefaults(defineProps<Pops>(), {
   label: '',
-  interval: 3,
+  offset: 0,
+  className: '',
 })
 </script>
 

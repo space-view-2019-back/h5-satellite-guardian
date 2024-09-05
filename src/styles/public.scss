@@ -147,6 +147,28 @@
 }
 
 @layer utilities {
+  .y-data-select {
+    padding: 12px 0 !important;
+    margin-top: 6px !important;
+    background: rgb(27 27 27 / 70%) !important;
+    backdrop-filter: blur(4px) !important;
+    border-radius: 12px !important;
+
+    .p-select-list {
+      gap: 0;
+      padding: 0 !important;
+    }
+
+    .p-select-option {
+      padding-left: 12px !important;
+      border-radius: 0 !important;
+
+      .p-select-option-label {
+        font-size: 10px;
+      }
+    }
+  }
+
   .base-text-color {
     color: var(--PrimaryTextColor);
   }
@@ -235,6 +257,10 @@
 
   .y-ml8 {
     margin-left: 8px;
+  }
+
+  .y-mr8 {
+    margin-right: 8px;
   }
 
   .y-ml10 {

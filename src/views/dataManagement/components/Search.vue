@@ -1,6 +1,6 @@
 <template>
   <div class="search-query flex items-center">
-    <FormItem label="星座卫星" class="mr-8">
+    <FormItem label="星座卫星" class="mr-8" offset="8">
       <FormTreeSelect
         :options="app.aisSatelliteGroupCascader"
         @change="setSatelliteId"
@@ -8,7 +8,7 @@
       />
     </FormItem>
 
-    <FormItem label="查询时间" class="mr-8">
+    <FormItem label="查询时间" class="mr-8" offset="8">
       <div class="flex">
         <LabelSwitch v-model="form.timeType" />
         <div class="relative ml-2">
@@ -23,12 +23,13 @@
             color="#fff"
             dateFormat="yy-mm-dd"
             showClear
+            showTime
           />
         </div>
       </div>
     </FormItem>
 
-    <FormItem label="文件来源" class="mr-8">
+    <FormItem label="文件来源" class="mr-8" offset="8">
       <Select
         v-model="form.sourceType"
         :options="sourceTypes"
@@ -38,9 +39,24 @@
         style="width: 160px"
         :showClear="Boolean(form.sourceType)"
         dropdownIcon="pi pi-sort-down-fill"
-      />
+        overlayClass="y-data-select"
+      >
+        <template #option="data">
+          <div class="flex w-full items-center justify-between">
+            <span>{{ data.option.label }}</span>
+            <span class="ml-2" v-show="data.selected">
+              <svg-icon
+                class="check"
+                icon-class="check"
+                size="16px"
+                color="#a9dfd8"
+              />
+            </span>
+          </div>
+        </template>
+      </Select>
     </FormItem>
-    <FormItem label="推送渠道" class="mr-8">
+    <FormItem label="推送渠道" class="mr-8" offset="8">
       <Select
         v-model="form.pushChannel"
         :options="pushChannels"
@@ -50,10 +66,25 @@
         style="width: 160px"
         :showClear="Boolean(form.pushChannel)"
         dropdownIcon="pi pi-sort-down-fill"
-      />
+        overlayClass="y-data-select"
+      >
+        <template #option="data">
+          <div class="flex w-full items-center justify-between">
+            <span>{{ data.option.label }}</span>
+            <span class="ml-2" v-show="data.selected">
+              <svg-icon
+                class="check"
+                icon-class="check"
+                size="16px"
+                color="#a9dfd8"
+              />
+            </span>
+          </div>
+        </template>
+      </Select>
     </FormItem>
 
-    <FormItem label="推送状态 " class="mr-8">
+    <FormItem label="推送状态 " class="mr-8" offset="8">
       <Select
         v-model="form.pushStatus"
         :options="statusTypes"
@@ -63,7 +94,22 @@
         style="width: 160px"
         :showClear="Boolean(form.pushStatus)"
         dropdownIcon="pi pi-sort-down-fill"
-      />
+        overlayClass="y-data-select"
+      >
+        <template #option="data">
+          <div class="flex w-full items-center justify-between">
+            <span>{{ data.option.label }}</span>
+            <span class="ml-2" v-show="data.selected">
+              <svg-icon
+                class="check"
+                icon-class="check"
+                size="16px"
+                color="#a9dfd8"
+              />
+            </span>
+          </div>
+        </template>
+      </Select>
     </FormItem>
   </div>
 </template>
@@ -92,32 +138,34 @@ const form = ref({
   pushStatus: '',
 })
 
+let timer: any
 watch(
   [() => form.value],
   () => {
-    nextTick(() => {
+    clearTimeout(timer)
+    timer = setTimeout(() => {
       if (form.value.time[1] && form.value.cycle) {
         const start = format(form.value.time[0], 'yyyy-MM-dd HH:mm:ss')
         const end = format(form.value.time[1], 'yyyy-MM-dd HH:mm:ss')
         Bus.$emit('search-query', { ...form.value, start, end })
       }
-    })
+    }, 300)
   },
   { deep: true }
 )
 
 const pickRef = ref()
-watch([() => form.value.time], () => {
-  setTimeValue()
-})
-const setTimeValue = () => {
-  setTimeout(() => {
-    const input = pickRef.value.input as HTMLElement
-    const value = input.getAttribute('value') + ''
-    // @ts-ignore
-    input.value = value.split(' - ').join(' 至 ')
-  }, 150)
-}
+// watch([() => form.value.time], () => {
+//   setTimeValue()
+// })
+// const setTimeValue = () => {
+//   setTimeout(() => {
+//     const input = pickRef.value.input as HTMLElement
+//     const value = input.getAttribute('value') + ''
+//     // @ts-ignore
+//     input.value = value.split(' - ').join(' 至 ')
+//   }, 150)
+// }
 
 onMounted(() => {
   const date = plusDay(Date.now(), -7)
@@ -132,13 +180,21 @@ const setSatelliteId = (node: any) => {
 
 <style scoped lang="scss">
 .search-query {
-  padding: 10px;
+  padding-top: 0;
+  padding-bottom: 8px;
   border-radius: $tabRadius;
 
   .p-cascadeselect,
   .p-select {
     height: 28px;
     border-radius: $tabRadius;
+  }
+
+  :deep(.p-select-clear-icon) {
+    top: 58%;
+    right: 2rem;
+    width: 10px !important;
+    height: 10px !important;
   }
 
   :deep(.p-cascadeselect-label) {
@@ -182,21 +238,5 @@ const setSatelliteId = (node: any) => {
       margin-left: 4px;
     }
   }
-
-  :deep(.p-select-clear-icon) {
-    top: 58%;
-    right: 2rem;
-  }
-}
-
-:deep(.pi-sort-down-fill) {
-  font-size: 10px;
-  color: #dcddde;
-}
-</style>
-
-<style>
-.p-datepicker-range-separator::before {
-  content: '至';
 }
 </style>

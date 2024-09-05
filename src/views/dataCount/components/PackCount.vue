@@ -21,8 +21,16 @@ const props = withDefaults(defineProps<PropsType>(), {
 const app = useAppStore()
 
 watch([() => app.sidebarWidth], () => {
-  chart.value.resize()
+  resizeChart()
 })
+
+let timer: any
+const resizeChart = () => {
+  clearTimeout(timer)
+  timer = setTimeout(() => {
+    chart.value?.resize()
+  }, 100)
+}
 
 const chart = ref()
 const search = ref()
@@ -31,9 +39,7 @@ onMounted(() => {
   initChart()
 
   window.addEventListener('resize', () => {
-    setTimeout(() => {
-      chart.value?.resize()
-    }, 50)
+    resizeChart()
   })
 
   // 接受查询参数
@@ -46,10 +52,11 @@ onMounted(() => {
    * 监听当前选择的卫星
    */
   Bus.$on('changeSatellited', (data: any) => {
-    console.log(data, 'data')
+    if (!data.name) {
+      return
+    }
     option.title.text = data.name
     gteCalcTotal(data)
-    initChart()
   })
 })
 
@@ -59,42 +66,112 @@ const gteCalcTotal = async (data: any) => {
     satelliteId: data.satellitedId,
   }
 
-  option.title.text = data.name.replace(`-${data.date}`, '')
+  option.title.text =
+    'AIS文件消息类型统计 - ' + data.name.replace(`-${data.date}`, '')
   option.title.subtext = data.date
   chart.value.showLoading(chartLoading)
-  chart.value.clear()
+  // chart.value.clear()
   const res = await calcFileDetailApi(_data)
   if (res.status) {
+    const cuntList: number[] = []
+    // @ts-ignore
     option.xAxis.data = res.info.labelList
     // @ts-ignore
-    option.series = res.info.detailList.map((i: any) => ({
-      name: i.keyName,
-      data: i.receiveInfoVoList.map((j: any, _i: number) => ({
-        name: j.name,
-        value: j.value,
-        satellitedId: i.keyId,
-      })),
+    option.series = res.info.detailList.map((i: any, index: number) => {
+      const end = res.info.detailList.length - 1
+      let borderRadius: any = [0]
+      if (index == end) {
+        borderRadius = [14, 14, 0, 0]
+      }
+      return {
+        name: i.keyName,
+        data: i.receiveInfoVoList.map((j: any, _i: number) => {
+          if (cuntList[_i]) {
+            cuntList[_i] += j.value
+          } else {
+            cuntList[_i] = j.value
+          }
+          return {
+            name: j.name,
+            value: j.value,
+            satellitedId: i.keyId,
+          }
+        }),
+        type: 'bar',
+        stack: 'total',
+        barMaxWidth: 14,
+        itemStyle: {
+          borderRadius: borderRadius,
+        },
+      }
+    })
+
+    //追加一个series对象
+    // @ts-ignore
+    option.series.push({
+      name: '',
       type: 'bar',
-      stack: 'total',
-      barMaxWidth: 40,
+      stack: 'Y', //注意与前面的stack属性不同！！！！
+      data: cuntList, //为前面对应数据的总和
+      z: -1,
+      barMaxWidth: 1,
+      barMinWidth: 1,
       itemStyle: {
-        borderRadius: [20, 20, 20, 20],
+        color: 'transparent',
       },
-    }))
+      label: {
+        normal: {
+          show: true,
+          position: 'top',
+          color: '#fff',
+        },
+      },
+      barGap: '-70%', //与堆叠柱条重合
+    })
+
+    if (res.info.labelList.length > 2) {
+      // @ts-ignore
+      option.dataZoom = [
+        {
+          type: 'slider',
+          xAxisIndex: 0,
+          height: 20,
+          bottom: '5%',
+          start: 0, // 数据窗口范围的起始百分比
+          end: 100, // 数据窗口范围的结束百分比
+        },
+        {
+          type: 'inside',
+          xAxisIndex: 0,
+          height: 20,
+          bottom: '5%',
+        },
+      ]
+      option.grid.bottom = '15%'
+    } else {
+      // @ts-ignore
+      delete option.dataZoom
+    }
     initChart()
   }
   chart.value.hideLoading()
 }
 
+onBeforeUnmount(() => {
+  chart.value.dispose()
+  Bus.$off('search-query')
+  Bus.$off('changeSatellited')
+})
+
 const option = {
   title: {
     text: '',
     subtext: '',
-    top: '3%',
-    left: '1%',
+    top: '1%',
+    left: -2,
     textStyle: {
       color: '#ffffff',
-      fontSize: 14,
+      fontSize: 12,
     },
     subtextStyle: {
       color: '#b8c0cc',
@@ -104,14 +181,18 @@ const option = {
   color: ChartColor,
   legend: {
     top: 10,
+    type: 'scroll',
+    orient: 'horizontal',
+    right: '0',
+    width: '60%',
     icon: 'circle',
     textStyle: {
-      color: '#fff',
-      fontSize: 12,
+      color: '#e7eff9',
     },
   },
   tooltip: {
     trigger: 'item',
+    confine: true,
     axisPointer: {
       type: 'shadow',
     },
@@ -119,25 +200,29 @@ const option = {
     borderColor: 'rgba(000,000,000,0.3)',
     backgroundColor: 'rgba(000,000,000,0.3)',
     formatter: (param: any) => {
-      console.log(param, '---')
       // 当前选中的tab
-      const currentTab = `
+      let currentTab = `
           <div  class="text-right"> 
             <b>${param.marker} ${param.seriesName} :</b>
           </div>    
           <div class="flex-1 text-right">
             <b>${param.data.value}</b> 
           </div>`
-
+      if (!param.seriesName) {
+        currentTab = ''
+      }
       // 其他tab
       const tab = option.series
         .map((i: any) => {
           if (i.name === param.seriesName) {
             return ','
           }
+          if (!i.name) {
+            return ''
+          }
           return `<div class="flex" > 
-                    <div style="padding-left: 19px" class="text-right">${i.name} :</div>
-                    <div class="text-right flex-1">${i.data[param.dataIndex].value}</div>
+                    <div style="padding-left: 19px; color: #b8c0cc" class="text-right; ">${i.name} :</div>
+                    <div style="color: #b8c0cc" class="text-right flex-1">${i.data[param.dataIndex].value}</div>
                   </div>`
         })
         .toString()
@@ -146,7 +231,12 @@ const option = {
       // 总数
       const total = option.series.reduce((sum, currentItem) => {
         // @ts-ignore
-        return sum + currentItem.data[param.dataIndex].value
+        if (currentItem.data[param.dataIndex].value) {
+          // @ts-ignore
+          return sum + currentItem.data[param.dataIndex].value
+        } else {
+          return sum
+        }
       }, 0)
       return `<div style="min-width: 200px; backdrop-filter: blur(10px);padding: 10px" class="text-white"> 
         <div class="flex">${currentTab}</div>
@@ -161,7 +251,23 @@ const option = {
   },
   xAxis: {
     type: 'category',
-    data: [''],
+    data: [],
+    axisLine: {
+      show: false,
+      lineStyle: {
+        color: '#e7eff9',
+      },
+    },
+    axisTick: {
+      show: false,
+      length: 9,
+      alignWithLabel: true,
+    },
+    axisLabel: {
+      show: true,
+      fontSize: 12,
+      color: '#e7eff9',
+    },
   },
   yAxis: {
     type: 'value',
@@ -174,21 +280,27 @@ const option = {
   },
   grid: {
     top: '30%',
-    left: '2%',
-    right: '0%',
+    left: '0',
+    right: '1%',
     bottom: '2%',
     containLabel: true,
   },
   series: [],
 }
 const initChart = () => {
-  chart.value.setOption(option)
+  chart.value?.clear()
+  nextTick(() => {
+    chart.value.setOption(option)
+    chart.value.resize()
+  })
 }
 </script>
 
 <style scoped lang="scss">
 .pack-count {
   flex: 1;
+  padding: 12px;
+  background-color: #29282d;
   border: 1px solid $borderColor;
   border-radius: $tabRadius;
 }

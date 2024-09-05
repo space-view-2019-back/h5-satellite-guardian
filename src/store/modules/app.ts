@@ -1,4 +1,7 @@
-import { queryAuthedSatelliteGroup } from '@/api/sat-basic/UserModel'
+import {
+  aisAuthedSatelliteGroup,
+  queryAuthedSatelliteGroup,
+} from '@/api/sat-basic/UserModel'
 import {
   Satellite,
   SatelliteParamCascadeSelect,
@@ -86,6 +89,23 @@ export const useAppStore = defineStore('app', () => {
         })
     })
   }
+  function getAisSatelliteGroup() {
+    return new Promise<queryAuthedSatelliteGroupRES>((resolve, reject) => {
+      // ais卫星参数级联选择对象
+      aisAuthedSatelliteGroup()
+        .then((data) => {
+          if (!data) {
+            reject()
+            return
+          }
+          setSatelliteGroup(data.info, 'ais')
+          resolve(data.info)
+        })
+        .catch((error) => {
+          reject(error)
+        })
+    })
+  }
 
   return {
     platform,
@@ -93,6 +113,7 @@ export const useAppStore = defineStore('app', () => {
     satelliteGroup,
     setSatelliteGroup,
     getSatelliteGroup,
+    getAisSatelliteGroup,
     satellite,
     setSatellite,
     constellation,

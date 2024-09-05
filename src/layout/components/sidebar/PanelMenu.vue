@@ -120,8 +120,11 @@ const setCurrent = (parent: any, child: any, isJump: boolean) => {
         <div class="ml-1">
           <svg-icon
             :icon-class="item.meta.icon"
-            size="16px"
+            :size="item.iconSize ? item.iconSize : '16px'"
             :color="item.name == currentItem.pName ? '#29282d' : '#e7eff9'"
+            :style="{
+              transform: `translateX(${item.translateX ? item.translateX : '0'}px)`,
+            }"
           />
         </div>
         <span
@@ -137,8 +140,8 @@ const setCurrent = (parent: any, child: any, isJump: boolean) => {
         <svg-icon
           v-if="item.children && item.children.length > 1"
           icon-class="arrow-top"
-          size="16px"
-          class="transition-all duration-300"
+          :size="item.iconSize ? item.iconSize : '16px'"
+          class="mr-1 transition-all duration-300"
           :class="[
             currenLevel1tMenuName == item.name ? 'rotate-0' : 'rotate-180',
             item.name == currentItem.pName

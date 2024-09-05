@@ -50,7 +50,7 @@ watch(
 <style scoped lang="scss">
 .label-switch {
   position: relative;
-  padding: 2px 4px;
+  padding: 2px 6px;
   cursor: pointer;
   user-select: none;
   background-color: var(--label-switch-background);

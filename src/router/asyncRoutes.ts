@@ -7,6 +7,8 @@ interface RouteConfig {
   redirect?: string
   meta: RouteMeta
   children?: RouteConfig[]
+  iconSize?: string
+  translateX?: string | number // 大小改动后 会有一点偏移
 }
 
 export const asyncRoutes: RouteConfig[] = [
@@ -128,6 +130,8 @@ export const asyncRoutes: RouteConfig[] = [
     path: '/dataManagement',
     component: 'Layout',
     name: 'dataManagement',
+    iconSize: '20px',
+    translateX: '-2',
     meta: {
       title: '数据管理',
       icon: 'server',

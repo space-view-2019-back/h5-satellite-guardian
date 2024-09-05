@@ -31,3 +31,9 @@ export interface savePushConfigData {
   count: number
   enable: boolean
 }
+
+export interface pushAisData {
+  dataId: string | number
+  resetPush: boolean
+  pushChannel: '1' | '2' // 1，船讯网 2，瓯海星
+}

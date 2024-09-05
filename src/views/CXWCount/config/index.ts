@@ -10,7 +10,7 @@ export const chartOptions = {
   ],
   grid: {
     top: '30%',
-    left: '0.5%',
+    left: '2%',
     right: '3%',
     bottom: '2%',
     containLabel: true,
@@ -21,18 +21,34 @@ export const chartOptions = {
       show: false,
     },
     axisLabel: {
-      color: '#fff',
+      color: '#e7eff9',
     },
   },
   xAxis: {
     type: 'category',
-    data: [''],
+    data: [],
+    axisLine: {
+      show: false,
+      lineStyle: {
+        color: 'white',
+      },
+    },
+    axisTick: {
+      show: false,
+      length: 9,
+      alignWithLabel: true,
+    },
+    axisLabel: {
+      show: true,
+      fontSize: 12,
+      color: '#e7eff9',
+    },
   },
   legend: {
     top: 10,
     icon: 'circle',
     textStyle: {
-      color: '#fff',
+      color: '#e7eff9',
       fontSize: 12,
     },
   },
@@ -42,7 +58,7 @@ export const chartOptions = {
     top: '3%',
     left: '1%',
     textStyle: {
-      color: '#ffffff',
+      color: '#e7eff9',
       fontSize: 14,
     },
     subtextStyle: {

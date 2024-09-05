@@ -1,5 +1,5 @@
 <template>
-  <div class="monitor-item mb-2 mr-2">
+  <div class="monitor-item">
     <div class="plus-cart cart">
       <div class="content">
         <div class="herder flex text-xs">
@@ -280,7 +280,7 @@ const edit = () => {
     height: 1px;
     margin-top: 8px;
     box-shadow:
-      0 4px 4px 0 rgb(0 0 0 / 25%),
+      0 -2px 4px 0 rgb(0 0 0 / 25%),
       0 -0.5px 0.7px 0 #130d0d;
   }
 
@@ -290,6 +290,7 @@ const edit = () => {
     line-height: 24px;
 
     .label {
+      font-size: 10px;
       color: #8e8e8e;
     }
   }
@@ -297,6 +298,11 @@ const edit = () => {
 </style>
 
 <style lang="scss">
+.monitor-item {
+  margin-right: 12px;
+  margin-bottom: 12px;
+}
+
 .monitor-item-reject {
   height: 24px;
   margin-left: 80px;

@@ -8,3 +8,100 @@
 .pi-exclamation-triangle {
   color: #ff7e78 !important;
 }
+
+// 下拉框图标颜色
+.pi-sort-down-fill {
+  color: #dcddde;
+
+  &::before {
+    font-size: 10px;
+  }
+}
+
+//  ---------------------------------树选择框--------------------------------------------
+.p-treeselect {
+  i.pi {
+    transition: all 0.3s;
+    // 旋转图标
+    transform: rotate(0deg);
+  }
+}
+//  展开状态
+.p-treeselect-open {
+  i.pi {
+    transition: all 0.3s;
+    // 旋转图标
+    transform: rotate(180deg);
+  }
+}
+// 重写样式
+.p-treeselect-overlay {
+  margin-top: 6px !important;
+  background: rgb(27 27 27 / 70%) !important;
+  backdrop-filter: blur(4px) !important;
+  border-radius: 12px !important;
+
+  .p-tree {
+    padding: 12px 0 !important;
+    background: rgb(27 27 27 / 70%) !important;
+  }
+
+  .p-tree-node-label {
+    font-size: 12px;
+  }
+
+  .p-tree-node-content {
+    padding-left: 0 !important;
+    border-radius: 0 !important;
+  }
+
+  .p-tree-node-children {
+    padding-left: 0 !important;
+
+    .p-tree-node {
+      .p-tree-node-content {
+        padding-left: 10px !important;
+        border-radius: 0 !important;
+      }
+    }
+  }
+}
+
+// ----------------------------------------------------------------
+
+// --------------------------时间选择器--------------------------------------
+.p-datepicker-day-selected {
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.p-datepicker-panel {
+  margin-top: 6px !important;
+  background: rgb(27 27 27 / 70%) !important;
+  backdrop-filter: blur(4px) !important;
+}
+
+.p-datepicker-header {
+  background-color: transparent !important;
+}
+
+.p-datepicker {
+  --p-inputtext-focus-border-color: #4a4a4a;
+}
+
+// -----------------------------下拉框-------------------------------------------------
+.p-select {
+  span.pi {
+    transition: all 0.3s;
+    // 旋转图标
+    transform: rotate(0deg);
+  }
+}
+//  展开状态
+.p-select-open {
+  span.pi {
+    transition: all 0.3s;
+    // 旋转图标
+    transform: rotate(180deg);
+  }
+}

@@ -2,7 +2,7 @@
   <div class="table">
     <vxe-table
       :row-config="{
-        height: 146,
+        height: 164,
       }"
       :class="{ 'vxe-loading': tableLoading }"
       show-overflow
@@ -12,18 +12,26 @@
       :height="tableHeight"
       :scroll-y="{ enabled: true, gt: 0 }"
       :style="{ width: props.width - 25 + 'px' }"
+      header-row-class-name="data-management-table-header"
     >
       <vxe-column type="seq" width="70" />
       <vxe-column field="fileName" title="文件名" />
-      <vxe-column field="sateName" title="所属星" />
-      <vxe-column field="fileSize" title="文件大小">
+      <vxe-column field="sateName" title="所属星" width="140">
+        <template #default="{ row }">
+          <div>
+            <div class="constellation-name">{{ row.constellation }}</div>
+            <div>{{ row.sateName }}</div>
+          </div>
+        </template>
+      </vxe-column>
+      <vxe-column field="fileSize" title="文件大小" width="100">
         <template #default="{ row }">
           <div>
             <div>{{ getSize(row.fileSize) }}</div>
           </div>
         </template>
       </vxe-column>
-      <vxe-column field="success" title="文件有效性">
+      <vxe-column field="success" title="文件有效性" width="100">
         <template #default="{ row }">
           <div class="effectiveness">
             <div v-if="row.valid" class="success">
@@ -36,15 +44,15 @@
         </template>
       </vxe-column>
       <vxe-column field="obsPath" title="文件路径 " />
-      <vxe-column field="createTime" title="创建时间" />
-      <vxe-column field="sourceType" title="文件来源 ">
+      <vxe-column field="createTime" title="创建时间" width="160" />
+      <vxe-column field="sourceType" title="文件来源" width="100">
         <template #default="{ row }">
           <div>
             {{ getSourceTypeLabel(row.sourceType) }}
           </div>
         </template>
       </vxe-column>
-      <vxe-column field="info" title="数据详情">
+      <vxe-column field="info" title="数据详情" width="100">
         <template #default="{ row }">
           <div>
             <div v-if="row.valid">
@@ -53,7 +61,8 @@
                 @click="showDataInfo(row)"
               >
                 <h1
-                  class="cursor-pointer border-b border-blue-500 text-xs text-blue-500"
+                  class="cursor-pointer border-b text-xs"
+                  style="color: #28aef3; border-color: #28aef3"
                 >
                   数据详情
                 </h1>
@@ -63,18 +72,15 @@
           </div>
         </template>
       </vxe-column>
-      <vxe-column field="sourceType2" title="推送渠道">
-        <template #default>
+      <vxe-column field="sourceType2" title="推送渠道" width="140">
+        <template #default="{ row }">
           <div class="select-none">
             <div class="channel flex items-center justify-center">
               <span>船讯网</span>
               <span
                 class="icon ml-2 flex cursor-pointer items-center justify-center"
-              >
-                <svg-icon icon-class="down" size="10px" color="#e7eff9" />
-              </span>
-              <span
-                class="icon ml-2 flex cursor-pointer items-center justify-center"
+                v-if="row.valid"
+                @click="pushRowAis(row, 1)"
               >
                 <svg-icon icon-class="repeat" size="10px" color="#e7eff9" />
               </span>
@@ -83,11 +89,8 @@
               <span>欧海星</span>
               <span
                 class="icon ml-2 flex cursor-pointer items-center justify-center"
-              >
-                <svg-icon icon-class="down" size="10px" color="#e7eff9" />
-              </span>
-              <span
-                class="icon ml-2 flex cursor-pointer items-center justify-center"
+                v-if="row.valid"
+                @click="pushRowAis(row, 2)"
               >
                 <svg-icon icon-class="repeat" size="10px" color="#e7eff9" />
               </span>
@@ -101,26 +104,86 @@
             <div class="CXW">
               <div v-for="(item, j) in row.CXWProgress" :key="j">
                 <div class="success progress-item" v-if="item.pushStatus == 2">
-                  <div>
-                    <ProgressBar :value="item.value" :showValue="false" />
-                  </div>
-                  <div class="flex justify-between">
-                    <span class="text-10">推送成功</span>
-                    <span class="text-10">{{ item.value }}%</span>
+                  <div
+                    @mouseenter="showProgress($event, item)"
+                    @mouseleave="hideProgress"
+                  >
+                    <div>
+                      <ProgressBar :value="item.value" :showValue="false" />
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-10 text flex">
+                        {{ item.pushTime }}
+                        <span
+                          class="flex cursor-pointer items-center justify-center"
+                          @click="getDownloadUrl(item)"
+                        >
+                          <svg-icon
+                            class="ml-1"
+                            icon-class="down"
+                            size="11px"
+                            color="#e7eff9"
+                          />
+                        </span>
+                      </span>
+                      <span class="text-10">{{ item.value }}%</span>
+                    </div>
                   </div>
                 </div>
-                <div class="progress-item" v-if="item.pushStatus == 1">
-                  <ProgressBar :value="item.value" :showValue="false" />
-                  <div class="flex justify-between">
-                    <span class="text-10">推送中</span>
-                    <span class="text-10">{{ item.value }}%</span>
+                <div class="progress-item progress" v-if="item.pushStatus == 1">
+                  <div
+                    @mouseenter="showProgress($event, item)"
+                    @mouseleave="hideProgress"
+                  >
+                    <ProgressBar :value="item.value" :showValue="false" />
+                    <div class="flex justify-between">
+                      <span class="text-10 text">
+                        {{ item.pushTime }}
+                        <span
+                          class="cursor-pointer"
+                          @click="getDownloadUrl(item)"
+                        >
+                          <svg-icon
+                            class="ml-1"
+                            icon-class="down"
+                            size="11px"
+                            color="#e7eff9"
+                          />
+                        </span>
+                      </span>
+                      <span class="text-10">{{ item.value }}%</span>
+                    </div>
                   </div>
                 </div>
                 <div class="error progress-item" v-if="item.pushStatus == 3">
-                  <ProgressBar :value="item.value" :showValue="false" />
-                  <div class="flex justify-between">
-                    <span class="text-10">推送失败</span>
-                    <span class="text-10">{{ item.value }}%</span>
+                  <div
+                    @mouseenter="showProgress($event, item)"
+                    @mouseleave="hideProgress"
+                  >
+                    <ProgressBar :value="item.value" :showValue="false" />
+                    <div class="flex justify-between">
+                      <span class="text-10 text flex">
+                        {{ item.pushTime }}
+                        <span class="flex items-center justify-center">
+                          <svg-icon
+                            class="ml-1 cursor-pointer"
+                            icon-class="down"
+                            size="11px"
+                            color="#e7eff9"
+                            @click="getDownloadUrl(item)"
+                          />
+
+                          <svg-icon
+                            class="ml-1 cursor-pointer"
+                            icon-class="repeat-file"
+                            size="22px"
+                            color="#e7eff9"
+                            @click="pushItemAis(item, 1)"
+                          />
+                        </span>
+                      </span>
+                      <span class="text-10">{{ item.value }}%</span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -128,27 +191,70 @@
 
             <div class="OHX">
               <div v-for="(item, j) in row.OHXProgress" :key="j">
-                <div class="success progress-item">
+                <div class="success progress-item" v-if="item.pushStatus == 2">
                   <div>
                     <ProgressBar :value="item.value" :showValue="false" />
                   </div>
                   <div class="flex justify-between">
-                    <span class="text-10">推送成功</span>
+                    <span class="text-10 text">
+                      {{ item.pushTime }}
+                      <span
+                        class="cursor-pointer"
+                        @click="getDownloadUrl(item)"
+                      >
+                        <svg-icon
+                          class="ml-1"
+                          icon-class="down"
+                          size="11px"
+                          color="#e7eff9"
+                        />
+                      </span>
+                    </span>
                     <span class="text-10">{{ item.value }}%</span>
                   </div>
                 </div>
-                <div class="progress progress-item">
-                  <ProgressBar :value="item.value" :showValue="false" />
-
-                  <div class="progress-item flex justify-between">
-                    <span class="text-10">推送中</span>
-                    <span class="text-10">{{ item.value }}%</span>
-                  </div>
-                </div>
-                <div class="error progress-item">
+                <div class="progress-item progress" v-if="item.pushStatus == 1">
                   <ProgressBar :value="item.value" :showValue="false" />
                   <div class="flex justify-between">
-                    <span class="text-10">推送失败</span>
+                    <span class="text-10 text">
+                      {{ item.pushTime }}
+                      <span
+                        class="cursor-pointer"
+                        @click="getDownloadUrl(item)"
+                      >
+                        <svg-icon
+                          class="ml-1"
+                          icon-class="down"
+                          size="11px"
+                          color="#e7eff9"
+                        />
+                      </span>
+                    </span>
+                    <span class="text-10">{{ item.value }}%</span>
+                  </div>
+                </div>
+                <div class="error progress-item" v-if="item.pushStatus == 3">
+                  <ProgressBar :value="item.value" :showValue="false" />
+                  <div class="flex justify-between">
+                    <span class="text-10 text flex">
+                      {{ item.pushTime }}
+                      <span class="flex items-center justify-center">
+                        <svg-icon
+                          class="ml-1 cursor-pointer"
+                          icon-class="down"
+                          size="11px"
+                          color="#e7eff9"
+                          @click="getDownloadUrl(item)"
+                        />
+                        <svg-icon
+                          class="ml-1 cursor-pointer"
+                          icon-class="repeat-file"
+                          size="22px"
+                          color="#e7eff9"
+                          @click="pushItemAis(item, 2)"
+                        />
+                      </span>
+                    </span>
                     <span class="text-10">{{ item.value }}%</span>
                   </div>
                 </div>
@@ -170,7 +276,7 @@
         :rowsPerPageOptions="[10, 20, 30]"
         :template="{
           default:
-            'RowsPerPageDropdown FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink JumpToPageInput',
+            'RowsPerPageDropdown FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink ',
         }"
         @page="onPageChange"
       />
@@ -181,13 +287,57 @@
 
     <!-- 数据详情弹窗 -->
     <DataInfo />
+
+    <!-- 推送详情 -->
+    <Popover ref="op" class="progress-popover">
+      <div
+        class="progress-info"
+        @mouseenter="clearTimer"
+        @mouseleave="hideProgress"
+      >
+        <div class="title">
+          <span class="text-sm">船讯网</span>
+          <span class="time text-xs">
+            {{ progressInfo.startTime }} - {{ progressInfo.endTime }}
+          </span>
+        </div>
+        <div class="body">
+          <div v-for="(item, j) in progressInfo.data" :key="j">
+            <div class="progress-item">
+              <div class="type-name">
+                <span>
+                  {{ item.title }}
+                </span>
+                <span class="text-10 progress">
+                  ({{ item.cunt }}/{{ item.total }})
+                </span>
+              </div>
+              <div class="relative flex items-center">
+                <ProgressBar
+                  :value="item.value"
+                  :showValue="false"
+                  class="w-9/10"
+                />
+                <span class="text-10 progress ml-3">{{ item.value }}%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Popover>
   </div>
 </template>
 
 <script setup lang="ts">
-import { aisFileListApi } from '@/api/sat-ais-monitor/index'
+import {
+  aisFileListApi,
+  getDownloadUrlApi,
+  pushAisApi,
+} from '@/api/sat-ais-monitor/index'
 import SvgIcon from '@/components/SvgIcon/index.vue'
 import Bus from '@/utils/eventbus'
+import { urlDownload } from '@/utils/globalFunction'
+import ToastUtil from '@/utils/toastUtil'
 import { VXETable } from 'vxe-table'
 
 import {
@@ -250,8 +400,14 @@ const getAisFileLis = async () => {
     _data.satelliteIds = query.satelliteId.map((i: any) => i.key)
   }
   const res = await aisFileListApi(_data)
-  tableData.value = res.info.records.map((i: any) => {
+  tableData.value = res.info.records.map((i: any, index: number) => {
+    const [constellation, sateName] = i.sateName.split('@')
+    i.constellation = constellation
+    i.sateName = sateName
+
     const keys = Object.keys(i.aisPushChannelMap)
+    i.CXWProgress = []
+    i.OHXProgress = []
     if (keys.length) {
       keys.forEach((key) => {
         // 船讯网
@@ -260,15 +416,9 @@ const getAisFileLis = async () => {
         }
         // 欧海星
         if (key == '2') {
-          i.OHXProgress = getProgressObject(i.aisPushChannelMap[key])
+          i.OHXProgress = getOHXProgressValue(i.aisPushChannelMap[key])
         }
       })
-      if (!i.CXWProgress) {
-        i.CXWProgress = []
-      }
-      if (!i.OHXProgress) {
-        i.OHXProgress = []
-      }
     } else {
       i.CXWProgress = []
       i.OHXProgress = []
@@ -315,7 +465,7 @@ const getTableHeight = () => {
       getTableHeight()
     }, 100)
   }
-  tableHeight.value = main - search - 8 - 85
+  tableHeight.value = main - search - 8 - 90
 }
 
 // 打开数据详情
@@ -324,12 +474,17 @@ const showDataInfo = (row: any) => {
 }
 
 //
-const getProgressValue = (data: any): number => {
-  if (data.aisTotalInfo) {
-    const aisTotalInfo = JSON.parse(data.aisTotalInfo)
-    return data.pushCount / aisTotalInfo.aisTotal
-  }
-  return 0
+const getOHXProgressValue = (data: any) => {
+  const arr: any[] = []
+  data.forEach((item: any) => {
+    if (item.pushStatus) {
+      arr.push({
+        ...item,
+        value: 100, // 进度永远是100%
+      })
+    }
+  })
+  return arr
 }
 
 const getProgressObject = (data: any[]) => {
@@ -337,26 +492,133 @@ const getProgressObject = (data: any[]) => {
   data.forEach((item: any) => {
     if (item.aisTotalInfo) {
       const aisTotalInfo = JSON.parse(item.aisTotalInfo)
+      let _value = (item.pushCount / aisTotalInfo.aisTotal) * 100
+      if (isNaN(_value)) {
+        _value = 0
+      }
+
       arr.push({
         ...item,
-        value: (item.pushCount / aisTotalInfo.aisTotal) * 100,
+        value: _value,
       })
     }
   })
   return arr
 }
+
+/**
+ * 获取下载地址
+ */
+const getDownloadUrl = async (row: any) => {
+  const res = await getDownloadUrlApi(row.id)
+  if (res.status) {
+    urlDownload(res.info, row.pushObsPath)
+  }
+}
+
+/**
+ * 重推行
+ */
+const pushRowAis = async (row: any, index) => {
+  const res = await pushAisApi({
+    dataId: row.id,
+    pushChannel: index,
+    resetPush: true,
+  })
+  if (res.status) {
+    ToastUtil.success('重推成功')
+    getAisFileLis()
+  }
+}
+
+/**
+ * 重推单个文件
+ */
+const pushItemAis = async (row: any, index) => {
+  const res = await pushAisApi({
+    dataId: row.id,
+    resetPush: false,
+    pushChannel: index,
+  })
+  if (res.status) {
+    ToastUtil.success('推送成功')
+    getAisFileLis()
+  }
+}
+
+const op = ref()
+type progressInfo = {
+  startTime: string
+  endTime: string
+  data: {
+    title: string
+    total: number
+    cunt: number
+    value: number
+  }[]
+}
+const progressInfo = ref<progressInfo>({
+  startTime: '',
+  endTime: '',
+  data: [],
+})
+const showProgress = (event: MouseEvent, data: any) => {
+  op.value.hide(event)
+  clearTimeout(hideTimer)
+  nextTick(() => {
+    const aisTotalInfo = JSON.parse(data.aisTotalInfo)
+    const pushDetail = JSON.parse(data.pushDetail)
+
+    if (aisTotalInfo?.msgTotalMap) {
+      progressInfo.value.startTime = aisTotalInfo.startTime
+      progressInfo.value.endTime = aisTotalInfo.endTime
+      // @ts-ignore
+      progressInfo.value.data = Object.keys(aisTotalInfo.msgTotalMap).map(
+        (key) => {
+          let _value = (pushDetail[key] / aisTotalInfo.msgTotalMap[key]) * 100
+          if (isNaN(_value)) {
+            _value = 0
+          }
+          return {
+            title: `类型${key}`,
+            total: aisTotalInfo.msgTotalMap[key],
+            cunt: pushDetail[key],
+            value: _value,
+          }
+        }
+      )
+    }
+    op.value.toggle(event)
+  })
+}
+
+let hideTimer: any
+const hideProgress = (event: MouseEvent) => {
+  // op.value.hide(event)
+  hideTimer = setTimeout(() => {
+    op.value.hide(event)
+  }, 1500)
+}
+const clearTimer = () => {
+  clearTimeout(hideTimer)
+}
 </script>
 
 <style scoped lang="scss">
 .table {
-  margin-top: 8px;
+  :deep(.data-management-table-header) {
+    th {
+      padding-top: 9px;
+      padding-bottom: 9px;
+    }
+  }
 
   .channel {
     height: 73px;
     padding: 10px;
 
     &:first-child {
-      border-bottom: 1px solid $borderColor;
+      border-bottom: 1px solid var(--vxe-ui-table-border-color);
     }
 
     .icon {
@@ -371,17 +633,29 @@ const getProgressObject = (data: any[]) => {
     .p-progressbar-value {
       background-color: var(--PrimaryColor);
     }
+
+    .text {
+      color: var(--PrimaryColor);
+    }
   }
 
   :deep(.progress) {
     .p-progressbar-value {
       background-color: var(--progress-progress-color);
     }
+
+    .text {
+      color: var(--progress-progress-color);
+    }
   }
 
   :deep(.error) {
     .p-progressbar-value {
       background-color: var(--progress-error-color);
+    }
+
+    .text {
+      color: var(--progress-error-color);
     }
   }
 
@@ -449,12 +723,75 @@ const getProgressObject = (data: any[]) => {
     overflow-y: auto;
 
     .progress-item {
-      padding: 0 38px;
+      padding: 0;
     }
   }
 
   :deep(.CXW) {
-    border-bottom: 1px solid #565656;
+    border-bottom: 1px solid var(--vxe-ui-table-border-color);
+  }
+}
+</style>
+
+<style lang="scss">
+.constellation-name {
+  display: inline-block;
+  padding: 2px 6px;
+  font-size: 10px;
+  line-height: 13px;
+  color: #a9dfd8;
+  background-color: #383e42;
+  border: 1px solid #a9dfd8;
+  border-radius: 4px;
+}
+
+.progress-popover {
+  border-radius: 12px !important;
+
+  &::after {
+    right: 20px;
+    left: auto !important;
+  }
+
+  &::before {
+    right: 18px;
+    left: auto !important;
+  }
+
+  .progress-info {
+    padding: 0 24px;
+
+    .title {
+      margin-bottom: 8px;
+
+      .time {
+        margin-left: 5px;
+        color: #b8c0cc;
+      }
+    }
+
+    .body {
+      max-height: 200px;
+      padding: 8px 0;
+      overflow-y: auto;
+
+      .progress-item {
+        margin-bottom: 5px;
+
+        .type-name {
+          margin-bottom: 5px;
+
+          .progress {
+            top: 0;
+            color: #8e8e8e;
+          }
+        }
+      }
+    }
+
+    .p-progressbar-value {
+      background-color: var(--PrimaryColor);
+    }
   }
 }
 </style>

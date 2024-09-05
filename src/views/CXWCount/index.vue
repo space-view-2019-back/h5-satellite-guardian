@@ -1,7 +1,7 @@
 <template>
   <div class="data-display y-m9 w-full">
     <Search />
-    <div class="main w-full overflow-hidden" :style="{ width: Width + 'px' }">
+    <div class="main w-full" :style="{ width: Width + 'px' }">
       <SatelliteCount :width="Width" />
       <PackCount class="y-mt8" :width="Width" />
     </div>
@@ -28,7 +28,6 @@ const Width = computed(() => {
   box-sizing: border-box;
   height: 92.5vh;
   margin-top: 8px;
-  background-color: #29282d;
   border-radius: $tabRadius;
 }
 </style>

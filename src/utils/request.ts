@@ -149,11 +149,21 @@ export default {
   postFile<T>(
     url: string,
     params: any,
+    cancelCallback?: (cancel: () => void) => void,
     config = { headers: { 'content-type': 'multipart/form-data' } }
   ): Promise<T> {
+    const source = axios.CancelToken.source()
+
+    if (cancelCallback) {
+      cancelCallback(() => {
+        source.cancel('请求被用户取消')
+        console.log('执行了取消请求')
+      })
+    }
+
     return new Promise((resolve, reject) => {
       service
-        .post(url, params, config)
+        .post(url, params, { ...config, cancelToken: source.token })
         .then((res) => {
           resolve(res as unknown as T)
         })

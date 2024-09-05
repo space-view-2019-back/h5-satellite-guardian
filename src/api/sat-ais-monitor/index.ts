@@ -4,6 +4,7 @@ import {
   calcFileDetailData,
   cxwTotalData,
   gteCalcTotalRES,
+  pushAisData,
   savePushConfigData,
 } from './types/aisTotal'
 
@@ -64,4 +65,34 @@ export const aisParseDetail = (historyId: string) => {
   return axios.post<any>(`/sat-ais-monitor/aisHistory/aisParseDetail`, {
     historyId,
   })
+}
+
+/**
+ * 下载地址获取
+ */
+export const getDownloadUrlApi = (dataId: string) => {
+  return axios.post<any>(`/sat-ais-monitor/aisHistory/getDownloadUrl`, {
+    dataId,
+  })
+}
+
+/**
+ * 上传文件
+ */
+export const uploadFileApi = (
+  data: any,
+  cancelCallback?: (cancel: () => void) => void
+) => {
+  return axios.postFile<any>(
+    `/sat-ais-monitor/aisData/pushByRemoteFile`,
+    data,
+    cancelCallback
+  )
+}
+
+/**
+ * AIS报文推送
+ */
+export const pushAisApi = (data: pushAisData) => {
+  return axios.postJson<any>(`/sat-ais-monitor/aisPush/push`, data)
 }

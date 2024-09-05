@@ -4,12 +4,25 @@
       v-model:visible="visible"
       modal
       header="监控配置"
-      :style="{ width: '686px' }"
+      :style="{ width: '695px' }"
       :class="{ 'vxe-loading': loading }"
+      :showHeader="false"
+      class="monitor-config"
     >
       <div class="body">
+        <div class="header">
+          <div class="label flex items-center">
+            监控配置
+            <span v-if="pushList && pushList.length" class="flex items-center">
+              {{ pushList.length }}
+            </span>
+          </div>
+          <div class="close cursor-pointer" @click="visible = false">
+            <svg-icon icon-class="cancel" size="20px" color="#8e8e8e" />
+          </div>
+        </div>
         <!-- 新增节点 -->
-        <div class="flex flex-wrap">
+        <div class="node-list flex flex-wrap">
           <div
             class="node-item flex"
             v-for="(item, index) in pushList"
@@ -82,21 +95,23 @@ const addItem = () => {
     showType: 'add',
   }
   pushList.value.push(newItem)
-
-  console.log(pushList.value)
 }
 
 /**
  * 保存数据
  */
 const loading = ref(false)
-const save = async () => {
+const save = async (type: 'save' | 'remove' = 'save') => {
   loading.value = true
   const _data = pushList.value.filter((i: any) => i.showType == 'view')
   try {
     const res = await savePushConfigApi({ detailConfigList: _data })
     if (res.status) {
-      ToastUtil.success('删除成功')
+      if (type == 'save') {
+        ToastUtil.success('保存成功')
+      } else {
+        ToastUtil.success('删除成功')
+      }
     }
   } catch (error) {}
   loading.value = false
@@ -113,13 +128,13 @@ const updateList = async ({ data, index }: { data: any; index: number }) => {
  */
 const removeItem = (index: number) => {
   pushList.value.splice(index, 1)
-  save()
+  save('remove')
 }
 </script>
 
 <style scoped lang="scss">
 .body {
-  height: 450px;
+  height: 536px;
   padding-bottom: 20px;
   user-select: none;
   background-color: #29282d;
@@ -129,6 +144,11 @@ const removeItem = (index: number) => {
     .monitor-item {
       margin-right: 0 !important;
     }
+  }
+
+  .node-list {
+    height: 500px;
+    overflow: auto;
   }
 }
 
@@ -191,19 +211,35 @@ const removeItem = (index: number) => {
 </style>
 
 <style lang="scss">
-.p-dialog {
+.monitor-config {
   position: relative;
 
-  .p-dialog-header {
-    border-top-left-radius: $tabRadius;
-    border-top-right-radius: $tabRadius;
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px;
+    padding-right: 0;
+    padding-left: 0;
+
+    .label {
+      font-size: 14px;
+
+      span {
+        padding: 1px 4px;
+        margin-left: 8px;
+        text-align: center;
+        background: rgb(140 140 141 / 20%);
+        border-radius: 2px;
+        transform: translateY(-1px);
+      }
+    }
   }
 
   .p-dialog-content {
     padding: 16px;
     padding-top: 0;
-    border-bottom-right-radius: $tabRadius;
-    border-bottom-left-radius: $tabRadius;
+    border-radius: $tabRadius;
   }
 }
 </style>
