@@ -22,3 +22,11 @@ export interface ShipDetails extends ShipInfo {
   createTime: string
   timestamp: string
 }
+
+export interface SearchResult {
+  mmsi: string
+  value: string
+  desc: string
+  type: string
+  shipType: number
+}

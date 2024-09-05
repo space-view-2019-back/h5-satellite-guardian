@@ -104,7 +104,7 @@
               <div class="flex w-1/3 flex-col items-center">
                 <p class="inline-block scale-90 text-[#727272]">长宽</p>
                 <p class="ml-px text-[#C7C5C5]">
-                  {{ shipInfo.length }}，{{ shipInfo.width }}
+                  {{ shipInfo.length }}m，{{ shipInfo.width }}m
                 </p>
               </div>
               <div class="rounded-px h-5 w-px bg-[#565656]"></div>
@@ -134,7 +134,7 @@
               </div>
             </div>
           </div>
-          <div class="ml-1 scale-90">
+          <div class="scale-90">
             <span class="text-[#727272]">更新时间：</span>
             <span class="text-[#C7C5C5]">
               {{ shipInfo.timestamp }}
@@ -169,7 +169,7 @@ const dialogPtOptions = {
 }
 const isRight = ref(false)
 const dialogStyle = computed(() => ({
-  right: isRight.value ? '-200px' : '200px',
+  right: isRight.value ? '-210px' : '210px',
   width: '323px',
   border: 'none',
 }))
@@ -261,14 +261,19 @@ onBeforeUnmount(() => {
   .p-dialog {
     position: relative;
     max-height: calc(100vh - 32px);
+    padding: 16px 8px !important;
+    background-color: #1a1a1a !important;
 
     .p-dialog-header {
-      padding: 16px;
+      padding: 0;
+      margin-bottom: 16px;
       cursor: move;
+      background-color: transparent !important;
     }
 
     .p-dialog-content {
-      padding: 0 8px 16px !important;
+      padding: 0 !important;
+      background-color: transparent !important;
 
       .p-panel {
         background-color: #262626;
@@ -298,6 +303,7 @@ onBeforeUnmount(() => {
   color: #727272;
   border: 1px solid #565656;
   border-radius: 12px;
+  transform: scale(0.9);
 
   &:hover {
     color: #929292;

@@ -24,4 +24,12 @@ onBeforeUnmount(() => {
 })
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+:deep(.leaflet-control-scale-line) {
+  margin-bottom: 3px;
+  color: #c7c5c5;
+  text-shadow: unset;
+  background-color: #252527 !important;
+  border: 1px solid #565656;
+}
+</style>

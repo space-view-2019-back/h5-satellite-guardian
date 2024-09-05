@@ -116,6 +116,21 @@ const changeMap = () => {
     position: relative;
     top: 16px;
     right: 76px;
+    padding: 16px 8px !important;
+    background-color: #1a1a1a !important;
+
+    .p-dialog-header {
+      padding: 0;
+      margin-bottom: 16px;
+      cursor: move;
+      background-color: transparent !important;
+    }
+
+    .p-dialog-content {
+      padding: 0 !important;
+      padding-left: 16px !important;
+      background-color: transparent !important;
+    }
   }
 }
 </style>

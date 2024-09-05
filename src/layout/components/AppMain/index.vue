@@ -1,6 +1,6 @@
 <template>
   <section class="app-main dark-themes flex h-screen overflow-hidden">
-    <Sidebar class="rounded-r-xl" />
+    <Sidebar />
     <router-view>
       <template #default="{ Component, route }">
         <transition

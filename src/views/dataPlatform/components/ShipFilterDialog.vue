@@ -134,12 +134,13 @@
                     v-model="form.tonnage"
                     range
                   />
-                  <div class="mt-2 flex justify-between">
-                    <div class="rounded bg-[#3a3a3a] px-2 py-1 text-[#c7c5c5]">
-                      {{ form.tonnage[0] }}
-                    </div>
-                    <div class="rounded bg-[#3a3a3a] px-2 py-1 text-[#c7c5c5]">
-                      {{ form.tonnage[1] }}
+                  <div class="mt-2 flex justify-between text-[#888686]">
+                    <div
+                      v-for="ton in form.tonnage"
+                      :key="ton"
+                      class="rounded border border-[#565656]/20 bg-[#3a3a3a] px-2 py-0.5"
+                    >
+                      {{ ton }}
                     </div>
                   </div>
                 </div>
@@ -155,12 +156,13 @@
                     v-model="form.shipLength"
                     range
                   />
-                  <div class="mt-2 flex justify-between">
-                    <div class="rounded bg-[#3a3a3a] px-2 py-1 text-[#c7c5c5]">
-                      {{ form.shipLength[0] }}
-                    </div>
-                    <div class="rounded bg-[#3a3a3a] px-2 py-1 text-[#c7c5c5]">
-                      {{ form.shipLength[1] }}
+                  <div class="mt-2 flex justify-between text-[#888686]">
+                    <div
+                      v-for="len in form.shipLength"
+                      :key="len"
+                      class="rounded border border-[#565656]/20 bg-[#3a3a3a] px-2 py-0.5"
+                    >
+                      {{ len }}
                     </div>
                   </div>
                 </div>
@@ -427,14 +429,19 @@ const select = (e: FileUploadSelectEvent) => {
     top: 16px;
     right: 76px;
     max-height: calc(100vh - 32px);
+    padding: 16px 8px !important;
+    background-color: #1a1a1a !important;
 
     .p-dialog-header {
-      padding: 16px;
+      padding: 0;
+      margin-bottom: 16px;
+      cursor: move;
+      background-color: transparent !important;
     }
 
     .p-dialog-content {
-      padding: 0 8px 16px !important;
-      overflow: hidden;
+      padding: 0 !important;
+      background-color: transparent !important;
 
       .scroll-container {
         height: calc(100vh - 32px - 74px - 16px);

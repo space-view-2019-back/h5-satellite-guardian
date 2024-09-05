@@ -113,9 +113,19 @@ onBeforeUnmount(() => {
     top: 16px;
     right: 76px;
     max-height: calc(100vh - 32px);
+    padding: 16px 8px !important;
+    background-color: #1a1a1a !important;
+
+    .p-dialog-header {
+      padding: 0;
+      margin-bottom: 16px;
+      cursor: move;
+      background-color: transparent !important;
+    }
 
     .p-dialog-content {
-      padding: 0 8px 16px !important;
+      padding: 0 !important;
+      background-color: transparent !important;
 
       .p-panel {
         background-color: #262626;
@@ -149,9 +159,9 @@ onBeforeUnmount(() => {
     background-color: #3a3a3a !important;
 
     &:hover {
-      color: #8c8c8d42;
+      color: #fff;
       background-color: #4a4a4a !important;
-      border-color: transparent !important;
+      border-color: #fff !important;
     }
   }
 
@@ -162,9 +172,9 @@ onBeforeUnmount(() => {
     border-radius: 6px;
 
     &:hover {
-      color: #8886863b;
+      color: #fff;
       background-color: #363636 !important;
-      border-color: #8886863b !important;
+      border-color: #fff !important;
     }
   }
 }

@@ -67,7 +67,7 @@ const peg = () => {
   isPeg.value = !isPeg.value
 }
 
-const visible = ref(false)
+// const visible = ref(false)
 const userStore = useUserStore()
 const router = useRouter()
 const route = useRoute()
@@ -105,7 +105,7 @@ const others: Ref<SidebarItem[]> = computed(() => {
     {
       name: '返回系统',
       icon: 'tv',
-      path: '/',
+      path: '/telemetry',
       isDataPlatform: true,
       disabled: false,
     },
@@ -118,13 +118,21 @@ const others: Ref<SidebarItem[]> = computed(() => {
     },
   ].filter((e) => e.isDataPlatform === Boolean(route.meta?.isDataPlatform))
 })
+
+/**
+ * 退出系统
+ */
+const op = ref()
+const logoutAction = (event: MouseEvent) => {
+  op.value.toggle(event)
+}
 </script>
 
 <template>
   <div
     class="sidebar base-color h-screen select-none px-[6px] transition-all duration-300"
     id="main-sidebar"
-    :class="{ 'w-[44px]': !isExpand, 'w-[188px]': isExpand }"
+    :class="{ 'w-[44px]': !isExpand, 'w-[188px] rounded-r-xl': isExpand }"
     @mouseenter="handleMouseEnter"
     @mouseleave="handleMouseLeave"
   >
@@ -133,13 +141,16 @@ const others: Ref<SidebarItem[]> = computed(() => {
         src="@/assets/icons/logo.svg"
         class="inline-block w-full transition-all duration-300"
         alt="logo"
-        :class="{ 'opacity-0': !isExpand }"
+        :class="{ 'h-[19px] opacity-0': !isExpand }"
       />
       <img
         src="@/assets/icons/logo-mini.svg"
-        class="inline-block w-full transition-all duration-300"
+        class="inline-block transition-all duration-300"
         alt="logo"
-        :class="{ 'opacity-0': isExpand }"
+        :class="{
+          'opacity-1 w-full': !isExpand,
+          'w-[21px] opacity-0': isExpand,
+        }"
       />
     </div>
     <PanelMenu :is-expand="isExpand" class="overflow-auto" />
@@ -149,14 +160,18 @@ const others: Ref<SidebarItem[]> = computed(() => {
         v-for="item in others"
         :key="item.name"
         @click="goPage(item)"
-        class="mb-1 flex h-8 items-center overflow-hidden px-2"
+        class="mb-1 flex h-8 items-center overflow-hidden rounded-md px-2 hover:bg-[#8C8C8D]"
         :class="{
           'cursor-not-allowed': item.disabled,
           'cursor-pointer': !item.disabled,
         }"
       >
         <div>
-          <svg-icon :icon-class="item.icon" size="16px" color="#8e8e8e" />
+          <svg-icon
+            :icon-class="item.icon"
+            size="16px"
+            :color="isExpand ? '#e7eff9' : '#8e8e8e'"
+          />
         </div>
         <span
           class="ml-3 flex-auto whitespace-nowrap text-xs font-normal tracking-wider text-[#e7eff9]"
@@ -165,7 +180,7 @@ const others: Ref<SidebarItem[]> = computed(() => {
         </span>
       </div>
       <div
-        class="transition-all duration-300"
+        class="mb-4 transition-all duration-300"
         :class="{
           'rounded bg-[#3d3c40] p-1': isExpand,
           'py-1': !isExpand,
@@ -185,7 +200,7 @@ const others: Ref<SidebarItem[]> = computed(() => {
             <svg-icon
               icon-class="peg"
               size="16px"
-              :color="isPeg ? '#29282d' : '#8e8e8e'"
+              :color="isPeg ? '#29282d' : isExpand ? '#e7eff9' : '#8e8e8e'"
             />
           </div>
           <span
@@ -196,7 +211,7 @@ const others: Ref<SidebarItem[]> = computed(() => {
         </div>
         <!-- 退出 -->
         <div
-          class="mb-2 flex h-11 items-center overflow-hidden rounded transition-all duration-300"
+          class="flex h-11 items-center overflow-hidden rounded transition-all duration-300"
           :class="{
             'bg-[#232227] px-1': isExpand,
             'px-0': !isExpand,
@@ -216,88 +231,67 @@ const others: Ref<SidebarItem[]> = computed(() => {
             }"
           >
             <div class="flex h-4 flex-1 flex-nowrap justify-between">
-              <span class="txxt-[#e7eff9] ml-2 whitespace-nowrap">王小明</span>
-              <Button
-                class="exit-button"
-                text
-                label="按钮"
-                @click="visible = true"
-              >
+              <span class="txxt-[#e7eff9] ml-2 whitespace-nowrap">
+                {{ userStore.userInfo?.nickname || '未知用户' }}
+              </span>
+              <Button class="exit-button" text label="" @click="logoutAction">
                 <svg-icon icon-class="more" size="14px" color="#fff" />
               </Button>
+              <Popover ref="op" class="exit-button-popover">
+                <div class="flex">
+                  <div class="flex items-center justify-center">
+                    <img
+                      src="@/assets/images/avatar.png"
+                      class="inline-block h-7 w-7"
+                    />
+                  </div>
+                  <div
+                    class="logout-right h-8 w-28 overflow-hidden transition-all duration-300"
+                  >
+                    <div class="flex h-4 flex-1 flex-nowrap justify-between">
+                      <span class="txxt-[#e7eff9] ml-2 whitespace-nowrap">
+                        {{ userStore.userInfo?.nickname || '未知用户' }}
+                      </span>
+                    </div>
+                    <div
+                      class="ml-2 w-40 origin-left scale-[0.75] overflow-hidden whitespace-nowrap leading-4 text-[#8e8e8e]"
+                    >
+                      {{
+                        `${userStore.userInfo?.department}-${userStore.userInfo?.position}`
+                      }}
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-2 h-8">
+                  <Button class="exit-button2" text @click="logout">
+                    <svg-icon icon-class="logout" size="14px" color="#fff" />
+                    <span>退出系统</span>
+                  </Button>
+                </div>
+              </Popover>
             </div>
             <div
               class="ml-2 w-40 origin-left scale-[0.7] overflow-hidden whitespace-nowrap leading-4 text-[#8e8e8e]"
             >
-              系统工程部-软件开发工程师
+              {{
+                `${userStore.userInfo?.department}-${userStore.userInfo?.position}`
+              }}
             </div>
           </div>
-          <Dialog
-            :modal="true"
-            v-model:visible="visible"
-            :dismissableMask="true"
-            :style="{ width: '168px', border: 'none' }"
-            :pt="{
-              mask: {
-                class: 'logout-dialog-mask', // 给 p-dialog-mask 添加自定义类
-              },
-            }"
-          >
-            <div>
-              <div class="flex">
-                <div class="ml-1">
-                  <img
-                    src="@/assets/images/avatar.png"
-                    class="inline-block h-7 w-7"
-                  />
-                </div>
-                <div
-                  class="logout-right h-8 w-28 overflow-hidden transition-all duration-300"
-                >
-                  <div class="flex h-4 flex-1 flex-nowrap justify-between">
-                    <span class="txxt-[#e7eff9] ml-2 whitespace-nowrap">
-                      王小明
-                    </span>
-                  </div>
-                  <div
-                    class="ml-2 w-40 origin-left scale-[0.7] overflow-hidden whitespace-nowrap leading-4 text-[#8e8e8e]"
-                  >
-                    系统工程部-软件开发工程师
-                  </div>
-                </div>
-              </div>
-              <div class="mt-2 h-8">
-                <Button class="exit-button2" text @click="logout">
-                  <svg-icon icon-class="logout" size="14px" color="#fff" />
-                  <span>退出系统</span>
-                </Button>
-              </div>
-            </div>
-          </Dialog>
         </div>
       </div>
     </div>
   </div>
 </template>
 <style lang="scss">
-.logout-dialog-mask {
-  align-items: flex-end !important;
-  justify-content: flex-start !important;
+.exit-button-popover {
+  width: 168px;
+  background-color: rgba($color: #1b1b1b, $alpha: 70%);
+  backdrop-filter: blur(4px);
+  border-radius: 4px;
+  box-shadow: 0 4px 4px rgb(0 0 0 / 25%);
 
-  .p-dialog {
-    margin-bottom: 20px !important;
-    margin-left: 210px;
-    background-color: rgba($color: #1b1b1b, $alpha: 70%);
-    border-radius: 4px;
-
-    .p-dialog-header {
-      display: none;
-    }
-
-    .p-dialog-content {
-      padding: 12px !important;
-    }
-
+  .p-popover-content {
     .exit-button2 {
       justify-content: flex-start;
       width: 100% !important;
@@ -335,7 +329,7 @@ const others: Ref<SidebarItem[]> = computed(() => {
 
     &:first-child {
       height: 42px;
-      transform: translateX(50%);
+      transform: translateX(5%);
     }
   }
 }

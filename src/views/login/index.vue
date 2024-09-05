@@ -37,6 +37,11 @@
         >
           验证码
         </label>
+        <i
+          v-show="smsCodeDisabled"
+          class="pi pi-spin pi-spinner-dotted absolute left-1/2 top-5 -ml-3 inline-block transform"
+          style="font-size: 20px; color: var(--PrimaryColor)"
+        ></i>
         <Button
           class="sms-button"
           @click="toggle"
@@ -45,12 +50,12 @@
           :loading="sendLoading"
           :label="isCodeSent ? `${count}s后重试` : '获取验证码'"
         />
-        <Popover ref="op" @hide="hide" class="slide-verify-popover">
-          <div class="flex w-[25rem] flex-col gap-4">
+        <Popover ref="op" class="slide-verify-popover">
+          <div class="flex w-full flex-col gap-4">
             <slide-verify
               :l="42"
               :r="10"
-              :w="400"
+              :w="434"
               :h="155"
               :imgs="verify.imgs"
               slider-text="向右滑动"
@@ -112,9 +117,7 @@ const toggle = (event: MouseEvent) => {
   }
   op.value.toggle(event)
 }
-const hide = () => {
-  console.log('hide')
-}
+
 /**
  * 获取验证码
  */
@@ -183,7 +186,6 @@ const formatPhone = (e: undefined | string) => {
   } else {
     mobile.value = rawPhone.value
   }
-  console.log(mobile.value)
 }
 /**
  * 登录
@@ -213,6 +215,9 @@ onMounted(() => {
 const onSuccess = async () => {
   verify.value.msg = '验证成功'
   await getVerificationCode()
+  setTimeout(() => {
+    op.value.hide()
+  }, 1000)
 }
 
 initVerifyImgs()
@@ -255,8 +260,24 @@ const login = async () => {
     })
 }
 </script>
-
+<style lang="css">
+.slide-verify-popover {
+  left: 8% !important;
+  width: 460px !important;
+  transform: translateY(8px);
+}
+</style>
 <style lang="scss" scoped>
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .bg-login {
   background-image: linear-gradient(
       72.44deg,
@@ -280,12 +301,12 @@ const login = async () => {
     bottom: 8px;
     height: 24px;
     padding: 0;
-    color: #28aef3 !important;
+    color: var(--PrimaryColor) !important;
     background-color: transparent !important;
     border: none !important;
 
     &:hover {
-      color: #38b9fa !important;
+      color: #c9fff8 !important;
     }
 
     &[data-p-disabled='true'] {

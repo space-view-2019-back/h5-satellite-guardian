@@ -7,7 +7,7 @@ const app = useAppStore()
 const route = useRoute()
 const router = useRouter()
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     isExpand: boolean
   }>(),
@@ -101,6 +101,19 @@ const setCurrent = (parent: any, child: any, isJump: boolean) => {
     })
   }
 }
+
+/**
+ * 获取icon颜色
+ */
+const getIconColor = (name: string) => {
+  if (currentItem.value.pName === name) {
+    return '#29282d'
+  } else if (!props.isExpand) {
+    return '#8e8e8e'
+  } else {
+    return '#e7eff9'
+  }
+}
 </script>
 
 <template>
@@ -114,17 +127,15 @@ const setCurrent = (parent: any, child: any, isJump: boolean) => {
         :class="{
           'primary-color': item.name == currentItem.pName,
         }"
-        class="flex h-8 cursor-pointer items-center overflow-hidden rounded-md px-1"
+        class="flex h-8 cursor-pointer items-center overflow-hidden rounded-md px-1 hover:bg-[#8C8C8D]"
         @click="showAnimate(item)"
       >
-        <div class="ml-1">
+        <div class="pl-[12px]">
           <svg-icon
+            class="-translate-x-1/2"
             :icon-class="item.meta.icon"
-            :size="item.iconSize ? item.iconSize : '16px'"
-            :color="item.name == currentItem.pName ? '#29282d' : '#e7eff9'"
-            :style="{
-              transform: `translateX(${item.translateX ? item.translateX : '0'}px)`,
-            }"
+            :size="item.meta?.iconSize || '12px'"
+            :color="getIconColor(item.name)"
           />
         </div>
         <span
@@ -140,7 +151,7 @@ const setCurrent = (parent: any, child: any, isJump: boolean) => {
         <svg-icon
           v-if="item.children && item.children.length > 1"
           icon-class="arrow-top"
-          :size="item.iconSize ? item.iconSize : '16px'"
+          :size="item.meta?.iconSize || '12px'"
           class="mr-1 transition-all duration-300"
           :class="[
             currenLevel1tMenuName == item.name ? 'rotate-0' : 'rotate-180',
