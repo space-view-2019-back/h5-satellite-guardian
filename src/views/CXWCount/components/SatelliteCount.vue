@@ -42,6 +42,9 @@ onMounted(() => {
   window.addEventListener('resize', () => {
     resizeChart()
   })
+
+  // 监听Legend的点击事件
+  handleLegendSelectChange()
 })
 
 const gteCalcTotal = async (query: any) => {
@@ -70,14 +73,18 @@ const gteCalcTotal = async (query: any) => {
       if (index == end) {
         borderRadius = [14, 14, 0, 0]
       }
+      const isSelect = Boolean(Object.keys(LegendSelected.value).length)
       return {
         name: i.keyName,
         data: i.receiveInfoVoList.map((j: any, _i: number) => {
-          if (cuntList[_i]) {
-            cuntList[_i] += j.value
-          } else {
-            cuntList[_i] = j.value
+          if ((isSelect && LegendSelected.value[i.keyName]) || !isSelect) {
+            if (cuntList[_i]) {
+              cuntList[_i] += j.value
+            } else {
+              cuntList[_i] = j.value
+            }
           }
+
           return {
             name: j.name,
             value: j.value,
@@ -87,7 +94,6 @@ const gteCalcTotal = async (query: any) => {
         type: 'bar',
         stack: 'total',
         barMaxWidth: 14,
-        barMinWidth: 14,
         itemStyle: {
           borderRadius: borderRadius,
         },
@@ -102,8 +108,8 @@ const gteCalcTotal = async (query: any) => {
       stack: '', //注意与前面的stack属性不同！！！！
       data: cuntList, //为前面对应数据的总和
       z: -1,
-      barMaxWidth: 1,
-      barMinWidth: 1,
+      barMaxWidth: 14,
+      barMinWidth: 14,
       itemStyle: {
         color: 'transparent',
       },
@@ -207,6 +213,9 @@ const option = {
     icon: 'circle',
     shadowBlur: 0, // 移除阴影效果
     backgroundColor: 'transparent',
+    pageIconColor: '#aaaaaa',
+    pageIconInactiveColor: '#2f4554',
+    scrollDataIndex: 0,
     itemStyle: {
       shadowBlur: 0,
       shadowOffsetY: 0,
@@ -225,6 +234,7 @@ const option = {
     borderColor: 'rgba(000,000,000,0.3)',
     backgroundColor: 'rgba(000,000,000,0.3)',
     formatter: (param: any) => {
+      const isSelect = Boolean(Object.keys(LegendSelected.value).length)
       // 当前选中的tab
       let currentTab = `
           <div  class="text-right"> 
@@ -246,6 +256,11 @@ const option = {
           if (!i.name) {
             return ''
           }
+          if (isSelect) {
+            if (!LegendSelected.value[i.name]) {
+              return ''
+            }
+          }
           return `<div class="flex" > 
                     <div style="padding-left: 19px;  color: #b8c0cc" class="text-right">${i.name} :</div>
                     <div style="color: #b8c0cc" class="text-right flex-1">${i.data[param.dataIndex].value}</div>
@@ -256,6 +271,11 @@ const option = {
 
       // 总数
       const total = option.series.reduce((sum, currentItem) => {
+        if (isSelect) {
+          if (!LegendSelected.value[currentItem.name]) {
+            return sum
+          }
+        }
         // @ts-ignore
         if (currentItem.data[param.dataIndex].value) {
           // @ts-ignore
@@ -278,9 +298,47 @@ const option = {
   series: [],
 }
 const initChart = () => {
+  chart.value?.clear()
   nextTick(() => {
+    option.legend.scrollDataIndex = scrollDataIndex.value
     chart.value.setOption(option)
     chart.value.resize()
+  })
+}
+
+interface LegendSelectedType {
+  [key: string]: boolean
+}
+const LegendSelected = ref<LegendSelectedType>({})
+const scrollDataIndex = ref<number>(0)
+const handleLegendSelectChange = () => {
+  chart.value.on('legendselectchanged', function (params) {
+    LegendSelected.value = params.selected
+    option.legend.selected = params.selected
+
+    // 重新设置总数
+    const cuntList: number[] = []
+    option.xAxis.data.forEach((xName, i) => {
+      option.series.forEach((j) => {
+        if (LegendSelected.value[j.name]) {
+          if (cuntList[i]) {
+            cuntList[i] += j.data[i].value
+          } else {
+            cuntList[i] = j.data[i].value
+          }
+        }
+      })
+    })
+    const cuntIndex = option.series.findIndex((i) => !i.name)
+    if (cuntIndex > -1) {
+      option.series[cuntIndex].data = cuntList
+    }
+    initChart()
+  })
+
+  // 监听 page 事件
+  chart.value.on('legendscroll', function (params) {
+    scrollDataIndex.value = params.scrollDataIndex
   })
 }
 

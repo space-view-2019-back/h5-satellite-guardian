@@ -55,9 +55,18 @@ onMounted(() => {
     if (!data.name) {
       return
     }
+
+    // 重置选中的tab
+    chart.value.clear()
+    LegendSelected.value = {}
+    scrollDataIndex.value = 0
+    option.legend.selected = {}
     option.title.text = data.name
     gteCalcTotal(data)
   })
+
+  // 监听Legend的点击事件
+  handleLegendSelectChange()
 })
 
 const gteCalcTotal = async (data: any) => {
@@ -179,6 +188,9 @@ const option = {
     right: '0',
     width: '60%',
     icon: 'circle',
+    pageIconColor: '#aaaaaa',
+    pageIconInactiveColor: '#2f4554',
+    scrollDataIndex: 0,
     textStyle: {
       color: '#e7eff9',
     },
@@ -193,6 +205,8 @@ const option = {
     borderColor: 'rgba(000,000,000,0.3)',
     backgroundColor: 'rgba(000,000,000,0.3)',
     formatter: (param: any) => {
+      const isSelect = Boolean(Object.keys(LegendSelected.value).length)
+
       // 当前选中的tab
       let currentTab = `
           <div  class="text-right"> 
@@ -215,6 +229,11 @@ const option = {
           if (i.name === param.seriesName) {
             return ','
           }
+          if (isSelect) {
+            if (!LegendSelected.value[i.name]) {
+              return ''
+            }
+          }
           return `<div class="flex" > 
                     <div style="padding-left: 19px; color: #b8c0cc" class="text-right">${i.name} :</div>
                     <div style="color: #b8c0cc" class="text-right flex-1">${i.data[param.dataIndex].value}</div>
@@ -225,6 +244,11 @@ const option = {
 
       // 总数
       const total = option.series.reduce((sum, currentItem) => {
+        if (isSelect) {
+          if (!LegendSelected.value[currentItem.name]) {
+            return sum
+          }
+        }
         // @ts-ignore
         if (currentItem.data[param.dataIndex].value) {
           // @ts-ignore
@@ -285,6 +309,7 @@ const option = {
 const initChart = () => {
   chart.value?.clear()
   nextTick(() => {
+    option.legend.scrollDataIndex = scrollDataIndex.value
     chart.value.setOption(option)
     chart.value?.resize()
   })
@@ -295,6 +320,42 @@ onUnmounted(() => {
   Bus.$off('search-query')
   Bus.$off('changeSatellited')
 })
+
+interface LegendSelectedType {
+  [key: string]: boolean
+}
+const LegendSelected = ref<LegendSelectedType>({})
+const scrollDataIndex = ref<number>(0)
+const handleLegendSelectChange = () => {
+  chart.value.on('legendselectchanged', function (params) {
+    LegendSelected.value = params.selected
+    option.legend.selected = params.selected
+
+    // 重新设置总数
+    const cuntList: number[] = []
+    option.xAxis.data.forEach((xName, i) => {
+      option.series.forEach((j) => {
+        if (LegendSelected.value[j.name]) {
+          if (cuntList[i]) {
+            cuntList[i] += j.data[i].value
+          } else {
+            cuntList[i] = j.data[i].value
+          }
+        }
+      })
+    })
+    const cuntIndex = option.series.findIndex((i) => !i.name)
+    if (cuntIndex > -1) {
+      option.series[cuntIndex].data = cuntList
+    }
+    initChart()
+  })
+
+  // 监听 page 事件
+  chart.value.on('legendscroll', function (params) {
+    scrollDataIndex.value = params.scrollDataIndex
+  })
+}
 </script>
 
 <style scoped lang="scss">
