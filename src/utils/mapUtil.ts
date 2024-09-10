@@ -1,18 +1,26 @@
+// sort-imports-ignore
 import * as L from 'leaflet'
-import { ShipDetails, ShipInfo } from '@/api/sat-ais-handle/types'
+import {
+  AreaShip,
+  DayTotal,
+  ShipDetails,
+  ShipInfo,
+  TrackNode,
+  TransformTrackNode,
+} from '@/api/sat-ais-handle/types'
 import clickedInnerUrl from '@/assets/images/clickedInner.png'
 import clickedOuterUrl from '@/assets/images/clickedOuter.png'
-import GroundEffectShip from '@/assets/images/ship/地翼.png'
-import PleasureCraft from '@/assets/images/ship/娱乐用途船.png'
-import PassengerShip from '@/assets/images/ship/客船.png'
-import Sailboat from '@/assets/images/ship/帆船.png'
-import Tugboat from '@/assets/images/ship/拖船.png'
-import SearchAndRescueShip from '@/assets/images/ship/搜寻救援船.png'
-import OilTanker from '@/assets/images/ship/油轮.png'
-import FishingVessel from '@/assets/images/ship/渔船.png'
-import SpecialPurposeShip from '@/assets/images/ship/特殊类型船.png'
-import CargoShip from '@/assets/images/ship/货船.png'
-import HighSpeedShip from '@/assets/images/ship/高速船.png'
+import GroundEffectShip from '@/assets/images/ship/地翼.svg'
+import PleasureCraft from '@/assets/images/ship/娱乐用途船.svg'
+import PassengerShip from '@/assets/images/ship/客船.svg'
+import Sailboat from '@/assets/images/ship/帆船.svg'
+import Tugboat from '@/assets/images/ship/拖船.svg'
+import SearchAndRescueShip from '@/assets/images/ship/搜寻救援船.svg'
+import OilTanker from '@/assets/images/ship/油轮.svg'
+import FishingVessel from '@/assets/images/ship/渔船.svg'
+import SpecialPurposeShip from '@/assets/images/ship/特殊类型船.svg'
+import CargoShip from '@/assets/images/ship/货船.svg'
+import HighSpeedShip from '@/assets/images/ship/高速船.svg'
 import { BaseMapEnum } from '@/enums/BaseMapEnum'
 import EventBus from '@/utils/eventbus'
 import '@/utils/leaflet.shpfile.js'
@@ -20,13 +28,20 @@ import '@/utils/shp'
 import { useShipTypes } from '@/views/dataPlatform/hooks/useShipTypes'
 import '@geoman-io/leaflet-geoman-free'
 import '@geoman-io/leaflet-geoman-free/dist/leaflet-geoman.css'
+import { bearing } from '@turf/turf'
 import { Map as LMap, TileLayer } from 'leaflet'
 import 'leaflet-bing-layer'
 import 'leaflet-kml'
 import 'leaflet-markers-canvas'
 import 'leaflet-providers/leaflet-providers'
-import 'leaflet/dist/leaflet.css'
 import 'leaflet-rotatedmarker'
+import 'leaflet/dist/leaflet.css'
+import '@/utils/Leaflet.markerplayer'
+import '@/utils/L.LabelTextCollision'
+
+import { useAisStore } from '@/store'
+
+const aisStore = useAisStore()
 
 const shipImages: Record<string, string> = {
   翼地效应船: GroundEffectShip,
@@ -42,7 +57,19 @@ const shipImages: Record<string, string> = {
   渔船: FishingVessel,
 }
 
-const { shipTypeDesc } = useShipTypes()
+const htmlTemplate = (trackNode: TrackNode, shipInfo: ShipDetails) => {
+  return `
+    <div class="custom-mark-table">
+      <div>船名：${shipInfo.shipName || '-'}</div>
+      <div>MMSI：${shipInfo.mmsi || '-'}</div>
+      <div>速度：${trackNode.ss || '-'} 节</div>
+      <div>航迹向：${trackNode.rotationAngle?.toFixed(3) || '-'} 度</div>
+      <div>时间：${trackNode.timestamp || '-'}</div>
+      <div>距离起点距离：${trackNode.distanceFromStartingPoint}</div>
+    </div>
+    `
+}
+const { shipTypeDesc, getShipTypeColor } = useShipTypes()
 
 interface Marker extends L.Marker {
   mmsi: string
@@ -90,7 +117,7 @@ export default class MapUtil {
 
   public map: LMap | null = null
   private baseMapKey: BaseMapEnum = BaseMapEnum.VectorWithLabel
-  private lastDrawLayer: L.Layer | null = null
+  public lastDrawLayer: L.Layer | null = null
   private markersCanvasLayer: L.MarkersCanvas | null = null
   private idMMSIMaps: Map<string, string> = new Map() // id和MMSI的映射关系，判断新传入的数据是否已经存在
   private cacheMarkers: Marker[] = [] // 新传入的数据都会追加到这里，Array<Marker>
@@ -99,15 +126,26 @@ export default class MapUtil {
   private raderMarkerOuter: L.Marker | null = null // 雷达标记2
   private clickedClientX: number = 0 // 鼠标点击的x坐标
   private singleShipMarker: L.Marker | null = null // 通过SearchBar检索的单个船只
+  public trackLayers: L.Layer[] = [] // 船只轨迹
+  private movingMarker: L.Marker | null | any = null // 移动的标记
+  private movingMarkerText: L.Marker | null | any = null // 移动的标记文本
+  private durations: number[] = [] // 移动时长
+  private trackNodesArr: TrackNode[] = [] // 船只轨迹节点
+  // @ts-ignore
+  private labelTextCollision = new L.LabelTextCollision({
+    collisionFlg: true,
+  })
 
   /**
    * 销毁地图
    */
   public destroyMap() {
     if (this.map) {
-      this.lastDrawLayer = null
+      this.removeLastDrawLayer()
       this.clearAisShip()
       this.removeRadar()
+      this.removeMovingMarker()
+      this.removeTrack()
       this.map.remove()
       this.map = null
     }
@@ -122,37 +160,62 @@ export default class MapUtil {
   /**
    * 初始化地图
    * @param containerId 容器id
+   * @param isCollision 是否开启碰撞检测
    * @returns
    */
-  public async initMap(containerId?: string) {
+  public async initMap(containerId?: string, isCollision = false) {
     this.destroyMap()
     if (!this.map) {
       this.map = new LMap(containerId || 'map', {
-        center: [23.024, 114.506], // 地图中心
+        center: [23.024, 100.506], // 地图中心
         zoom: 4, //缩放比列
         maxZoom: 18,
-        minZoom: 2,
+        minZoom: 4,
         layers: [baseMaps[this.baseMapKey]!],
         zoomControl: false, // + - 按钮
         doubleClickZoom: false, // 双击放大
         attributionControl: false, // 右下角leaflet标识
         zoomAnimation: true, // 缩放动画
         preferCanvas: true, // 使用canvas渲染
-        // markerZoomAnimation: false, // 禁用标记缩放动画
+        markerZoomAnimation: false, // 禁用标记缩放动画
+        renderer: isCollision ? this.labelTextCollision : undefined,
       })
+      // 添加比例尺
+      L.control.scale({ position: 'bottomleft' }).addTo(this.map)
       this.map.pm.setLang('zh')
+      this.map.pm.setPathOptions({
+        fillOpacity: 0, // 填充透明度
+      })
       // 监听绘制事件完成
       this.map.on('pm:create', (e) => {
         this.lastDrawLayer = e.layer
+        if (this.lastDrawLayer) {
+          EventBus.$emit('pmCreated', this.lastDrawLayer)
+        }
       })
+
       // 监听地图点击事件
       this.map.on('click', (e) => {
         this.clickedClientX = e.originalEvent.clientX
         this.removeRadar()
       })
+
+      // 组件中监听
+      EventBus.$emit('monitorMap')
     }
     return this.map
   }
+
+  /**
+   * 删除最后一次绘制的图层
+   */
+  public removeLastDrawLayer() {
+    if (this.lastDrawLayer) {
+      this.map!.removeLayer(this.lastDrawLayer)
+      this.lastDrawLayer = null
+    }
+  }
+
   /**
    * 切换底图
    */
@@ -186,10 +249,7 @@ export default class MapUtil {
    * 绘制
    */
   public draw(type: 'Rectangle' | 'Polygon') {
-    if (this.lastDrawLayer) {
-      this.map!.removeLayer(this.lastDrawLayer)
-      this.lastDrawLayer = null
-    }
+    this.removeLastDrawLayer()
     this.map!.pm.enableDraw(type)
   }
   /**
@@ -207,7 +267,7 @@ export default class MapUtil {
           const kmlLayer = new L.KML(kml)
           const isSinglePolygon = MapUtil.isSinglePolygon(kmlLayer.latLngs)
           if (isSinglePolygon) {
-            this.lastDrawLayer && this.map!.removeLayer(this.lastDrawLayer)
+            this.removeLastDrawLayer()
             this.lastDrawLayer = kmlLayer
             this.map?.addLayer(this.lastDrawLayer)
             const bounds = kmlLayer.getBounds()
@@ -220,6 +280,23 @@ export default class MapUtil {
     }
     reader.onerror = (e) => console.log(e)
   }
+
+  /**
+   * 绘制多边形
+   */
+  public drawPolygonByJson(coordinates: [number, number][]) {
+    setTimeout(() => {
+      const latlngs = coordinates.map((item) => [
+        item[1],
+        item[0],
+      ]) as L.LatLngExpression[]
+      console.log(latlngs)
+      const layer = L.polygon(latlngs, { color: '#3388ff', fill: false })
+      layer.addTo(this.map!)
+      this.lastDrawLayer = layer
+    }, 1000)
+  }
+
   /**
    * 加载shp
    */
@@ -234,7 +311,7 @@ export default class MapUtil {
         if (shpfile.getLayers().length > 1) {
           callback(false)
         } else if (shpfile.getLayers().length === 1) {
-          this.lastDrawLayer && this.map!.removeLayer(this.lastDrawLayer)
+          this.removeLastDrawLayer()
           this.lastDrawLayer = shpfile
           this.map?.addLayer(this.lastDrawLayer!)
           const bounds = shpfile.getBounds()
@@ -273,31 +350,62 @@ export default class MapUtil {
     })
   }
   /**
+   * 批量添加每日统计的船
+   */
+  public addDailyShip(list: DayTotal[]) {
+    this.clearAisShip()
+    this.addAisShip(list, [-180, -90, 180, 90], aisStore.lastShipFilter)
+  }
+  /**
    * 批量添加船舶
    */
-  public addAisShip(shipList: ShipInfo[], options?: any) {
+  public addAisShip(
+    shipList: Array<ShipInfo> | Array<DayTotal>,
+    bbox: number[],
+    currentShipFilter: AreaShip
+  ) {
     if (!this.markersCanvasLayer) {
       this.markersCanvasLayer = new L.MarkersCanvas()
       this.markersCanvasLayer.addTo(this.map!)
     }
 
     const shipListMaps = new Map()
-    shipList.forEach((item: ShipInfo) => {
+    shipList.forEach((item) => {
       shipListMaps.set(item.mmsi, true)
     })
-    // 删除地图中不在shipList中的marker
+
+    // toBeDeledMarkers为即将删除的点
     const toBeDeledMarkers: Marker[] = []
+    let isChangeFilter = false
+    if (
+      JSON.stringify(currentShipFilter) ===
+      JSON.stringify(aisStore.lastShipFilter)
+    ) {
+      isChangeFilter = false
+    } else {
+      isChangeFilter = true
+      aisStore.setLastShipFilter(currentShipFilter)
+    }
     this.cacheMarkers.forEach((item) => {
-      if (!shipListMaps.has(item.mmsi)) {
-        toBeDeledMarkers.push(item)
-        this.idMMSIMaps.delete(item.mmsi)
+      if (isChangeFilter) {
+        // 删除之前的数据
+        if (!shipListMaps.has(item.mmsi)) {
+          toBeDeledMarkers.push(item)
+          this.idMMSIMaps.delete(item.mmsi)
+        }
+      } else {
+        // 删除不在bbox范围内的点
+        if (!this.isMarkerInBBox(item, bbox)) {
+          toBeDeledMarkers.push(item)
+          this.idMMSIMaps.delete(item.mmsi)
+        }
       }
     })
     this.markersCanvasLayer.removeMarkers(toBeDeledMarkers)
 
     // 添加不在地图中的marker
     const toBeAddedMarkers: Marker[] = []
-    shipList.forEach((item: ShipInfo) => {
+    shipList.forEach((item) => {
       if (this.idMMSIMaps.has(item.mmsi)) {
         // 如果已经加载，直接忽视
         return
@@ -306,9 +414,11 @@ export default class MapUtil {
         const marker = L.marker([item.lat, item.lng], {
           title: item.mmsi,
           icon: L.icon({
-            iconUrl: shipImages[shipTypeDesc(Number(item.st))] || CargoShip,
-            iconSize: [14, 18],
-            iconAnchor: [7, 9],
+            iconUrl: item?.st
+              ? shipImages[shipTypeDesc(Number(item.st))]
+              : CargoShip,
+            iconSize: [12, 16],
+            iconAnchor: [6, 8],
             rotationAngle: item.td || 0,
           } as L.IconOptions & { rotationAngle: number }),
         }) as Marker
@@ -324,7 +434,6 @@ export default class MapUtil {
         //   marker.closeTooltip();
         // });
         marker.on('click', (e) => {
-          console.log(e)
           if (!marker.mmsi) return
           setTimeout(() => {
             this.addRadar(item.lat, item.lng)
@@ -361,10 +470,10 @@ export default class MapUtil {
     // 单船检索结果只保留一个，每次添加删除之前的
     this.removeSingleShip()
 
-    const {mmsi,st, td} = shipDetails
+    const { mmsi, st, td } = shipDetails
     const lat = 24.35
     const lng = 120.5
-    if(!mmsi || !lat || !lng) return
+    if (!mmsi || !lat || !lng) return
     const marker = L.marker([lat, lng], {
       title: mmsi,
       rotationAngle: td || 90,
@@ -395,7 +504,7 @@ export default class MapUtil {
       })
     }
 
-    marker.on('click', (e) => {
+    marker.on('click', () => {
       this.addRadar(lat, lng)
       setTimeout(() => {
         clickEvent()
@@ -403,7 +512,7 @@ export default class MapUtil {
     })
     this.singleShipMarker = marker
     this.map?.flyTo([lat, lng], 10, {
-      duration: 1.5
+      duration: 1.5,
     })
     this.singleShipMarker.addTo(this.map!)
     this.addRadar(lat, lng)
@@ -414,7 +523,7 @@ export default class MapUtil {
   /**
    * 删除单船
    */
-  public removeSingleShip () {
+  public removeSingleShip() {
     if (this.singleShipMarker) {
       this.singleShipMarker.remove()
       this.singleShipMarker = null
@@ -512,5 +621,262 @@ export default class MapUtil {
       cancelAnimationFrame(this.raderAnimationId)
       this.raderAnimationId = null
     }
+  }
+  /**
+   * 绘制轨迹
+   */
+  public drawTrack(
+    nodeList: TransformTrackNode[],
+    trackNodesArr: TrackNode[],
+    shipInfo: ShipDetails
+  ) {
+    this.removeTrack()
+    this.trackNodesArr = trackNodesArr
+    // 存储碰撞检测的时间点
+    const layerGroup = L.featureGroup().addTo(this.map!)
+    this.trackLayers.push(layerGroup)
+
+    nodeList.forEach((e, pIndex) => {
+      const latlngs: L.LatLngExpression[] = e.list.map((item) => [
+        item.lat,
+        item.lon,
+      ])
+      e.list.forEach((v, i) => {
+        if (pIndex > 0 && i === 0) {
+          // 与上一条线的终点重复，不重复绘制
+          return
+        }
+        if (!v.lat || !v.lon) {
+          return
+        }
+
+        // 1.轨迹点（方向箭头图标点）
+        const rotationAngle = i < e.list.length - 1 ? v.rotationAngle : v.td
+        const marker = L.marker([v.lat, v.lon], {
+          icon: L.icon({
+            iconUrl: shipImages[shipTypeDesc(shipInfo.shipType)] || CargoShip,
+            iconSize: [14, 14],
+            iconAnchor: [7, 7],
+          }),
+          rotationAngle: rotationAngle,
+        } as L.MarkerOptions & { rotationAngle: number }) as Marker
+        // marker.bindTooltip(v.timestamp).isPopupOpen()
+        const html = htmlTemplate(v, shipInfo)
+        marker.bindTooltip(html, {
+          className: 'custom-mark',
+        })
+        marker.addTo(this.map!)
+        this.trackLayers.push(marker)
+
+        // 2.碰撞检测的时间点
+        const latlng = L.latLng(v.lat, v.lon)
+        const markerText = L.circleMarker(latlng, {
+          radius: 0,
+          opacity: 0,
+          text: v.timestamp.toString(),
+          textStyle: {
+            stroke: true,
+            strokeColor: '#000',
+            color: '#fff',
+            font: '12px Arial',
+            offsetX: 10,
+            offsetY: 10,
+          },
+        } as L.CircleMarkerOptions & { text: string; textStyle: any })
+        layerGroup.addLayer(markerText)
+      })
+      // 3.轨迹线
+      const polyline = L.polyline(latlngs, {
+        color: getShipTypeColor(shipInfo.shipType),
+        dashArray: e.isDash ? '10, 10' : undefined,
+      }).addTo(this.map!)
+      this.trackLayers.push(polyline)
+    })
+    // 计算所有 trackLayers 的地理边界
+    const bounds = L.latLngBounds([])
+
+    this.trackLayers.forEach((layer) => {
+      if (layer instanceof L.Marker) {
+        bounds.extend(layer.getLatLng())
+      } else if (layer instanceof L.Polyline) {
+        bounds.extend(layer.getBounds())
+      }
+    })
+
+    // 缩放地图以适应所有轨迹和标记
+    this.map!.fitBounds(bounds, {
+      padding: [80, 80],
+      duration: 1.5,
+    })
+
+    /**
+     * 添加移动的标记
+     */
+    this.removeMovingMarker()
+    const latlngs = trackNodesArr.map((e) => {
+      return {
+        latlng: [e.lat, e.lon],
+      }
+    })
+    const lastNode = trackNodesArr[trackNodesArr.length - 1]
+    const totalTime = lastNode.diffInSecondsFromStart!
+    const expectTotalTime = 120 * 1000 // 预期2分钟走完
+    const k = expectTotalTime / totalTime
+    this.durations = trackNodesArr
+      .map((e) => e.timeToNextPoint! * k)
+      .slice(0, -1)
+    const initAngle = trackNodesArr[0].rotationAngle
+    this.movingMarker = L.markerPlayer(latlngs, this.durations, {
+      icon: L.icon({
+        iconUrl: FishingVessel,
+        iconSize: [24, 24],
+        iconAnchor: [12, 12],
+      }),
+      rotationAngle: initAngle,
+      zIndexOffset: 1000,
+    }).addTo(this.map)
+    if (shipInfo.shipName) {
+      this.movingMarkerText = L.markerPlayer(latlngs, this.durations, {
+        icon: L.divIcon({
+          html: `<div>${shipInfo.shipName}</div>`,
+          className: 'my-div-icon', // 自定义样式类
+          iconSize: [180, 40], // 图标的尺寸
+          iconAnchor: [20, 40], // 图标的锚点
+        }),
+        zIndexOffset: 1000,
+      }).addTo(this.map)
+    }
+
+    this.movingMarker!.on('segmentend', ({ index }: { index: number }) => {
+      if (index < trackNodesArr.length - 1) {
+        const rotationAngle = trackNodesArr[index + 1].rotationAngle
+        this.movingMarker.setRotationAngle(rotationAngle)
+      } else {
+        const td =
+          trackNodesArr[index].td || trackNodesArr[index - 1].rotationAngle
+        this.movingMarker.setRotationAngle(td)
+      }
+    })
+    this.movingMarker!.on(
+      'progresschange',
+      ({
+        progress,
+        currentIndex,
+      }: {
+        progress: number
+        currentIndex: number
+      }) => {
+        aisStore.setTimeProgress(progress)
+        aisStore.setCurrentIndex(currentIndex)
+      }
+    )
+    this.movingMarker!.on('end', () => {
+      EventBus.$emit('handleIsPaly', false)
+    })
+    this.movingMarker!.on('start', () => {
+      this.movingMarker.setRotationAngle(initAngle)
+    })
+  }
+
+  /**
+   * 控制轨迹播放、暂停、速度
+   */
+  public controlTrack(callback: Function) {
+    this.movingMarker && callback(this.movingMarker)
+    this.movingMarkerText && callback(this.movingMarkerText)
+  }
+  public changeProgress(value: number) {
+    this.movingMarkerText?.setProgress(value)
+    if (this.movingMarker) {
+      this.movingMarker.setProgress(value)
+      const index = this.movingMarker._currentIndexInSetProgress
+      const angle = this.trackNodesArr[index].rotationAngle
+      this.movingMarker.setRotationAngle(angle)
+      return this.movingMarker.getProgress()
+    }
+  }
+  public updateDurations(speed: number) {
+    if (!this.movingMarker) {
+      return // 没有移动标记时，无需更新
+    }
+
+    this.movingMarker.setSpeed(speed)
+    this.movingMarkerText?.setSpeed(speed)
+  }
+
+  /**
+   * 删除轨迹
+   */
+  public removeTrack() {
+    this.trackLayers.forEach((layer) => {
+      layer.remove()
+    })
+    this.trackLayers = []
+    this.durations = []
+    this.trackNodesArr = []
+  }
+
+  /**
+   * 删除移动的船
+   */
+  public removeMovingMarker() {
+    if (this.movingMarker) {
+      this.movingMarker.remove()
+      this.movingMarkerText?.remove()
+      this.movingMarker = null
+      this.movingMarkerText = null
+    }
+  }
+
+  /**
+   * 地图分块
+   * bbox 西南东北位置
+   */
+  public static divideBBox(bbox: number[]): number[][] {
+    const rows: number = 2
+    const cols: number = 4
+
+    const [west, south, east, north] = bbox
+
+    const latStep = (north - south) / rows // 每个子区域的纬度跨度
+    const lngStep = (east - west) / cols // 每个子区域的经度跨度
+
+    const subBBoxes: number[][] = []
+
+    for (let row = 0; row < rows; row++) {
+      for (let col = 0; col < cols; col++) {
+        const subWest = west + col * lngStep
+        const subEast = subWest + lngStep
+        const subSouth = south + row * latStep
+        const subNorth = subSouth + latStep
+
+        subBBoxes.push([subWest, subSouth, subEast, subNorth])
+      }
+    }
+
+    return subBBoxes
+  }
+
+  // 检查 Marker 是否在 bbox 内
+  public isMarkerInBBox(marker: L.Marker, bbox: number[]): boolean {
+    const { lat, lng } = marker.getLatLng()
+    const [west, south, east, north] = bbox
+
+    // 判断纬度和经度是否在 bbox 的范围内
+    return lng >= west && lng <= east && lat >= south && lat <= north
+  }
+
+  /**
+   * 计算坐标点之间距离
+   */
+  public static getDistance(from: L.LatLng, to: L.LatLng) {
+    return from.distanceTo(to)
+  }
+
+  /**
+   * 计算坐标点之间角度
+   */
+  public static getBearing(from: L.LatLng, to: L.LatLng) {
+    return bearing([from.lng, from.lat], [to.lng, to.lat])
   }
 }

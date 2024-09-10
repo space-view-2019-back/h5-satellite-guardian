@@ -1,5 +1,7 @@
 <template>
   <div>
+    <ConfirmDialog class="loading-dialog" />
+
     <Dialog
       v-model:visible="visible"
       :modal="false"
@@ -42,9 +44,14 @@
           <div class="rounded-xl bg-[#262626] px-4 py-3">
             <div class="mb-4 flex h-8 items-center justify-between">
               <span class="w-20">当前状态</span>
-              <Button label="轨迹查询" class="round-button" unstyled />
+              <Button
+                label="轨迹查询"
+                @click="searchTrack"
+                class="round-button"
+                unstyled
+              />
             </div>
-            <div class="mb-3 flex h-7">
+            <div class="mb-3 flex">
               <div class="w-1/2">
                 <p class="inline-block scale-90 text-[#727272]">起点</p>
                 <p class="ml-px text-[#C7C5C5]">-</p>
@@ -89,8 +96,8 @@
               </div>
               <div class="rounded-px h-5 w-px bg-[#565656]"></div>
               <div class="flex w-1/3 flex-col items-end">
-                <p class="inline-block scale-90 text-[#727272]">MMSI</p>
-                <p class="ml-px text-[#C7C5C5]">{{ shipInfo.mmsi }}</p>
+                <p class="inline-block scale-90 text-[#727272]">IMO</p>
+                <p class="ml-px text-[#C7C5C5]">{{ shipInfo.imo }}</p>
               </div>
             </div>
           </div>
@@ -148,14 +155,27 @@
 
 <script lang="ts" setup>
 import AisAPI from '@/api/sat-ais-handle/AisAPI'
-import { ShipDetails, ShipInfo } from '@/api/sat-ais-handle/types'
+import {
+  ShipDetails,
+  ShipInfo,
+  TrackNode,
+  TransformTrackNode,
+} from '@/api/sat-ais-handle/types'
 import FerryProgress from '@/components/FerryProgress/index.vue'
 import SvgIcon from '@/components/SvgIcon/index.vue'
+import { useAisStore } from '@/store'
 import EventBus from '@/utils/eventbus'
+import MapUtil from '@/utils/mapUtil'
+import ToastUtil from '@/utils/toastUtil'
+import dayjs from 'dayjs'
+import { LatLng } from 'leaflet'
+import { useConfirm } from 'primevue/useconfirm'
 
 import { useShipTypes } from '../hooks/useShipTypes'
 
 const { idShipLabelMap, shipTypeDesc } = useShipTypes()
+const aisStore = useAisStore()
+const confirm = useConfirm()
 
 const getIconClass = computed(() => {
   const { shipType } = shipInfo.value
@@ -195,7 +215,7 @@ const shipInfoMeta = {
   id: '',
   mmsi: '-',
   imo: '-',
-  shipName: '-',
+  shipName: '',
   callSign: '-',
   shipType: 0,
   length: '-',
@@ -227,6 +247,145 @@ const getShipinfo = async (baseInfo: ShipInfo) => {
   } finally {
     getShipinfoLoading.value = false
   }
+}
+
+/**
+ * 轨迹查询
+ */
+const searchTrack = async () => {
+  const { mmsi } = shipInfo.value
+  if (!mmsi) {
+    return
+  }
+  const startDate = dayjs().subtract(30, 'day').format('YYYY-MM-DD HH:mm:ss')
+  const endDate = dayjs().format('YYYY-MM-DD HH:mm:ss')
+
+  // loading
+  confirm.require({
+    message: '数据加载中...',
+    header: '',
+    icon: 'pi pi-spin pi-spinner-dotted',
+  })
+
+  const { status, info } = await AisAPI.searchTrack(mmsi, startDate, endDate)
+  if (status) {
+    if (info.length < 2) {
+      ToastUtil.info('轨迹线段过短，无法绘制轨迹')
+      confirm.close()
+      return
+    }
+    // 现保存当前视角，便于删除轨迹之后，恢复视角
+    const { lat, lng } = MapUtil.instance().map!.getCenter()
+    const zoom = MapUtil.instance().map!.getZoom()
+    aisStore.setCenter(new LatLng(lat, lng))
+    aisStore.setZoom(zoom)
+
+    const { groupedData, trackNodesArr } = handleTrackNodes(info)
+    visible.value = false
+    EventBus.$emit('closeAll')
+    EventBus.$emit('showTrackBar', true)
+    MapUtil.instance().initMap('map', true)
+    try {
+      MapUtil.instance().drawTrack(groupedData, trackNodesArr, shipInfo.value)
+      confirm.close()
+    } catch (error) {
+      MapUtil.instance().initMap('map', false)
+      confirm.close()
+    }
+  }
+}
+
+/**
+ * 转换数据
+ */
+const handleTrackNodes = (data: TrackNode[]) => {
+  if (data.length === 0)
+    return {
+      groupedData: [],
+      trackNodesArr: [],
+    } // 如果数据为空，直接返回
+  const trackNodesArr: TrackNode[] = []
+  const startTimestamp = dayjs(data[0].timestamp)
+  const startLatLng = L.latLng(data[0].lat, data[0].lon)
+
+  const calculateNauticalMile = (distanceMeter: number) =>
+    ((distanceMeter / 1000) * 0.53996 || 0).toFixed(2) + '海里'
+
+  for (let i = 0; i < data.length; i++) {
+    const e = data[i]
+    if (!e.lat || !e.lon) continue
+    const currentLatLng = L.latLng(e.lat, e.lon)
+    e.diffInSecondsFromStart = dayjs(e.timestamp).diff(startTimestamp, 'second')
+    const distanceFromStart = MapUtil.getDistance(startLatLng, currentLatLng)
+    e.distanceFromStartingPoint = calculateNauticalMile(distanceFromStart)
+
+    if (i < data.length - 1) {
+      const next = data[i + 1]
+      const nextLatLng = L.latLng(next.lat, next.lon)
+      const diffInSeconds = dayjs(next.timestamp).diff(
+        dayjs(e.timestamp),
+        'second'
+      )
+      e.timeToNextPoint = diffInSeconds
+      e.isDashToNextPoint = diffInSeconds > 24 * 60 * 60
+
+      e.rotationAngle = MapUtil.getBearing(currentLatLng, nextLatLng)
+      e.distanceToNextPoint = MapUtil.getDistance(
+        L.latLng(e.lat, e.lon),
+        L.latLng(data[i + 1].lat, data[i + 1].lon)
+      )
+      if (e.distanceToNextPoint === 0) {
+        e.lat += 0.00001 * Math.random()
+        e.lon += 0.00001 * Math.random()
+        e.distanceToNextPoint = MapUtil.getDistance(
+          L.latLng(e.lat, e.lon),
+          L.latLng(data[i + 1].lat, data[i + 1].lon)
+        )
+      }
+
+      // 计算速度，单位m/s
+      if (diffInSeconds > 0) {
+        e.speedToNextPoint = e.distanceToNextPoint / diffInSeconds
+      } else {
+        e.speedToNextPoint = 1 // 防止除以零
+      }
+    }
+
+    trackNodesArr.push(e)
+  }
+  useAisStore().setTrackNodesArr(trackNodesArr)
+
+  // 按照isDash分组
+  const groupedData = groupByIsDash(trackNodesArr)
+  return { groupedData, trackNodesArr }
+}
+
+const groupByIsDash = (data: TrackNode[]) => {
+  const result: TransformTrackNode[] = []
+  let currentGroup: TransformTrackNode | null = null
+
+  data.forEach((item) => {
+    if (!currentGroup || currentGroup.isDash !== item.isDashToNextPoint) {
+      // 如果没有当前组或当前组的isDash与当前item的isDash不同，开始一个新组
+      currentGroup = {
+        isDash: item.isDashToNextPoint as boolean,
+        list: [],
+      }
+      result.push(currentGroup)
+    }
+    // 将当前item添加到当前组
+    currentGroup.list.push(item)
+  })
+
+  result.forEach((item, index) => {
+    if (index > 0) {
+      const preItemList = result[index - 1].list
+      const lastItem = { ...preItemList[preItemList.length - 1] }
+      lastItem.isDashToNextPoint = item.list[0].isDashToNextPoint
+      item.list.unshift(lastItem)
+    }
+  })
+  return result
 }
 
 onMounted(() => {

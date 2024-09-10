@@ -38,49 +38,6 @@ export const constantRoutes: RouteRecordRaw[] = [
     meta: { hidden: true },
     children: [],
   },
-  // {
-  //   path: '/',
-  //   name: '/',
-  //   component: Layout,
-  //   redirect: '/telemetry',
-  //   children: [
-  //     {
-  //       path: 'dashboard',
-  //       component: () => import('@/views/dashboard/index.vue'),
-  //       name: 'Dashboard',
-  //       meta: {
-  //         title: 'dashboard',
-  //         icon: 'homepage',
-  //         affix: true,
-  //         keepAlive: true,
-  //       },
-  //     },
-  //     {
-  //       path: 'realTimeTelemetry',
-  //       name: 'realTimeTelemetry',
-  //       component: () =>
-  //         import('@/views/telemetry/realTimeTelemetry/index.vue'),
-  //       meta: { hidden: true },
-  //     },
-  //     {
-  //       path: 'dataPlatform',
-  //       name: 'dataPlatform',
-  //       component: () => import('@/views/dataPlatform/index.vue'),
-  //       meta: {
-  //         title: '数据平台',
-  //         icon: 'homepage',
-  //         affix: true,
-  //         keepAlive: true,
-  //         isDataPlatform: true,
-  //       },
-  //     },
-  //     {
-  //       path: '404',
-  //       component: () => import('@/views/error-page/404.vue'),
-  //       meta: { hidden: true },
-  //     },
-  //   ],
-  // },
 ]
 
 /**

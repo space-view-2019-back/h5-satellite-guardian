@@ -13,4 +13,5 @@ export * from './modules/theme'
 export * from './modules/permission'
 export * from './modules/user'
 export * from './modules/webSocketStore'
+export * from './modules/ais'
 export { store }

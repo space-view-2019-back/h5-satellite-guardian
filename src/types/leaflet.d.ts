@@ -81,4 +81,8 @@ declare module 'leaflet' {
     removeMarker(marker: L.Marker): void
     removeMarkers(markers: L.Marker[]): void
   }
+
+  class LabelTextCollision extends L.Canvas {
+    constructor(options: { collisionFlg?: boolean })
+  }
 }

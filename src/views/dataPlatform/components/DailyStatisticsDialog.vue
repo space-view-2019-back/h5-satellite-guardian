@@ -1,5 +1,7 @@
 <template>
   <div>
+    <ConfirmDialog class="loading-dialog" />
+
     <Dialog
       v-model:visible="visible"
       :modal="false"
@@ -37,29 +39,31 @@
       </template>
       <template #default>
         <div class="flex flex-col gap-3 rounded-xl bg-[#262626] px-4 py-3">
-          <div class="flex h-8 items-center justify-between">
+          <div
+            class="flex h-8 items-center justify-between"
+            :class="{ 'animate__animated animate__shakeX': animate }"
+          >
             <span class="w-20">选择卫星</span>
-            <Select
-              v-model="selectedCity"
-              :options="cities"
-              optionLabel="name"
+            <TreeSelect
+              :options="satelliteOptions"
+              v-model="selectedValue"
+              selectionMode="single"
+              class="daily-statistics-tree-select ml-1 w-48 flex-1"
               placeholder="请选择卫星"
-              class="ml-1 flex-1"
             />
           </div>
           <div class="flex h-8 items-center justify-between">
-            <span class="w-20">统计时间(天)</span>
-            <InputNumber
+            <span class="w-20">日期</span>
+            <DatePicker
+              :invalid="!date"
               class="ml-1 h-7 flex-1"
-              v-model="value2"
-              :useGrouping="false"
-              fluid
+              v-model="date"
             />
           </div>
           <div class="flex h-8 items-center justify-between">
-            <Button class="second" label="前一天" />
-            <Button class="second" label="后一天" />
-            <Button class="primary" label="查询" />
+            <Button class="second" @click="adjustDay(-1)" label="前一天" />
+            <Button class="second" @click="adjustDay(1)" label="后一天" />
+            <Button class="primary" @click="queryShip" label="查询" />
           </div>
         </div>
       </template>
@@ -68,8 +72,18 @@
 </template>
 
 <script lang="ts" setup>
+import AisAPI from '@/api/sat-ais-handle/AisAPI'
 import SvgIcon from '@/components/SvgIcon/index.vue'
+import { useAisStore, useAppStore } from '@/store'
 import EventBus from '@/utils/eventbus'
+import MapUtil from '@/utils/mapUtil'
+import ToastUtil from '@/utils/toastUtil'
+import dayjs from 'dayjs'
+import { useConfirm } from 'primevue/useconfirm'
+
+const app = useAppStore()
+const ais = useAisStore()
+const confirm = useConfirm()
 
 const dialogPtOptions = {
   mask: {
@@ -77,30 +91,111 @@ const dialogPtOptions = {
   },
 }
 const visible = ref(false)
+/**
+ * 卫星列表tree
+ */
+const selectedValue = ref<Record<string, boolean>>()
+const satelliteOptions = computed(() => {
+  return app.aisSatelliteGroupCascader.map((e) => {
+    return {
+      label: e.label,
+      key: e.key,
+      selectable: false,
+      children: e.children.map((item) => {
+        return {
+          label: item.label,
+          key: item.key,
+          selectable: true,
+        }
+      }),
+    }
+  })
+})
+const animate = ref(false)
+const queryShip = async () => {
+  // 条件校验
+  if (!selectedValue.value || Object.keys(selectedValue.value).length === 0) {
+    animate.value = true
+    setTimeout(() => {
+      animate.value = false
+    }, 1000)
+    return
+  }
 
-const selectedCity = ref()
-const cities = ref([
-  { name: 'New York', code: 'NY' },
-  { name: 'Rome', code: 'RM' },
-  { name: 'London', code: 'LDN' },
-  { name: 'Istanbul', code: 'IST' },
-  { name: 'Paris', code: 'PRS' },
-])
+  // 只能查询过去的时间
+  if (date.value > new Date()) {
+    ToastUtil.error('不能查询未来的数据')
+    return
+  }
+
+  const dateString = dayjs(date.value).format('YYYY-MM-DD')
+  const satelliteId = Object.keys(selectedValue.value)[0].split('@')[1]
+
+  confirm.require({
+    message: '数据加载中...',
+    header: '',
+    icon: 'pi pi-spin pi-spinner-dotted',
+  })
+
+  try {
+    const { status, info } = await AisAPI.dayTotal(satelliteId, dateString)
+    if (status) {
+      if (info.length === 0) {
+        ToastUtil.info('没有查询到船舶')
+      }
+      ais.setDailyStatisticsShipCount(info.length)
+      MapUtil.instance().addDailyShip(info)
+    }
+  } finally {
+    confirm.close()
+  }
+}
+
+const date = ref(new Date())
+// 调整天
+const adjustDay = (day: number) => {
+  const currentDateInSeconds = Math.floor(date.value.getTime() / 1000)
+  let newTimestamp = currentDateInSeconds + day * 60 * 60 * 24
+  if (newTimestamp > Math.floor(Date.now() / 1000)) {
+    ToastUtil.error('不能查询未来的数据')
+    return
+  } else {
+    date.value = new Date(newTimestamp * 1000)
+  }
+  queryShip()
+}
+
 const closeDialog = () => {
   visible.value = false
   EventBus.$emit('closeAll')
 }
 
-const value2 = ref(10)
-
 onMounted(() => {
   EventBus.$on('handleDataset', (val: boolean) => {
-    visible.value = val
+    if (val) {
+      const trackLayers = MapUtil.instance().trackLayers
+      // 打开时，如果当前在轨迹显示视图中，要关闭轨迹条
+      if (trackLayers.length > 0) {
+        EventBus.$emit('showTrackBar', false)
+      }
+    }
+    nextTick(() => {
+      visible.value = val
+    })
+  })
+  EventBus.$on('queryShip', () => {
+    visible.value = true
+    nextTick(queryShip)
   })
 })
 
 onBeforeUnmount(() => {
   EventBus.$off('handleDataset')
+  EventBus.$off('queryShip')
+})
+
+watchEffect(() => {
+  ais.setIsDailyStatistics(visible.value)
 })
 </script>
 <style lang="scss">
@@ -143,6 +238,10 @@ onBeforeUnmount(() => {
             }
           }
         }
+      }
+
+      .daily-statistics-tree-select {
+        border-radius: unset;
       }
     }
   }

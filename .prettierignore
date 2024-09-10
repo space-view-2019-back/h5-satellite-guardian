@@ -8,5 +8,4 @@ public
 *.md
 
 src/assets
-src/utils/mapUtil.ts
 stats.html

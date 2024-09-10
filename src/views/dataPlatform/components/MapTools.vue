@@ -90,7 +90,10 @@ const isShowTrackBar = ref(false)
 onMounted(() => {
   EventBus.$on('closeAll', () => {
     toolList.value.forEach((e) => {
-      e.active = false
+      if (e.active) {
+        e.active = false
+        EventBus.$emit(e.eventName, false)
+      }
     })
   })
   EventBus.$on('showTrackBar', (val: boolean) => {
@@ -100,6 +103,7 @@ onMounted(() => {
 
 onBeforeMount(() => {
   EventBus.$off('closeAll')
+  EventBus.$off('showTrackBar')
 })
 </script>
 

@@ -1,4 +1,6 @@
 <template>
+  <ConfirmDialog class="loading-dialog" />
+
   <!-- 右上角工具集 -->
   <ul
     class="pointer-events-auto absolute right-4 top-36 z-10 flex flex-col rounded-xl bg-[#1A1A1A] bg-opacity-80 p-2"
@@ -6,11 +8,11 @@
     <li
       class="mb-2 flex h-auto w-7 flex-col items-center justify-center rounded"
       placeholder="Left"
-      v-tooltip.left="`目前，我们正在监测${shipTotal}艘船只`"
+      v-tooltip.left="`目前，我们正在监测${ais.shipCount}艘船只`"
     >
       <svg-icon icon-class="north" color="#c7c5c5" />
       <span class="text-customGray mt-1 scale-90">
-        {{ formatNumber(shipTotal) }}
+        {{ formatNumber(ais.shipCount) }}
       </span>
     </li>
     <li
@@ -58,21 +60,21 @@
     <li>{{ mousePosition.longitude }}</li>
     <li>{{ mousePosition.latitude }}</li>
   </ul>
-  <!-- 测试按钮 -->
-  <!-- <div
-    class="pointer-events-auto absolute bottom-[120px] right-2 z-10 flex flex-col items-end gap-2 text-[#C7C5C5]"
-  >
-    <Button @click="addTest" label="加船" />
-    <Button @click="delTest" label="删船" />
-  </div> -->
 </template>
 
 <script lang="ts" setup>
 import AisAPI from '@/api/sat-ais-handle/AisAPI'
-import { ShipInfo } from '@/api/sat-ais-handle/types'
+import { AreaShip } from '@/api/sat-ais-handle/types'
 import SvgIcon from '@/components/SvgIcon/index.vue'
+import { useAisStore } from '@/store'
+import EventBus from '@/utils/eventbus'
 import MapUtil from '@/utils/mapUtil'
+import ToastUtil from '@/utils/toastUtil'
 import { debounce } from 'lodash-es'
+import { useConfirm } from 'primevue/useconfirm'
+
+const ais = useAisStore()
+const confirm = useConfirm()
 
 /**
  * 切换全屏
@@ -102,16 +104,18 @@ const mousePosition = ref({
 /**
  * 监听地图
  */
-const monitorMapZoom = () => {
+const monitorMap = () => {
   if (MapUtil.instance().map) {
     // 监听地图缩放
     MapUtil.instance().map!.on('zoomend', (e) => {
       zoom.value = e.target.getZoom()
-      handleShipEvent()
+      if (ais.lastShipFilter.geom) return
+      handleShipEvent(ais.lastShipFilter)
     })
     // 地图平移
     MapUtil.instance().map!.on('moveend', () => {
-      handleShipEvent()
+      if (ais.lastShipFilter.geom) return
+      handleShipEvent(ais.lastShipFilter)
     })
     // 监听鼠标移动
     MapUtil.instance().map!.on('mousemove', (e) => {
@@ -125,56 +129,123 @@ const monitorMapZoom = () => {
     })
   } else {
     setTimeout(() => {
-      monitorMapZoom()
+      monitorMap()
     }, 500)
   }
 }
-onMounted(monitorMapZoom)
+onMounted(() => {
+  monitorMap()
+  EventBus.$on('monitorMap', () => {
+    monitorMap()
+    handleShipEvent(ais.lastShipFilter)
+  })
+  EventBus.$on('handleShipEvent', () => {
+    ais.setDailyStatisticsShipCount(0)
+    MapUtil.instance().clearAisShip()
+    handleShipEvent(ais.lastShipFilter)
+  })
+})
+onBeforeUnmount(() => {
+  EventBus.$off('monitorMap')
+  EventBus.$off('handleShipEvent')
+})
 
 /**
  * 添加船舶
+ * query为过滤面板中的数据
  */
-const handleShipEvent = debounce(async () => {
-  const bounds = MapUtil.instance().map!.getBounds()
-  const bbox = [
-    bounds.getWest(),
-    bounds.getSouth(),
-    bounds.getEast(),
-    bounds.getNorth(),
-  ]
-  const ldPoint: [number, number] = [bounds.getWest(), bounds.getSouth()]
-  const ruPoint: [number, number] = [bounds.getEast(), bounds.getNorth()]
-  await addShip(ldPoint, ruPoint, zoom.value)
-}, 300)
+const handleShipEvent = debounce(
+  async (filter: AreaShip) => {
+    // 在查看轨迹或使用日常统计时，不能从这里添加船舶
+    if (
+      MapUtil.instance().trackLayers.length > 0 ||
+      (ais.isDailyStatistics && ais.dailyStatisticsShipCount !== null)
+    ) {
+      return
+    }
+    const bounds = MapUtil.instance().map!.getBounds()
+    const bbox = [
+      bounds.getWest(),
+      bounds.getSouth(),
+      bounds.getEast(),
+      bounds.getNorth(),
+    ]
+    if (filter.geom) {
+      // loading
+      confirm.require({
+        message: '数据加载中...',
+        header: '',
+        icon: 'pi pi-spin pi-spinner-dotted',
+      })
 
-function getRandomInRange(min: number, max: number) {
-  return Math.floor(Math.random() * (max - min) + min)
-}
+      try {
+        await addShip([0, 0], [0, 0], bbox, filter)
+      } finally {
+        confirm.close()
+      }
+    } else {
+      const bboxRows2Clos4 = MapUtil.divideBBox(bbox)
+      const promises = bboxRows2Clos4.map((item) => {
+        const ldPoint: [number, number] = [item[0], item[1]]
+        const ruPoint: [number, number] = [item[2], item[3]]
+        return addShip(ldPoint, ruPoint, bbox, filter)
+      })
+      await Promise.all(promises)
+    }
+  },
+  500,
+  {
+    leading: false,
+    trailing: true,
+  }
+)
 
 const addShip = async (
   ldPoint: [number, number],
   ruPoint: [number, number],
-  zoom: number
+  bbox: number[],
+  filter: AreaShip
 ) => {
-  const { status, info } = await AisAPI.queryAreaShip(ldPoint, ruPoint, zoom)
+  const params: AreaShip = {}
+  if (filter?.geom) {
+    Object.assign(params, filter, {
+      zoom: zoom.value,
+    })
+  } else {
+    Object.assign(params, filter, {
+      zoom: zoom.value,
+      ldPoint,
+      ruPoint,
+    })
+  }
+  const { status, info } = await AisAPI.queryAreaShip(params)
   if (status) {
-    MapUtil.instance().addAisShip(info)
+    MapUtil.instance().addAisShip(info, bbox, filter)
+    if (filter?.geom) {
+      ToastUtil.success(`查询成功，查询到${info.length}艘船`)
+    }
   }
 }
-onMounted(handleShipEvent)
+onMounted(() => {
+  handleShipEvent(ais.lastShipFilter)
+  EventBus.$on('shipFilter', (query: AreaShip) => {
+    handleShipEvent(query)
+  })
+})
 onBeforeUnmount(() => {
   MapUtil.instance().clearAisShip()
+  EventBus.$off('shipFilter')
+  ais.initLastShipFilter()
 })
 
 /**
  * 获取船舶总数
  * 每分钟刷新一次船舶总数
  */
-const shipTotal = ref(0)
 const getShip = async () => {
   try {
     const { info } = await AisAPI.shipTotal()
-    shipTotal.value = parseInt(info)
+    ais.setShipCount(parseInt(info))
   } catch (error) {
     console.error('获取船舶总数失败:', error)
   }

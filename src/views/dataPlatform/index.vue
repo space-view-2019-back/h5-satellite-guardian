@@ -7,7 +7,7 @@
 </template>
 
 <script lang="ts" setup>
-import { PlatformEnum } from '@/enums/PlatformEnum'
+import { aisAuthedSatelliteGroup } from '@/api/sat-basic/UserModel'
 import { useAppStore } from '@/store'
 
 import Map from './components/Map.vue'
@@ -15,12 +15,16 @@ import MapControl from './components/MapControl.vue'
 import MapTools from './components/MapTools.vue'
 
 const appStore = useAppStore()
-appStore.setPlatform(PlatformEnum.DataPlatform)
 const computedStyle = computed(() => {
   return {
     width: `calc(100vw - ${appStore.sidebarWidth}px)`,
     height: `100%`,
   }
+})
+onBeforeMount(async () => {
+  // 获取用户卫星星座信息
+  const res = await aisAuthedSatelliteGroup()
+  appStore.setSatelliteGroup(res.info, 'ais')
 })
 </script>
 
@@ -160,5 +164,34 @@ const computedStyle = computed(() => {
 
   height: 16px !important;
   border-radius: 8px !important;
+}
+
+// ais轨迹点详情
+.custom-mark {
+  color: rgb(208 212 214);
+  background-color: rgb(0 0 0 / 60%);
+  border-color: #696969;
+}
+
+// 遮罩
+.loading-dialog.p-dialog {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: unset !important;
+
+  .p-dialog-header,
+  .p-dialog-footer {
+    display: none;
+  }
+
+  .p-dialog-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 200px;
+    height: 120px;
+    padding: 0;
+    background-color: transparent !important;
+  }
 }
 </style>

@@ -141,6 +141,12 @@ const getVerificationCode = async () => {
           count.value = 60
         }
       }, 1000)
+      setTimeout(() => {
+        op.value.hide()
+      }, 500)
+    })
+    .catch(() => {
+      verifyRef.value?.refresh()
     })
     .finally(() => {
       sendLoading.value = false
@@ -215,9 +221,6 @@ onMounted(() => {
 const onSuccess = async () => {
   verify.value.msg = '验证成功'
   await getVerificationCode()
-  setTimeout(() => {
-    op.value.hide()
-  }, 1000)
 }
 
 initVerifyImgs()

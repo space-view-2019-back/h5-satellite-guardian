@@ -11,7 +11,7 @@ const appStore = useAppStore()
 watch(
   () => appStore.sidebarWidth,
   () => {
-    MapUtil.instance().map?.invalidateSize()
+    // MapUtil.instance().map?.invalidateSize()
   }
 )
 

@@ -40,8 +40,8 @@
           <Panel toggleable class="border-none">
             <template #header>
               <div class="flex h-full items-center">
-                <span>时间区域</span>
-                <ToggleSwitch class="ml-3" v-model="form.timeArea" />
+                <span>区域</span>
+                <ToggleSwitch class="ml-3" v-model="form.isArea" />
               </div>
             </template>
             <template #toggleicon="{ collapsed }">
@@ -51,10 +51,10 @@
               ></i>
             </template>
             <div>
-              <div class="mb-4 flex h-8 items-center justify-between">
+              <!-- <div class="mb-4 flex h-8 items-center justify-between">
                 <span class="w-20">开始日期</span>
                 <DatePicker
-                  :disabled="!form.timeArea"
+                  :disabled="!form.isArea"
                   class="h-7 w-full"
                   v-model="form.startDate"
                 />
@@ -62,16 +62,16 @@
               <div class="mb-4 flex h-8 items-center justify-between">
                 <span class="w-20">结束日期</span>
                 <DatePicker
-                  :disabled="!form.timeArea"
+                  :disabled="!form.isArea"
                   class="h-7 w-full"
                   v-model="form.endDate"
                 />
-              </div>
+              </div> -->
               <div class="flex h-8 items-center justify-between">
                 <span class="w-20">绘制区域</span>
                 <div class="flex flex-1 items-center gap-2">
                   <Button
-                    :disabled="!form.timeArea"
+                    :disabled="!form.isArea"
                     class="button-mini"
                     style="background: #a9dfd8; border: unset"
                     v-tooltip.top="'绘制多边形'"
@@ -80,7 +80,7 @@
                     <svg-icon size="16px" icon-class="polygon" />
                   </Button>
                   <Button
-                    :disabled="!form.timeArea"
+                    :disabled="!form.isArea"
                     class="button-mini"
                     style="background: #a9dfd8; border: unset"
                     v-tooltip.top="'绘制矩形'"
@@ -89,6 +89,7 @@
                     <svg-icon size="16px" icon-class="rectangle" />
                   </Button>
                   <FileUpload
+                    :disabled="!form.isArea"
                     chooseIcon="pi pi-cloud-upload"
                     uploadIcon="pi pi-cloud-upload"
                     ref="fileupload"
@@ -105,6 +106,15 @@
                     :maxFileSize="1024 * 1024 * 1"
                     @select="select"
                   />
+                  <Button
+                    :disabled="!form.isArea"
+                    class="button-mini"
+                    style="background: #a9dfd8; border: unset"
+                    v-tooltip.top="'删除绘制'"
+                    @click="removeDrawLayer"
+                  >
+                    <svg-icon size="18px" icon-class="remove" color="#000" />
+                  </Button>
                 </div>
               </div>
             </div>
@@ -112,8 +122,8 @@
           <Panel toggleable class="border-none">
             <template #header>
               <div class="flex h-full items-center">
-                <span>船只详情</span>
-                <ToggleSwitch class="ml-3" v-model="form.shipDetail" />
+                <span>船只长度</span>
+                <ToggleSwitch class="ml-3" v-model="form.isShipLength" />
               </div>
             </template>
             <template #toggleicon="{ collapsed }">
@@ -123,35 +133,13 @@
               ></i>
             </template>
             <div>
-              <div class="mb-2">
-                <span class="text-[#c7c5c5]">总吨位</span>
-                <div>
-                  <Slider
-                    :disabled="!form.shipDetail"
-                    class="my-3"
-                    :min="25000"
-                    :max="50000"
-                    v-model="form.tonnage"
-                    range
-                  />
-                  <div class="mt-2 flex justify-between text-[#888686]">
-                    <div
-                      v-for="ton in form.tonnage"
-                      :key="ton"
-                      class="rounded border border-[#565656]/20 bg-[#3a3a3a] px-2 py-0.5"
-                    >
-                      {{ ton }}
-                    </div>
-                  </div>
-                </div>
-              </div>
               <div>
                 <span class="text-[#c7c5c5]">总长</span>
                 <div>
                   <Slider
-                    :disabled="!form.shipDetail"
+                    :disabled="!form.isShipLength"
                     class="my-3"
-                    :min="250"
+                    :min="0"
                     :max="500"
                     v-model="form.shipLength"
                     range
@@ -173,7 +161,7 @@
             <template #header>
               <div class="flex h-full items-center">
                 <span>船舶类型</span>
-                <ToggleSwitch class="ml-3" v-model="form.shipType" />
+                <ToggleSwitch class="ml-3" v-model="form.isShipType" />
               </div>
             </template>
             <template #toggleicon="{ collapsed }">
@@ -194,7 +182,7 @@
                   <div class="flex w-full items-center justify-between">
                     <div class="flex flex-1 items-center">
                       <Checkbox
-                        :disabled="!form.shipType"
+                        :disabled="!form.isShipType"
                         v-model="item.checked"
                         :indeterminate="item.indeterminate"
                         :binary="true"
@@ -231,7 +219,7 @@
                   >
                     <div class="flex flex-1 items-center">
                       <Checkbox
-                        :disabled="!form.shipType"
+                        :disabled="!form.isShipType"
                         v-model="e.checked"
                         :binary="true"
                         @change="selectShip(2, index)"
@@ -288,7 +276,7 @@
             <template #header>
               <div class="flex h-full items-center">
                 <span>船舶航程</span>
-                <ToggleSwitch class="ml-3" v-model="form.voyage" />
+                <ToggleSwitch class="ml-3" v-model="form.isDest" />
               </div>
             </template>
             <template #toggleicon="{ collapsed }">
@@ -298,25 +286,25 @@
               ></i>
             </template>
             <div>
-              <div class="mb-4 flex h-8 items-center justify-between">
+              <!-- <div class="mb-4 flex h-8 items-center justify-between">
                 <span class="w-20">起点港口</span>
                 <InputText
                   size="small"
                   class="h-7 w-full"
-                  :disabled="!form.voyage"
+                  :disabled="!form.isDest"
                   type="text"
                   v-model="form.startPort"
                   placeholder="港口名称"
                 />
-              </div>
+              </div> -->
               <div class="flex h-8 items-center justify-between">
                 <span class="w-20">终点港口</span>
                 <InputText
                   size="small"
                   class="h-7 w-full"
-                  :disabled="!form.voyage"
+                  :disabled="!form.isDest"
                   type="text"
-                  v-model="form.endPort"
+                  v-model="form.dest"
                   placeholder="港口名称"
                 />
               </div>
@@ -329,10 +317,12 @@
 </template>
 
 <script lang="ts" setup>
+import { AreaShip } from '@/api/sat-ais-handle/types'
 import SvgIcon from '@/components/SvgIcon/index.vue'
 import EventBus from '@/utils/eventbus'
 import MapUtil from '@/utils/mapUtil'
 import ToastUtil from '@/utils/toastUtil'
+import { debounce } from 'lodash-es'
 import { FileUploadSelectEvent } from 'primevue/fileupload'
 
 import { useShipTypes } from '../hooks/useShipTypes'
@@ -349,7 +339,16 @@ const visible = ref(false)
 const emit = defineEmits(['mapSelectDialogClose'])
 onMounted(() => {
   EventBus.$on('handleShipFilter', (val: boolean) => {
-    visible.value = val
+    if (val) {
+      const trackLayers = MapUtil.instance().trackLayers
+      // 打开时，如果当前在轨迹显示视图中，要关闭轨迹条
+      if (trackLayers.length > 0) {
+        EventBus.$emit('showTrackBar', false)
+      }
+    }
+    nextTick(() => {
+      visible.value = val
+    })
   })
 })
 
@@ -363,29 +362,103 @@ const closeDialog = () => {
 }
 
 const form = ref({
-  timeArea: true,
-  startDate: null,
-  endDate: null,
-  tonnage: [30000, 40000],
-  shipLength: [375, 500],
-  shipDetail: true,
-  shipType: true,
+  isArea: true,
+  isShipLength: true,
+  shipLength: [0, 500],
+  isShipType: true,
   status: true,
   statusGroup: [true, true],
-  voyage: true,
-  startPort: '',
-  endPort: '',
+  isDest: true,
+  dest: '',
 })
+
+watch(
+  () => form.value,
+  () => {
+    handleQueryDebounce()
+  },
+  {
+    deep: true,
+  }
+)
+
+const handleQuery = () => {
+  const query: AreaShip = {}
+  // 区域
+  if (form.value.isArea) {
+    const drawLayer = MapUtil.instance().lastDrawLayer
+    if (drawLayer) {
+      const json = (drawLayer as L.GeoJSON).toGeoJSON()
+      if (json.type === 'FeatureCollection') {
+        query['geom'] = JSON.stringify(json.features[0].geometry)
+      } else {
+        // @ts-ignore
+        query['geom'] = JSON.stringify(json.geometry)
+      }
+    }
+  }
+  // 长度
+  if (form.value.isShipLength) {
+    query['slStart'] = form.value.shipLength[0]
+    query['slEnd'] = form.value.shipLength[1]
+  }
+  // 船舶类型
+  if (form.value.isShipType) {
+    let stList: string[] = []
+    shipTypeTree.value.forEach((item) => {
+      if (item.checked) {
+        stList = stList.concat(item.id.toString().split(','))
+      } else if (item.indeterminate) {
+        item.children?.forEach((child) => {
+          if (child.checked) {
+            stList = stList.concat(child.id.toString().split(','))
+          }
+        })
+      }
+    })
+    const list = stList.map((e) => parseInt(e))
+    if (list.length > 0) {
+      query['stList'] = list
+    }
+  }
+  // 当前状态，停靠传true
+  if (form.value.status) {
+    if (form.value.statusGroup[0] !== form.value.statusGroup[1]) {
+      query['moored'] = form.value.statusGroup[1]
+    }
+  }
+  if (form.value.isDest && form.value.dest.trim() !== '') {
+    query['dest'] = form.value.dest
+  }
+
+  EventBus.$emit('shipFilter', query)
+}
+
+const handleQueryDebounce = debounce(handleQuery, 500)
 
 /**
  * 船舶选择
  */
 const selectShip = (level: number, index: number) => {
   onShipTypeChange(level, index)
+  handleQueryDebounce()
 }
 
 const drawPolygon = (type: 'Rectangle' | 'Polygon') => {
   MapUtil.instance().draw(type)
+}
+onMounted(() => {
+  EventBus.$on('pmCreated', () => {
+    handleQueryDebounce()
+  })
+})
+onBeforeUnmount(() => {
+  EventBus.$off('pmCreated')
+})
+
+const removeDrawLayer = () => {
+  MapUtil.instance().removeLastDrawLayer()
+  handleQueryDebounce()
 }
 
 const fileupload = ref()
@@ -398,6 +471,7 @@ const select = (e: FileUploadSelectEvent) => {
       MapUtil.instance().addKml(file, (success: boolean) => {
         if (success) {
           ToastUtil.success('kml文件加载成功')
+          handleQueryDebounce()
         } else {
           ToastUtil.error('仅支持单个多边形的kml文件')
         }
@@ -406,6 +480,7 @@ const select = (e: FileUploadSelectEvent) => {
       MapUtil.instance().addShp(file, (success: boolean, msg?: string) => {
         if (success) {
           ToastUtil.success('shp文件加载成功')
+          handleQueryDebounce()
         } else {
           ToastUtil.error(msg || '仅支持单个多边形的kml文件')
         }
