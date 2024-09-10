@@ -24,6 +24,13 @@ export function setupPermission() {
         NProgress.done()
       } else {
         const userStore = useUserStore()
+        // 如果是登录页来的
+        if (from.path === '/login') {
+          // 获取卫星星座信息
+          await useAppStore().getSatelliteGroup()
+          // 获取Ais卫星星座信息
+          await useAppStore().getAisSatelliteGroup()
+        }
         if (userStore.userInfo) {
           if (to.matched.length === 0) {
             next(from.name ? { name: from.name } : '/404')
@@ -43,6 +50,9 @@ export function setupPermission() {
             await userStore.getUserInfo()
             // 获取卫星星座信息
             await useAppStore().getSatelliteGroup()
+            // 获取Ais卫星星座信息
+            await useAppStore().getAisSatelliteGroup()
+
             // 添加动态路由
             const dynamicRoutes = permissionStore.transformRoutes(
               asyncRoutes as RouteVO[]

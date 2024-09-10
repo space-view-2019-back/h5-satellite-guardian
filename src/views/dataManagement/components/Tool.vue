@@ -6,7 +6,7 @@
       <span>船讯网TCP</span>
     </div>
 
-    <div class="cart-button mt-0 select-none">
+    <!-- <div class="cart-button mt-0 select-none">
       <svg-icon
         class="ml-1"
         icon-class="statistics"
@@ -14,9 +14,9 @@
         color="#e7eff9"
       />
       <span>推送控制</span>
-    </div>
+    </div> -->
 
-    <div class="cart-button mt-0 select-none">
+    <div class="cart-button mt-0 select-none" @click="showFileUpload">
       <svg-icon
         class="ml-1"
         icon-class="statistics"
@@ -53,6 +53,10 @@ const validTcp = async () => {
   if (res.status) {
     TcpValidate.value = res.info
   }
+}
+
+const showFileUpload = () => {
+  Bus.$emit('openFileUpload')
 }
 
 let timer: any = 0

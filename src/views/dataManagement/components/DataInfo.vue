@@ -45,12 +45,11 @@ onMounted(() => {
   Bus.$on('openDataInfo', (query: any) => {
     visible.value = true
     rowData.value = query
-    console.log('🚀 ~ Bus.$on ~ query:', query)
     getAisParseDetail()
   })
 })
 const option = {
-  color: chartOptions.color,
+  color: [...chartOptions.color].reverse(),
   grid: {
     top: '30%',
     left: '0.5%',
@@ -96,15 +95,42 @@ const option = {
       return `{a|${params}}`
     },
   },
+  tooltip: {
+    trigger: 'item',
+    confine: true,
+    axisPointer: {
+      type: 'shadow',
+    },
+    padding: 0,
+    borderColor: 'rgba(000,000,000,0.3)',
+    backgroundColor: 'rgba(000,000,000,0.3)',
+    formatter: (param: any) => {
+      if (!param.data) {
+        return ''
+      }
+      let currentTab = `
+          <div  class="text-right"> 
+            <b>${param.marker} ${param.data.name.split(' ')[0]} :</b>
+          </div>    
+          <div class="flex-1 text-right">
+            <b>${param.data.value}</b> 
+          </div>`
+
+      return `<div style="min-width: 200px; backdrop-filter: blur(10px);padding: 10px" class="text-white"> 
+        <div class="flex">${currentTab}</div>
+      </div>`
+    },
+  },
   series: [
     {
       name: 'Radius Mode',
       type: 'pie',
       radius: [20, 140],
+      // padAngle: 3, 间隔角度
       center: ['19%', '50%'],
       roseType: 'radius',
       itemStyle: {
-        borderRadius: 5,
+        borderRadius: 0,
       },
       label: {
         show: false,
@@ -159,15 +185,20 @@ const getAisParseDetail = async () => {
   }
   chart.value.showLoading(chartLoading)
   const result = await aisParseDetail(rowData.value.id)
+  let total = 0
   // @ts-ignore
   option.series[0].data = Object.keys(result.info.msgTotalMap).map(
     (key, index) => {
+      const value = parseInt(result.info.msgTotalMap[key])
+      total += value
       return {
-        value: result.info.msgTotalMap[key],
-        name: `消息${key}`,
+        value,
+        name: `消息${key} (${value})`,
       }
     }
   )
+  rowData.value.fileName += ` - 总数: ${total}`
+
   dataInfo.value = {
     aisTotal: result.info.aisTotal,
     endTime: result.info.endTime,

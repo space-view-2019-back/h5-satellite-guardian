@@ -1,20 +1,22 @@
 <template>
   <div class="search-query flex items-center">
-    <FormItem label="星座卫星" class="mr-11">
+    <FormItem label="星座卫星" class="mr-11" offset="8">
       <FormTreeSelect
-        :options="app.satelliteGroupCascader"
+        :options="app.aisSatelliteGroupCascader"
         @change="setSatelliteId"
+        width="160px"
+        placeholder="请选择"
       />
     </FormItem>
 
-    <FormItem label="查询时间" class="mr-11">
+    <FormItem label="查询时间" class="mr-11" offset="8">
       <div class="relative">
         <svg-icon class="clock absolute" icon-class="clock" size="16px" />
         <DatePicker
           v-model="form.time"
           selectionMode="range"
           :manualInput="false"
-          style="width: 300px"
+          style="width: 350px"
           hideOnRangeSelection
           color="#fff"
           dateFormat="yy-mm-dd"
@@ -22,7 +24,7 @@
       </div>
     </FormItem>
 
-    <FormItem label="统计周期">
+    <FormItem label="统计周期" offset="8">
       <Select
         v-model="form.cycle"
         :options="cycles"
@@ -30,7 +32,23 @@
         placeholder="请选择"
         class="w-full md:w-56"
         style="width: 160px"
-      />
+        overlayClass="y-data-select"
+        dropdownIcon="pi pi-sort-down-fill"
+      >
+        <template #option="data">
+          <div class="flex w-full items-center justify-between">
+            <span>{{ data.option.label }}</span>
+            <span class="ml-2" v-show="data.selected">
+              <svg-icon
+                class="check"
+                icon-class="check"
+                size="16px"
+                color="#a9dfd8"
+              />
+            </span>
+          </div>
+        </template>
+      </Select>
     </FormItem>
   </div>
 </template>
@@ -48,7 +66,7 @@ const app = useAppStore()
 const form = ref({
   satelliteId: '',
   time: [],
-  cycle: { label: '小时', code: '1' },
+  cycle: { label: '天', code: '2' },
 })
 
 const cycles = ref([
@@ -104,7 +122,7 @@ const setSatelliteId = (node: any) => {
 
   .clock {
     top: 50%;
-    left: 1rem;
+    left: 12px;
     transform: translateY(-50%);
   }
 

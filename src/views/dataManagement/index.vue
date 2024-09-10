@@ -6,16 +6,19 @@
 
     <!-- 监控配置 -->
     <MonitorConfig />
-    <!--  -->
+
     <ConfirmPopup />
+
+    <!-- 文件上传 -->
+    <FileUpload />
   </div>
 </template>
 
 <script setup lang="ts">
-import { aisAuthedSatelliteGroup } from '@/api/sat-basic/UserModel'
 import { useAppStore } from '@/store/modules/app'
 import { useConfirm } from 'primevue/useconfirm'
 
+import FileUpload from './components/FileUpload.vue'
 import MonitorConfig from './components/MonitorConfig.vue'
 import Search from './components/Search.vue'
 import Table from './components/Table.vue'
@@ -30,16 +33,11 @@ const app = useAppStore()
  * 动态宽度
  */
 const _width = useGetWidth()
-onBeforeMount(async () => {
-  // 获取用户卫星星座信息
-  const res = await aisAuthedSatelliteGroup()
-  app.setSatelliteGroup(res.info, 'ais')
-})
 </script>
 
 <style scoped lang="scss">
 .data-management {
-  padding: 8px;
+  padding: 12px;
   background-color: $baseBGCColor;
   border: 1px solid $borderColor;
   border-radius: $tabRadius;

@@ -2,10 +2,7 @@
   <div class="data-display y-m9 w-full">
     <Search />
 
-    <div
-      class="main flex w-full overflow-hidden"
-      :style="{ width: Width + 'px' }"
-    >
+    <div class="main flex w-full" :style="{ width: Width + 'px' }">
       <SatelliteCount :width="Width" />
       <PackCount class="y-mt8" :width="Width" />
       <ParamCount class="y-mt8" :width="Width" />
@@ -23,7 +20,7 @@ import { useGetWidth } from './hooks/index'
 /**
  * 动态宽度
  */
-const _width = useGetWidth()
+const _width = useGetWidth(18)
 const Width = computed(() => {
   return _width.value
 })
@@ -35,7 +32,6 @@ const Width = computed(() => {
   flex-direction: column;
   height: calc(100% - 62px);
   margin-top: 8px;
-  background-color: #29282d;
   border-radius: $tabRadius;
 }
 </style>
