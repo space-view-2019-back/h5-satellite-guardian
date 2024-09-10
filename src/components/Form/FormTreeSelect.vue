@@ -68,7 +68,9 @@ const filterOptions = computed(() => {
   }
   // 递归查找
   const find = (data: any[], list: any[]) => {
+    // @ts-ignore
     if (data && data[props.filterKey] && data[props.filterKey].length) {
+      // @ts-ignore
       data[props.filterKey].forEach((item: any) => {
         const isIndex = item.label.includes(filterValue.value)
 
@@ -128,9 +130,6 @@ const handleNodeSelect = (node: any) => {
     _value.value.push(node.key)
   }
 }
-onMounted(() => {
-  console.log(props.options, 'options ----')
-})
 
 onBeforeUnmount(() => {
   _value.value = []

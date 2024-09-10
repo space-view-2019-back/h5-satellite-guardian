@@ -70,7 +70,7 @@ const RTTStore = useRealTimeTelemetryStore()
 const app = useAppStore()
 
 const currentTab = ref('')
-const updateValue = (tab: string) => {
+const updateValue = (tab: any) => {
   currentTab.value = tab
 }
 

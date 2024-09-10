@@ -80,7 +80,7 @@
               <span
                 class="icon ml-2 flex cursor-pointer items-center justify-center"
                 v-if="row.valid"
-                @click="pushRowAis(row, 1)"
+                @click="pushRowAis(row, '1')"
               >
                 <svg-icon icon-class="repeat" size="10px" color="#e7eff9" />
               </span>
@@ -90,7 +90,7 @@
               <span
                 class="icon ml-2 flex cursor-pointer items-center justify-center"
                 v-if="row.valid"
-                @click="pushRowAis(row, 2)"
+                @click="pushRowAis(row, '2')"
               >
                 <svg-icon icon-class="repeat" size="10px" color="#e7eff9" />
               </span>
@@ -178,7 +178,7 @@
                             icon-class="repeat-file"
                             size="22px"
                             color="#e7eff9"
-                            @click="pushItemAis(item, 1)"
+                            @click="pushItemAis(item, '1')"
                           />
                         </span>
                       </span>
@@ -251,7 +251,7 @@
                           icon-class="repeat-file"
                           size="22px"
                           color="#e7eff9"
-                          @click="pushItemAis(item, 2)"
+                          @click="pushItemAis(item, '2')"
                         />
                       </span>
                     </span>
@@ -436,7 +436,7 @@ const paginatorRef = ref()
 const onPageChange = (event: any) => {
   current.value = event.page + 1
 }
-const changePage = (val: number) => {
+const changePage = (val: any) => {
   if (paginatorRef.value) {
     paginatorRef.value.changePage(val - 1)
   }
@@ -519,7 +519,7 @@ const getDownloadUrl = async (row: any) => {
 /**
  * 重推行
  */
-const pushRowAis = async (row: any, index) => {
+const pushRowAis = async (row: any, index: '1' | '2') => {
   const res = await pushAisApi({
     dataId: row.id,
     pushChannel: index,
@@ -534,7 +534,7 @@ const pushRowAis = async (row: any, index) => {
 /**
  * 重推单个文件
  */
-const pushItemAis = async (row: any, index) => {
+const pushItemAis = async (row: any, index: '1' | '2') => {
   const res = await pushAisApi({
     dataId: row.id,
     resetPush: false,

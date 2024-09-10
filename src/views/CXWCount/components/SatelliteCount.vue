@@ -60,6 +60,7 @@ const gteCalcTotal = async (query: any) => {
   chart.value.showLoading(chartLoading)
   chart.value.clear()
   option.title.subtext = `${_data.startDate} - ${_data.endDate}`
+  // @ts-ignore
   const res = await cxwTotalApi(_data)
   if (res.status) {
     // 计算总数
@@ -272,6 +273,7 @@ const option = {
       // 总数
       const total = option.series.reduce((sum, currentItem) => {
         if (isSelect) {
+          // @ts-ignore
           if (!LegendSelected.value[currentItem.name]) {
             return sum
           }
@@ -312,14 +314,15 @@ interface LegendSelectedType {
 const LegendSelected = ref<LegendSelectedType>({})
 const scrollDataIndex = ref<number>(0)
 const handleLegendSelectChange = () => {
-  chart.value.on('legendselectchanged', function (params) {
+  chart.value.on('legendselectchanged', function (params: any) {
     LegendSelected.value = params.selected
+    // @ts-ignore
     option.legend.selected = params.selected
 
     // 重新设置总数
     const cuntList: number[] = []
     option.xAxis.data.forEach((xName, i) => {
-      option.series.forEach((j) => {
+      option.series.forEach((j: any) => {
         if (LegendSelected.value[j.name]) {
           if (cuntList[i]) {
             cuntList[i] += j.data[i].value
@@ -329,15 +332,17 @@ const handleLegendSelectChange = () => {
         }
       })
     })
+    // @ts-ignore
     const cuntIndex = option.series.findIndex((i) => !i.name)
     if (cuntIndex > -1) {
+      // @ts-ignore
       option.series[cuntIndex].data = cuntList
     }
     initChart()
   })
 
   // 监听 page 事件
-  chart.value.on('legendscroll', function (params) {
+  chart.value.on('legendscroll', function (params: any) {
     scrollDataIndex.value = params.scrollDataIndex
   })
 }

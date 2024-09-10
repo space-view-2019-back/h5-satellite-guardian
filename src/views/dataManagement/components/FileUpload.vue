@@ -10,7 +10,7 @@
       <div class="upload-main">
         <FileUpload
           url="/"
-          @upload="onTemplatedUpload($event)"
+          @upload="onTemplatedUpload"
           :multiple="true"
           accept=".dat"
           @select="onSelectedFiles"
@@ -146,14 +146,14 @@ onMounted(() => {
 
 const totalSize = ref(0)
 const totalSizePercent = ref(0)
-const files = ref([])
+const files = ref<any[]>([])
 
 /**
  * 处理文件选择事件
  * @param event - 文件选择事件
  */
-const onSelectedFiles = (event) => {
-  files.value = event.files.map((i) => {
+const onSelectedFiles = (event: any) => {
+  files.value = event.files.map((i: any) => {
     if (i.uploadStatus == '上传成功') {
       return i
     }
@@ -173,7 +173,7 @@ const uploadEvent = async () => {
 }
 
 // 终止上传
-const setCancel = (cancelFn: Function) => {
+const setCancel = (cancelFn: () => void) => {
   if (cancelFn) {
     cancel = cancelFn
   }
@@ -189,7 +189,7 @@ watch([() => visible.value], () => {
  */
 const removeAllFile = () => {
   for (let i = 0; i < document.querySelectorAll('.remove-file').length; i++) {
-    const element = document.querySelector('.remove-file')
+    const element = document.querySelector('.remove-file') as HTMLElement
     if (element) {
       element.click()
     }
@@ -199,7 +199,7 @@ const removeAllFile = () => {
 /**
  * 取消上传事件
  */
-let cancel: () => void
+let cancel: () => void | undefined
 const cancelUpload = () => {
   if (cancel) {
     cancel()
@@ -236,7 +236,8 @@ const uploadFile = () => {
           file.uploadStatus = '上传成功'
           return file
         })
-        cancel = undefined
+        // @ts-ignore
+        cancel = null
         totalSizePercent.value = 100
       }
     })
@@ -256,7 +257,7 @@ const uploadFile = () => {
  * 处理文件上传成功事件
  */
 const onTemplatedUpload = () => {
-  ToastUtil.Success('上传成功')
+  ToastUtil.success('上传成功')
 }
 
 /**
@@ -264,7 +265,7 @@ const onTemplatedUpload = () => {
  * @param bytes - 文件大小（字节）
  * @returns 格式化后的文件大小字符串
  */
-const formatSize = (bytes) => {
+const formatSize = (bytes: number) => {
   const k = 1024
   const dm = 3
   const sizes = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB']
@@ -291,7 +292,10 @@ const showFiles = () => {
 /**
  * 移除上传文件
  */
-const removeFile = (index, removeFileCallback) => {
+const removeFile = (
+  index: number,
+  removeFileCallback: (index: number) => void
+) => {
   removeFileCallback(index)
   const file = files.value[index]
   if (file) {

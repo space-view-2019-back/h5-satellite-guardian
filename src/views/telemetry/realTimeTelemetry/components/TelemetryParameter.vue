@@ -199,7 +199,7 @@ watch(
   { deep: true }
 )
 
-const updateValue = (tab: string) => {
+const updateValue = (tab: any) => {
   if (tab.indexOf('跨包查询') > -1) {
     isExternal.value = true
   } else {
@@ -235,7 +235,7 @@ watch([() => props.isShowCurveGroup], () => {
  */
 const text = ref()
 const searchText = ref('')
-const search = (_text: string) => {
+const search = (_text: any) => {
   if (isExternal.value && _text) {
     RTTStore.setSpanParamsName(_text)
     RTTStore.setCurrentTab(RTTStore.spanParamsName)
