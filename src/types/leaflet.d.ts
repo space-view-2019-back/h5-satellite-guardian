@@ -85,4 +85,12 @@ declare module 'leaflet' {
   class LabelTextCollision extends L.Canvas {
     constructor(options: { collisionFlg?: boolean })
   }
+
+  function markerPlayer(
+    a: {
+      latlng: number[]
+    }[],
+    b?: number[],
+    c?: any
+  ): any
 }
