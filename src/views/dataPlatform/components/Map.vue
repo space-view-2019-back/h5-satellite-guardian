@@ -11,7 +11,9 @@ const appStore = useAppStore()
 watch(
   () => appStore.sidebarWidth,
   () => {
-    // MapUtil.instance().map?.invalidateSize()
+    if (appStore.sidebarWidth === 188 || appStore.sidebarWidth === 44) {
+      MapUtil.instance().map?.invalidateSize()
+    }
   }
 )
 
