@@ -4,21 +4,7 @@ import request from '@/utils/request'
 // 菜单基础URL
 const MENU_BASE_URL = '/api/v1/menus'
 
-class MenuAPI {
-  /**
-   * 获取当前用户的路由列表
-   * <p/>
-   * 无需传入角色，后端解析token获取角色自行判断是否拥有路由的权限
-   *
-   * @returns 路由列表
-   */
-  static getRoutes() {
-    return request<any, RouteVO[]>({
-      url: `${MENU_BASE_URL}/routes`,
-      method: 'get',
-    })
-  }
-}
+class MenuAPI {}
 
 export default MenuAPI
 

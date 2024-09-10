@@ -91,6 +91,8 @@ const toggleScreen = () => {
  */
 const zoom = ref(4)
 const zoomMap = (num: number) => {
+  if (num === -1 && zoom.value === 4) return
+  if (num === 1 && zoom.value === 18) return
   zoom.value += num
   MapUtil.instance().map?.setZoom(zoom.value)
 }
@@ -207,13 +209,14 @@ const addShip = async (
   filter: AreaShip
 ) => {
   const params: AreaShip = {}
+  const zoomValue = Math.min(Math.max(zoom.value, 4), 18)
   if (filter?.geom) {
     Object.assign(params, filter, {
-      zoom: zoom.value,
+      zoom: zoomValue,
     })
   } else {
     Object.assign(params, filter, {
-      zoom: zoom.value,
+      zoom: zoomValue,
       ldPoint,
       ruPoint,
     })
