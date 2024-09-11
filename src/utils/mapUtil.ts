@@ -364,6 +364,7 @@ export default class MapUtil {
     bbox: number[],
     currentShipFilter: AreaShip
   ) {
+    if (!this.map) return
     if (!this.markersCanvasLayer) {
       this.markersCanvasLayer = new L.MarkersCanvas()
       this.markersCanvasLayer.addTo(this.map!)

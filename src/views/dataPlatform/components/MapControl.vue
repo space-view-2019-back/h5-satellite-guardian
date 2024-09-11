@@ -165,6 +165,7 @@ const handleShipEvent = debounce(
     ) {
       return
     }
+    if (!MapUtil.instance().map) return
     const bounds = MapUtil.instance().map!.getBounds()
     const bbox = [
       bounds.getWest(),
