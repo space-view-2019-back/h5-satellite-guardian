@@ -17,12 +17,6 @@ declare module 'vue-router' {
     icon?: string
 
     /**
-     * 图标大小
-     * @example '14px'
-     */
-    iconSize?: string
-
-    /**
      * 是否隐藏菜单项
      * true 隐藏, false 显示
      * @default false

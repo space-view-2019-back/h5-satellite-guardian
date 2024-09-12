@@ -7,8 +7,6 @@ interface RouteConfig {
   redirect?: string
   meta: RouteMeta
   children?: RouteConfig[]
-  iconSize?: string
-  translateX?: string | number // 大小改动后 会有一点偏移
 }
 
 export const asyncRoutes: RouteConfig[] = [
@@ -19,7 +17,6 @@ export const asyncRoutes: RouteConfig[] = [
     meta: {
       title: '首页',
       icon: 'home',
-      iconSize: '16px',
       show: true,
     },
     children: [
@@ -42,7 +39,6 @@ export const asyncRoutes: RouteConfig[] = [
     meta: {
       title: '卫星遥测',
       icon: 'chart',
-      iconSize: '14px',
     },
     children: [
       {
@@ -51,16 +47,7 @@ export const asyncRoutes: RouteConfig[] = [
         name: 'realTimeTelemetry',
         meta: {
           title: '实时遥测',
-          icon: 'system',
-        },
-      },
-      {
-        path: 'realTimeTelemetry2',
-        component: 'telemetry/realTimeTelemetry/index',
-        name: 'realTimeTelemetry2',
-        meta: {
-          title: '实时遥测2',
-          icon: 'system',
+          icon: 'chart',
         },
       },
     ],
@@ -114,7 +101,6 @@ export const asyncRoutes: RouteConfig[] = [
     meta: {
       title: '数据推送',
       icon: 'push',
-      iconSize: '14px',
       isDataPlatform: true,
     },
     children: [
@@ -133,11 +119,9 @@ export const asyncRoutes: RouteConfig[] = [
     path: '/dataManagement',
     component: 'Layout',
     name: 'dataManagement',
-    translateX: '-2',
     meta: {
       title: '数据管理',
       icon: 'server',
-      iconSize: '14px',
       isDataPlatform: true,
     },
     children: [

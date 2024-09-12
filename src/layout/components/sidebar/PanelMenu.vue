@@ -134,7 +134,7 @@ const getIconColor = (name: string) => {
           <svg-icon
             class="-translate-x-1/2"
             :icon-class="item.meta.icon"
-            :size="item.meta?.iconSize || '12px'"
+            size="30px"
             :color="getIconColor(item.name)"
           />
         </div>
@@ -151,7 +151,7 @@ const getIconColor = (name: string) => {
         <svg-icon
           v-if="item.children && item.children.length > 1"
           icon-class="arrow-top"
-          :size="item.meta?.iconSize || '12px'"
+          size="30px"
           class="mr-1 transition-all duration-300"
           :class="[
             currenLevel1tMenuName == item.name ? 'rotate-0' : 'rotate-180',
