@@ -53,7 +53,7 @@ const toolList = ref([
   {
     name: '地图类型',
     icon: 'map',
-    iconSize: '12px',
+    iconSize: '28px',
     eventName: 'handleMapSelect',
     active: false,
   },
