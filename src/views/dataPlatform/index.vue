@@ -19,6 +19,7 @@ const computedStyle = computed(() => {
   return {
     width: `calc(100vw - ${appStore.sidebarWidth}px)`,
     height: `100%`,
+    padding: `0 !important`,
   }
 })
 onBeforeMount(async () => {
