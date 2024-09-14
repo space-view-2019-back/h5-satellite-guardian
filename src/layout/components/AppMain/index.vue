@@ -6,7 +6,7 @@
         <transition
           enter-active-class="animate__animated animate__fadeIn"
           mode="out-in"
-          :class="isDataPlatform ? '' : 'y-pd10'"
+          class="flex-1 overflow-hidden p-2"
         >
           <component :is="Component" :key="route.path" class="app-content" />
         </transition>
@@ -16,11 +16,7 @@
 </template>
 
 <script setup lang="ts">
-import { useRoute } from 'vue-router'
-
 import Sidebar from '../sidebar/index.vue'
-
-const isDataPlatform = computed(() => useRoute().meta.isDataPlatform)
 </script>
 
 <style lang="scss">
