@@ -152,7 +152,6 @@ onBeforeUnmount(() => {
   :deep(input) {
     width: 100%;
     padding: 5px 4px;
-    font-family: 'MiSans VF';
     font-size: 10px;
     font-style: normal;
     font-weight: 380;

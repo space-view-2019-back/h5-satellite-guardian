@@ -133,6 +133,7 @@
     "vite-plugin-lazy-import": "^1.0.7",
     "vite-plugin-svg-icons": "^2.0.1",
     "vite-plugin-vue-devtools": "^7.3.5",
+    "vue-cli-plugin-jessibuca": "^0.0.2",
     "vue-tsc": "^2.0.26"
   },
   "author": "千星视界",

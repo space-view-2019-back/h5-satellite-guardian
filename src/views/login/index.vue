@@ -1,7 +1,8 @@
 <template>
   <div class="bg-login h-full w-full bg-cover bg-center">
     <div
-      class="relative top-1/2 ml-[8%] flex h-[459px] w-[460px] -translate-y-1/2 transform flex-col"
+      class="relative top-1/2 ml-[8%] flex h-[459px] -translate-y-1/2 transform flex-col"
+      :class="{ 'w-[365px]': isMobile, 'w-[460px]': !isMobile }"
     >
       <h2 class="mb-[84px] text-4xl font-semibold text-[#e7eff9]">
         卫星一体化运控平台
@@ -20,7 +21,6 @@
           @blur="mobileValid"
           @update:model-value="formatPhone"
         />
-        <!--  -->
       </div>
       <div class="relative mb-16">
         <InputText
@@ -38,36 +38,21 @@
           验证码
         </label>
         <i
-          v-show="smsCodeDisabled"
+          v-show="loading"
           class="pi pi-spin pi-spinner-dotted absolute left-1/2 top-5 -ml-3 inline-block transform"
           style="font-size: 20px; color: var(--PrimaryColor)"
         ></i>
         <Button
+          id="get-code-button"
           class="sms-button"
-          @click="toggle"
           size="small"
           :disabled="isCodeSent"
           :loading="sendLoading"
           :label="isCodeSent ? `${count}s后重试` : '获取验证码'"
         />
-        <Popover ref="op" class="slide-verify-popover">
-          <div class="flex w-full flex-col gap-4">
-            <slide-verify
-              :l="42"
-              :r="10"
-              :w="434"
-              :h="155"
-              :imgs="verify.imgs"
-              slider-text="向右滑动"
-              @success="onSuccess"
-              @fail="onFail"
-              @refresh="onRefresh"
-              ref="verifyRef"
-            />
-            <p>{{ verify.msg }}</p>
-          </div>
-        </Popover>
       </div>
+      <!-- 阿里云验证码容器 -->
+      <div id="captcha-element" style="display: none"></div>
       <div class="flex h-6 items-center">
         <div class="h-px flex-1 bg-[#565656]"></div>
         <div class="mx-[10px] text-[#e7eff9]">或</div>
@@ -79,13 +64,29 @@
 </template>
 
 <script setup lang="ts">
-import { sendSmsCode } from '@/api/sat-basic/UserModel'
+import { reCaptcha } from '@/api/sat-basic/UserModel'
 import router from '@/router'
 import { useUserStore } from '@/store'
 import ToastUtil from '@/utils/toastUtil'
-import SlideVerify, { SlideVerifyInstance } from 'vue3-slide-verify'
-import 'vue3-slide-verify/dist/style.css'
 import { LocationQuery, useRoute } from 'vue-router'
+
+// 阿里云验证码全局类型声明
+declare global {
+  interface Window {
+    initAliyunCaptcha: (config: any) => void
+    AliyunCaptchaConfig: {
+      region: string
+      prefix: string
+    }
+  }
+}
+
+const isMobile = ref(false)
+onMounted(() => {
+  isMobile.value = window.innerWidth < 768
+  // 初始化阿里云验证码
+  initAliyunCaptcha()
+})
 
 const route = useRoute()
 const userStore = useUserStore()
@@ -109,15 +110,6 @@ function parseRedirect(): {
   return { path, queryParams }
 }
 
-const op = ref()
-const toggle = (event: MouseEvent) => {
-  if (mobileValid()) {
-    ToastUtil.error('手机号格式不正确')
-    return
-  }
-  op.value.toggle(event)
-}
-
 /**
  * 获取验证码
  */
@@ -126,31 +118,82 @@ const rawPhone = ref('')
 const isCodeSent = ref(false)
 const count = ref(60)
 const sendLoading = ref(false)
-const getVerificationCode = async () => {
-  sendLoading.value = true
-  const phone = mobile.value.replace(/\s+/g, '')
-  sendSmsCode(phone)
-    .then(() => {
+const authCode = ref('')
+const smsCodeDisabled = ref(false)
+
+// 阿里云验证码实例
+const aliyunCaptchaInstance = ref<any>(null)
+
+/**
+ * 初始化阿里云验证码
+ */
+const initAliyunCaptcha = () => {
+  // 检查全局方法是否存在
+  if (!window.initAliyunCaptcha) {
+    console.error('阿里云验证码 SDK 未加载')
+    return
+  }
+
+  window.initAliyunCaptcha({
+    SceneId: '189ir68p',
+    mode: 'popup',
+    element: '#captcha-element',
+    button: '#get-code-button',
+    slideStyle: {
+      width: 360,
+      height: 40,
+    },
+    success: (captchaVerifyParam: string) => {
+      console.log('验证成功')
+      // 验证成功后的回调
+      handleCaptchaSuccess(captchaVerifyParam)
+    },
+    fail: (result: any) => {
+      console.error('验证失败:', result)
+      sendLoading.value = false
+    },
+    getInstance: (instance: any) => {
+      aliyunCaptchaInstance.value = instance
+    },
+  })
+}
+
+/**
+ * 处理验证码验证成功
+ * @param captchaVerifyParam - 阿里云验证码验签参数
+ */
+const handleCaptchaSuccess = async (captchaVerifyParam: string) => {
+  try {
+    smsCodeDisabled.value = true
+    const phone = mobile.value.replace(/\s+/g, '')
+    const { status, info } = await reCaptcha(phone, captchaVerifyParam)
+    if (status) {
+      smsCodeDisabled.value = false
+      authCode.value = info
       ToastUtil.success('验证码发送成功')
       isCodeSent.value = true
-      const timer = setInterval(() => {
-        count.value--
-        if (count.value <= 0) {
-          clearInterval(timer)
-          isCodeSent.value = false
-          count.value = 60
-        }
-      }, 1000)
-      setTimeout(() => {
-        op.value.hide()
-      }, 500)
-    })
-    .catch(() => {
-      verifyRef.value?.refresh()
-    })
-    .finally(() => {
-      sendLoading.value = false
-    })
+      startCountdown()
+    }
+  } catch (error) {
+    console.error('获取验证码失败:', error)
+  } finally {
+    sendLoading.value = false
+  }
+}
+
+/**
+ * 开始倒计时
+ * 启动60秒倒计时，用于限制验证码重发频率
+ */
+const startCountdown = () => {
+  const timer = setInterval(() => {
+    count.value--
+    if (count.value <= 0) {
+      clearInterval(timer)
+      isCodeSent.value = false
+      count.value = 60
+    }
+  }, 1000)
 }
 
 /**
@@ -197,7 +240,6 @@ const formatPhone = (e: undefined | string) => {
  * 登录
  */
 const smsCode = ref('')
-const smsCodeDisabled = ref(false)
 const inputSmsCode = async (e: undefined | string) => {
   if (e && e.length === 6 && !mobileValid()) {
     console.log('登录')
@@ -206,57 +248,20 @@ const inputSmsCode = async (e: undefined | string) => {
   }
 }
 
-/**
- * 验证码滑块
- */
-const verify = ref({
-  msg: '',
-  imgs: [] as string[],
-})
-const verifyRef = ref<SlideVerifyInstance>()
-onMounted(() => {
-  verifyRef.value?.refresh()
-})
-
-const onSuccess = async () => {
-  verify.value.msg = '验证成功'
-  await getVerificationCode()
-}
-
-initVerifyImgs()
-
-function initVerifyImgs() {
-  const picNum = 42
-  const images = import.meta.glob('@/assets/verify/*.jpg')
-
-  for (let i = 1; i <= picNum; i++) {
-    const imgPath = `/src/assets/verify/${i}.jpg`
-    if (images[imgPath]) {
-      images[imgPath]().then((mod: any) => {
-        verify.value.imgs.push(mod.default)
-      })
-    }
-  }
-}
-const onFail = () => {
-  verify.value.msg = '验证失败'
-}
-const onRefresh = () => {
-  verify.value.msg = ''
-}
-
 const loading = ref(false)
 const login = async () => {
   loading.value = true
   const phone = mobile.value.replace(/\s+/g, '')
   userStore
-    .login(phone, smsCode.value)
+    .login(phone, smsCode.value, authCode.value)
     .then(() => {
       const { path, queryParams } = parseRedirect()
-      router.push({ path: path, query: queryParams })
+      router.push('/vehicleMonitor')
       ToastUtil.success('登录成功')
     })
-    .catch(() => {})
+    .catch(() => {
+      count.value = 0
+    })
     .finally(() => {
       loading.value = false
       smsCodeDisabled.value = false
@@ -264,10 +269,9 @@ const login = async () => {
 }
 </script>
 <style lang="css">
-.slide-verify-popover {
-  left: 8% !important;
-  width: 460px !important;
-  transform: translateY(8px);
+/* 阿里云验证码弹出层样式调整 */
+.aliyunCaptcha-slider-wrap {
+  z-index: 9999 !important;
 }
 </style>
 <style lang="scss" scoped>

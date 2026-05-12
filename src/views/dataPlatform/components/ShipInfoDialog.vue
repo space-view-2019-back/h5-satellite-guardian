@@ -171,7 +171,10 @@ import dayjs from 'dayjs'
 import { LatLng } from 'leaflet'
 import { useConfirm } from 'primevue/useconfirm'
 
+import { trackList } from '../hooks/mockData'
 import { useShipTypes } from '../hooks/useShipTypes'
+
+let mockDataIndex = 0
 
 const { idShipLabelMap, shipTypeDesc } = useShipTypes()
 const aisStore = useAisStore()
@@ -257,7 +260,7 @@ const searchTrack = async () => {
   if (!mmsi) {
     return
   }
-  const startDate = dayjs().subtract(30, 'day').format('YYYY-MM-DD HH:mm:ss')
+  const startDate = dayjs().subtract(7, 'day').format('YYYY-MM-DD HH:mm:ss')
   const endDate = dayjs().format('YYYY-MM-DD HH:mm:ss')
 
   // loading
@@ -268,6 +271,11 @@ const searchTrack = async () => {
   })
 
   const { status, info } = await AisAPI.searchTrack(mmsi, startDate, endDate)
+  // mockDataIndex = mockDataIndex >= trackList.length - 1 ? 0 : mockDataIndex
+  // const status = true
+  // const info = trackList[mockDataIndex]
+  // mockDataIndex++
+
   if (status) {
     if (info.length < 2) {
       ToastUtil.info('轨迹线段过短，无法绘制轨迹')
@@ -416,12 +424,13 @@ onBeforeUnmount(() => {
 <style lang="scss">
 .ship-info-dialog-mask {
   position: relative;
+  background-color: #00000000 !important;
 
   .p-dialog {
     position: relative;
     max-height: calc(100vh - 32px);
     padding: 16px 8px !important;
-    background-color: #1a1a1a !important;
+    background-color: #000000cc !important;
 
     .p-dialog-header {
       padding: 0;

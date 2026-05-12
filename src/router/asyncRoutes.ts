@@ -136,4 +136,25 @@ export const asyncRoutes: RouteConfig[] = [
       },
     ],
   },
+  {
+    path: '/vehicleMonitor',
+    component: 'Layout',
+    name: 'vehicleMonitor',
+    meta: {
+      title: '车辆监控',
+      icon: 'server',
+      isDataPlatform: true,
+    },
+    children: [
+      {
+        path: '',
+        component: 'vehicleMonitor/index',
+        name: 'vehicleMonitorIndex',
+        meta: {
+          title: '车辆监控',
+          icon: 'server',
+        },
+      },
+    ],
+  },
 ]

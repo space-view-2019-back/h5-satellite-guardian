@@ -9,7 +9,9 @@ import {
   TransformTrackNode,
 } from '@/api/sat-ais-handle/types'
 import clickedInnerUrl from '@/assets/images/clickedInner.png'
+import dianUrl from '@/assets/images/点.svg'
 import clickedOuterUrl from '@/assets/images/clickedOuter.png'
+import truckIconUrl from '@/assets/images/truck.png'
 import GroundEffectShip from '@/assets/images/ship/地翼.svg'
 import PleasureCraft from '@/assets/images/ship/娱乐用途船.svg'
 import PassengerShip from '@/assets/images/ship/客船.svg'
@@ -40,6 +42,7 @@ import '@/utils/Leaflet.markerplayer'
 import '@/utils/L.LabelTextCollision'
 
 import { useAisStore } from '@/store'
+import { GetVehicleSensorDataItem } from '@/api/sat-information/vehicleSensorDataController'
 
 const aisStore = useAisStore()
 
@@ -75,33 +78,60 @@ interface Marker extends L.Marker {
   mmsi: string
 }
 
-const bingMapsKey =
-  'AhzYGR4UaEPxePcDcG1g8ZpvUV4xoespdD_LydN9oh0S9XAgMfE8jEzrem1WxTxU'
+// 天地图 API Key
+const tiandituKey = '878df5070fbb19b65879f9ccd7ccc292'
 
-const baseMaps: Record<BaseMapEnum, TileLayer | null> = {
-  Vector: null,
-  VectorWithLabel: L.tileLayer(
-    'https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.{ext}?api_key=bf00b8c5-22f3-4fc7-b199-6f1eb27bfbac&labels=true',
-    {
+const baseMaps: Record<string, TileLayer[]> = {
+  // Vector: null,
+  VectorWithLabel: [
+    L.tileLayer(
+      `https://t4.tianditu.gov.cn/DataServer?T=vec_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c`,
+      {
+        attribution:
+          '&copy; <a href="https://www.tianditu.gov.cn/">天地图</a> contributors',
+      } as L.TileLayerOptions
+    ),
+    L.tileLayer(
+      `https://t4.tianditu.gov.cn/DataServer?T=cva_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c`,
+      {
+        attribution:
+          '&copy; <a href="https://www.tianditu.gov.cn/">天地图</a> contributors',
+      } as L.TileLayerOptions
+    ),
+  ],
+  openstreetmap: [
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       minZoom: 0,
-      maxZoom: 20,
-      ext: 'png',
+      maxZoom: 19,
       attribution:
-        '&copy; <a href="https://www.stadiamaps.com/" target="_blank">Stadia Maps</a> &copy; <a href="https://openmaptiles.org/" target="_blank">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    } as L.TileLayerOptions
-  ),
-  SatelliteWithLabel: L.tileLayer.bing({
-    bingMapsKey,
-    imagerySet: 'AerialWithLabelsOnDemand',
-    culture: 'zh-Hans',
-    maxZoom: 19,
-  }),
-  Satellite: L.tileLayer.bing({
-    bingMapsKey,
-    imagerySet: 'Aerial',
-    culture: 'zh-Hans',
-    maxZoom: 19,
-  }),
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    } as L.TileLayerOptions),
+  ],
+  SatelliteWithLabel: [
+    L.tileLayer(
+      `https://t4.tianditu.gov.cn/DataServer?T=img_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c`,
+      {
+        attribution:
+          '&copy; <a href="https://www.tianditu.gov.cn/">天地图</a> contributors',
+      } as L.TileLayerOptions
+    ),
+    L.tileLayer(
+      `https://t4.tianditu.gov.cn/DataServer?T=cia_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c`,
+      {
+        attribution:
+          '&copy; <a href="https://www.tianditu.gov.cn/">天地图</a> contributors',
+      } as L.TileLayerOptions
+    ),
+  ],
+  Satellite: [
+    L.tileLayer(
+      `https://t4.tianditu.gov.cn/DataServer?T=img_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c`,
+      {
+        attribution:
+          '&copy; <a href="https://www.tianditu.gov.cn/">天地图</a> contributors',
+      } as L.TileLayerOptions
+    ),
+  ],
 }
 
 export default class MapUtil {
@@ -116,7 +146,7 @@ export default class MapUtil {
   private constructor() {}
 
   public map: LMap | null = null
-  private baseMapKey: BaseMapEnum = BaseMapEnum.VectorWithLabel
+  private baseMapKey: BaseMapEnum = BaseMapEnum.SatelliteWithLabel
   public lastDrawLayer: L.Layer | null = null
   private markersCanvasLayer: L.MarkersCanvas | null = null
   private idMMSIMaps: Map<string, string> = new Map() // id和MMSI的映射关系，判断新传入的数据是否已经存在
@@ -126,6 +156,7 @@ export default class MapUtil {
   private raderMarkerOuter: L.Marker | null = null // 雷达标记2
   private clickedClientX: number = 0 // 鼠标点击的x坐标
   private singleShipMarker: L.Marker | null = null // 通过SearchBar检索的单个船只
+  private vehicleMarker: L.Marker | null = null // 车辆标记
   public trackLayers: L.Layer[] = [] // 船只轨迹
   private movingMarker: L.Marker | null | any = null // 移动的标记
   private movingMarkerText: L.Marker | null | any = null // 移动的标记文本
@@ -146,6 +177,7 @@ export default class MapUtil {
       this.removeRadar()
       this.removeMovingMarker()
       this.removeTrack()
+      this.removeVehicleMarker()
       this.map.remove()
       this.map = null
     }
@@ -171,10 +203,10 @@ export default class MapUtil {
         zoom: 4, //缩放比列
         maxZoom: 18,
         minZoom: 4,
-        layers: [baseMaps[this.baseMapKey]!],
+        layers: baseMaps[this.baseMapKey]!,
         zoomControl: false, // + - 按钮
         doubleClickZoom: false, // 双击放大
-        attributionControl: false, // 右下角leaflet标识
+        attributionControl: true, // 右下角leaflet标识
         zoomAnimation: true, // 缩放动画
         preferCanvas: true, // 使用canvas渲染
         markerZoomAnimation: false, // 禁用标记缩放动画
@@ -219,12 +251,16 @@ export default class MapUtil {
   /**
    * 切换底图
    */
-  public changeBaseMap(type: keyof typeof baseMaps) {
+  public changeBaseMap(type: BaseMapEnum) {
     if (this.map) {
       if (type === this.baseMapKey) return
-      this.map.removeLayer(baseMaps[this.baseMapKey]!)
-      this.map.addLayer(baseMaps[type]!)
-      this.baseMapKey = type
+      baseMaps[this.baseMapKey]!.forEach((layer) => {
+        this.map!.removeLayer(layer)
+      })
+      baseMaps[type]!.forEach((layer) => {
+        this.map!.addLayer(layer)
+      })
+      this.baseMapKey = type as BaseMapEnum
     }
   }
   /**
@@ -531,6 +567,92 @@ export default class MapUtil {
     }
   }
   /**
+   * 格式化经纬度显示文本
+   */
+  private formatCoordinatesTooltip(lat: number, lng: number): string {
+    // const latDMS = MapUtil.decimalToDMS(lat, 'latitude')
+    // const lngDMS = MapUtil.decimalToDMS(lng, 'longitude')
+    return `
+      <div style="padding: 4px 8px; font-size: 12px; line-height: 1.5;">
+        <div><strong>车辆位置</strong></div>
+        <div>经度: ${lng}°</div>
+        <div>纬度: ${lat}°</div>
+        <div>时间: ${new Date().toLocaleString()}</div>
+      </div>
+    `
+  }
+
+  /**
+   * 添加或更新车辆标记
+   */
+  public addOrUpdateVehicleMarker(
+    lat: number,
+    lng: number,
+    vehicleId?: string
+  ) {
+    if (!this.map) return
+
+    if (this.vehicleMarker) {
+      // 如果标记已存在，更新位置和 tooltip
+      this.vehicleMarker.setLatLng([lat, lng])
+      // 更新 tooltip 内容
+      const tooltip = this.vehicleMarker.getTooltip()
+      if (tooltip) {
+        tooltip.setContent(this.formatCoordinatesTooltip(lat, lng))
+      } else {
+        // 如果 tooltip 不存在，重新绑定
+        this.vehicleMarker.bindTooltip(
+          this.formatCoordinatesTooltip(lat, lng),
+          {
+            permanent: false,
+            direction: 'top',
+            offset: [0, -12],
+            className: 'vehicle-marker-tooltip',
+          }
+        )
+      }
+    } else {
+      // 如果标记不存在，创建新标记
+      this.vehicleMarker = L.marker([lat, lng], {
+        title: '',
+        icon: L.icon({
+          iconUrl: truckIconUrl,
+          iconSize: [48, 24],
+          iconAnchor: [24, 12],
+        }),
+        zIndexOffset: 1000, // 确保车辆标记在船舶标记之上
+      })
+
+      // 绑定 tooltip，显示经纬度信息
+      this.vehicleMarker.bindTooltip(this.formatCoordinatesTooltip(lat, lng), {
+        permanent: false, // 不永久显示
+        direction: 'top', // tooltip 显示在标记上方
+        offset: [0, -12], // 偏移量
+        className: 'vehicle-marker-tooltip', // 自定义样式类
+      })
+
+      // 监听鼠标悬停事件，确保 tooltip 正确显示
+      this.vehicleMarker.on('mouseover', () => {
+        this.vehicleMarker?.openTooltip()
+      })
+
+      this.vehicleMarker.on('mouseout', () => {
+        this.vehicleMarker?.closeTooltip()
+      })
+
+      this.vehicleMarker.addTo(this.map)
+    }
+  }
+  /**
+   * 删除车辆标记
+   */
+  public removeVehicleMarker() {
+    if (this.vehicleMarker) {
+      this.vehicleMarker.remove()
+      this.vehicleMarker = null
+    }
+  }
+  /**
    * 清除ais船
    */
   public clearAisShip() {
@@ -777,6 +899,100 @@ export default class MapUtil {
     this.movingMarker!.on('start', () => {
       this.movingMarker.setRotationAngle(initAngle)
     })
+  }
+
+  /**
+   * 绘制车辆轨迹
+   */
+  public drawVehicleTrack(
+    trackNodesArr: {
+      lat: number
+      lon: number
+      time: string
+      rotationAngle: number
+    }[]
+  ) {
+    trackNodesArr.forEach((v) => {
+      // 1.轨迹点（方向箭头图标点）
+      const marker = L.marker([v.lat, v.lon], {
+        icon: L.icon({
+          iconUrl: CargoShip,
+          iconSize: [14, 14],
+          iconAnchor: [7, 7],
+        }),
+        rotationAngle: v.rotationAngle,
+        zIndexOffset: 100, // 设置较低的层级，确保显示在车辆标记下方
+      } as L.MarkerOptions & { rotationAngle: number }) as Marker
+      const html = `
+      <div class="custom-mark-table">
+        <div>经度：${v.lon}°</div>
+        <div>纬度：${v.lat}°</div>
+        <div>时间：${v.time}</div>
+      </div>
+    `
+      marker.bindTooltip(html, {
+        className: 'custom-mark',
+      })
+      marker.addTo(this.map!)
+      this.trackLayers.push(marker)
+    })
+    // 2.轨迹线
+    const latlngs: L.LatLngExpression[] = trackNodesArr.map((e) => [
+      e.lat,
+      e.lon,
+    ])
+    const polyline = L.polyline(latlngs, {
+      color: '#90ee90',
+    }).addTo(this.map!)
+    this.trackLayers.push(polyline)
+  }
+
+  /**
+   * 绘制车辆点位
+   */
+  public drawVehicleTrack2(nodeList: GetVehicleSensorDataItem[]) {
+    if (!this.markersCanvasLayer) {
+      this.markersCanvasLayer = new L.MarkersCanvas()
+      this.markersCanvasLayer.addTo(this.map!)
+    }
+    this.markersCanvasLayer.removeMarkers(this.cacheMarkers)
+    this.cacheMarkers = []
+
+    // 普通小圆点图标（复用点击内圈的小圆点图片，缩小尺寸）
+    const icon = L.icon({
+      iconUrl: dianUrl,
+      iconSize: [12, 12],
+      iconAnchor: [6, 6],
+    })
+
+    // const markers: L.Marker[] = []
+
+    nodeList.forEach((v) => {
+      const marker = L.marker([v.lat, v.lon], {
+        icon,
+        zIndexOffset: 999, // 设置较高的层级，确保显示在轨迹点上方
+      })
+      const html = `
+      <div class="custom-mark-table">
+        <div>经度：${v.lon}°</div>
+        <div>纬度：${v.lat}°</div>
+        <div>时间：${v.time}</div>
+      </div>
+      `
+      marker.bindTooltip(html, {
+        className: 'custom-mark',
+      })
+      this.cacheMarkers.push(marker as Marker)
+    })
+
+    this.markersCanvasLayer!.addMarkers(this.cacheMarkers)
+  }
+
+  public removeVehicleTrack2() {
+    this.markersCanvasLayer?.removeMarkers(this.cacheMarkers)
+    this.cacheMarkers = []
+    this.markersCanvasLayer?.remove()
+    this.markersCanvasLayer = null
   }
 
   /**

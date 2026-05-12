@@ -1,6 +1,6 @@
 <template>
   <section class="app-main dark-themes flex h-screen overflow-hidden">
-    <Sidebar />
+    <!-- <Sidebar /> -->
     <router-view>
       <template #default="{ Component, route }">
         <transition
@@ -16,7 +16,7 @@
 </template>
 
 <script setup lang="ts">
-import Sidebar from '../sidebar/index.vue'
+// import Sidebar from '../sidebar/index.vue'
 </script>
 
 <style lang="scss">

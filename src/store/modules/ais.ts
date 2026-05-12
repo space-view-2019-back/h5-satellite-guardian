@@ -57,7 +57,7 @@ export const useAisStore = defineStore('ais', () => {
       simplifiedPoints.value.push({
         index,
         percent,
-        timestamp: pointList[index].timestamp,
+        timestamp: pointList[index].timestamp || pointList[index].time,
         isComing: false,
       })
     }

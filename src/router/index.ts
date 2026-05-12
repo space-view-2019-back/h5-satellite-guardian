@@ -8,7 +8,7 @@ export const constantRoutes: RouteRecordRaw[] = [
   {
     path: '/',
     component: Layout,
-    redirect: '/dataCount',
+    redirect: '/vehicleMonitor',
     children: [],
   },
   {

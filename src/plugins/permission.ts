@@ -27,9 +27,9 @@ export function setupPermission() {
         // 如果是登录页来的
         if (from.path === '/login') {
           // 获取卫星星座信息
-          await useAppStore().getSatelliteGroup()
+          // await useAppStore().getSatelliteGroup()
           // 获取Ais卫星星座信息
-          await useAppStore().getAisSatelliteGroup()
+          // await useAppStore().getAisSatelliteGroup()
         }
         if (userStore.userInfo) {
           if (to.matched.length === 0) {
@@ -49,9 +49,9 @@ export function setupPermission() {
             // 获取用户信息
             await userStore.getUserInfo()
             // 获取卫星星座信息
-            await useAppStore().getSatelliteGroup()
+            // await useAppStore().getSatelliteGroup()
             // 获取Ais卫星星座信息
-            await useAppStore().getAisSatelliteGroup()
+            // await useAppStore().getAisSatelliteGroup()
 
             // 添加动态路由
             const dynamicRoutes = permissionStore.transformRoutes(

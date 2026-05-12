@@ -387,8 +387,8 @@ const getAisFileLis = async () => {
   }
   tableLoading.value = true
   const _data = {
-    startDate: query.start,
-    endDate: query.end,
+    startTime: query.start,
+    endTime: query.end,
     satelliteIds: null,
     pushChannel: query.pushChannel?.code,
     pushStatus: query.pushStatus?.code,

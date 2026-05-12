@@ -18,11 +18,11 @@ export const useUserStore = defineStore('user', () => {
   /**
    * 登录
    */
-  function login(mobile: string, smsCode: string) {
+  function login(mobile: string, smsCode: string, authCode: string) {
     return new Promise<void>((resolve, reject) => {
-      doLoginByMobile(mobile, smsCode)
+      doLoginByMobile(mobile, smsCode, authCode)
         .then(async (res) => {
-          localStorage.setItem(TOKEN_KEY, res.info.token)
+          localStorage.setItem(TOKEN_KEY, res.info as unknown as string)
           await getUserInfo()
           const dynamicRoutes = usePermissionStore().transformRoutes(
             asyncRoutes as RouteVO[]
